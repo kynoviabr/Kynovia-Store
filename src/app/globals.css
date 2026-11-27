@@ -1,26 +1,192 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/*
+  Tokens do design system Kynovia.
+  Origem: src/index.css do Clinova (valores HSL, hex anotado ao lado).
+  Páginas usam só os nomes semânticos (bg-primary, text-success...), nunca hex.
+  Gradientes do Clinova ficam de fora: telas operacionais não usam gradiente.
+*/
 
 @theme inline {
+  /* Cores base do shadcn/ui */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-dark: var(--primary-dark);
+  --color-primary-light: var(--primary-light);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-border-hover: var(--border-hover);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* Superfícies e texto */
+  --color-navy: var(--bg-navy);
+  --color-page: var(--bg-page);
+  --color-surface: var(--bg-surface);
+  --color-subtle: var(--bg-subtle);
+  --color-texto-secundario: var(--text-secondary);
+  --color-texto-suave: var(--text-muted);
+
+  /* Estados semânticos. Estado nunca fica só na cor: sempre ícone ou texto junto. */
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-success-bg: var(--success-bg);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-warning-bg: var(--warning-bg);
+  --color-danger-bg: var(--danger-bg);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --color-info-bg: var(--info-bg);
+
+  /* Barra lateral navy */
+  --color-sidebar: var(--sidebar-background);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  /* Tipografia: títulos em DM Sans, corpo em Inter, IDs em monoespaçada */
+  --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
+  --font-heading: var(--font-dm-sans), -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "SF Mono", Menlo, Consolas, "Courier New", monospace;
+
+  /* Raios: chip 4, botão 6, card 10, modal 20 */
+  --radius-sm: var(--radius-chip);
+  --radius-md: var(--radius-btn);
+  --radius-lg: var(--radius-card);
+  --radius-xl: var(--radius-card);
+  --radius-2xl: var(--radius-modal);
+  --radius-3xl: var(--radius-modal);
+  --radius-4xl: var(--radius-modal);
+  --radius-chip: 4px;
+  --radius-btn: 6px;
+  --radius-card: 10px;
+  --radius-modal: 20px;
+
+  /* Sombras: só as leves nas telas operacionais */
+  --shadow-card: 0 2px 5px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.08);
+  --shadow-card-hover: 0 8px 24px rgba(149, 157, 165, 0.15);
+  --shadow-focus: 0 0 0 3px rgba(99, 91, 255, 0.18);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+:root {
+  --background: hsl(210 38% 97%); /* #f6f9fc */
+  --foreground: hsl(210 72% 15%); /* #0a2540 */
+  --bg-navy: hsl(210 72% 15%); /* #0a2540 */
+  --bg-page: hsl(210 38% 97%); /* #f6f9fc */
+  --bg-surface: hsl(0 0% 100%); /* #ffffff */
+  --bg-subtle: hsl(210 38% 96%); /* #f0f5fa */
+
+  --card: hsl(0 0% 100%);
+  --card-foreground: hsl(210 72% 15%);
+  --popover: hsl(0 0% 100%);
+  --popover-foreground: hsl(210 72% 15%);
+
+  --primary: hsl(243 100% 68%); /* #635bff */
+  --primary-foreground: hsl(0 0% 100%);
+  --primary-dark: hsl(243 75% 59%); /* #4f46e5 */
+  --primary-light: hsl(243 100% 95%); /* #e8e7ff */
+
+  --secondary: hsl(210 38% 96%); /* #f0f5fa */
+  --secondary-foreground: hsl(210 72% 15%);
+  --muted: hsl(210 38% 96%);
+  --muted-foreground: hsl(213 19% 33%); /* #425466 */
+  --text-secondary: hsl(213 19% 33%); /* #425466 */
+  --text-muted: hsl(211 17% 57%); /* #8898aa */
+
+  /* No Clinova o accent é ciano; aqui usamos a superfície suave para hover de menus */
+  --accent: hsl(210 38% 96%);
+  --accent-foreground: hsl(210 72% 15%);
+
+  --destructive: hsl(348 78% 49%); /* #df1b41 */
+  --destructive-foreground: hsl(0 0% 100%);
+  --danger-bg: hsl(343 71% 94%); /* #fce4ec */
+
+  --success: hsl(152 79% 27%); /* #0e7a45 */
+  --success-foreground: hsl(0 0% 100%);
+  --success-bg: hsl(144 64% 89%); /* #d4f5e2 */
+
+  --warning: hsl(31 100% 29%); /* #925000 */
+  --warning-foreground: hsl(0 0% 100%);
+  --warning-bg: hsl(48 100% 90%); /* #fff3cd */
+
+  --info: hsl(243 75% 59%);
+  --info-foreground: hsl(0 0% 100%);
+  --info-bg: hsl(243 100% 95%);
+
+  --border: hsl(214 32% 91%); /* #e3e8ee */
+  --input: hsl(214 32% 91%);
+  --border-hover: hsl(214 14% 79%); /* #c1c9d2 */
+  --ring: hsl(243 100% 68%);
+
+  --radius: 10px;
+
+  --sidebar-background: hsl(210 72% 15%); /* #0a2540 */
+  --sidebar-foreground: hsl(0 0% 100%);
+  --sidebar-primary: hsl(243 100% 68%); /* item ativo #635bff */
+  --sidebar-primary-foreground: hsl(0 0% 100%);
+  --sidebar-accent: hsl(210 50% 22%);
+  --sidebar-accent-foreground: hsl(0 0% 100%);
+  --sidebar-border: hsl(210 40% 25%);
+  --sidebar-ring: hsl(243 100% 68%);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    @apply font-sans;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-heading font-semibold;
+    letter-spacing: -0.015em;
+  }
+
+  code,
+  kbd,
+  samp {
+    @apply font-mono;
+    font-size: 0.875em;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

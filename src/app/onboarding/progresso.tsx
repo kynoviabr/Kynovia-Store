@@ -30,7 +30,8 @@ export function Progresso({ atual, concluida }: { atual: number; concluida: numb
           const conteudo = (
             <>
               <span className={`block h-1.5 rounded-full ${barra}`} aria-hidden />
-              <span className="mt-1.5 flex items-center gap-1 text-[11px] leading-tight">
+              {/* Em telas estreitas só a barra aparece; "Etapa X de 8" e o título dizem onde a pessoa está. */}
+              <span className="mt-1.5 hidden items-center gap-1 text-[11px] leading-tight sm:flex">
                 {feita && <Check className="size-3 shrink-0 text-success" aria-hidden />}
                 <span className={ehAtual ? "font-medium text-foreground" : "text-muted-foreground"}>{nome}</span>
               </span>

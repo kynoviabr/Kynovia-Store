@@ -221,5 +221,56 @@ select is((public.checklist_ativacao() ->> 'caixa')::boolean, false, 'checklist 
 select throws_ok('select public.ativar_loja()', 'P0001', 'Ainda faltam itens do checklist.', 'loja não ativa sem checklist');
 select testes.sair();
 
+-- ---------------------------------------------------------------------------
+-- Área da equipe Kynovia
+-- ---------------------------------------------------------------------------
+-- admin1: na lista e com Google do domínio. admin2: na lista, mas só com e-mail e senha.
+insert into auth.users (id, email, aud, role) values
+  ('00000000-0000-0000-0000-0000000000d1', 'admin@kynovia.test', 'authenticated', 'authenticated'),
+  ('00000000-0000-0000-0000-0000000000d2', 'semgoogle@kynovia.test', 'authenticated', 'authenticated');
+insert into auth.identities (provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at) values
+  ('google-admin1', '00000000-0000-0000-0000-0000000000d1', '{"email":"admin@kynovia.test","sub":"google-admin1"}', 'google', now(), now(), now());
+insert into plataforma.configuracoes (chave, valor) values ('dominio_admin', 'kynovia.test')
+  on conflict (chave) do update set valor = excluded.valor;
+insert into plataforma.admins_kynovia (usuario_id) values
+  ('00000000-0000-0000-0000-0000000000d1'), ('00000000-0000-0000-0000-0000000000d2');
+insert into testes.ctx values
+  ('admin1', '00000000-0000-0000-0000-0000000000d1'),
+  ('admin2', '00000000-0000-0000-0000-0000000000d2');
+
+select is(
+  plataforma.custom_access_token_hook(jsonb_build_object('user_id', testes.v('admin1'), 'claims', '{"role":"authenticated"}'::jsonb)) -> 'claims' ->> 'papel_plataforma',
+  'admin_kynovia', 'hook marca o admin Kynovia com Google do domínio');
+select ok(
+  not (plataforma.custom_access_token_hook(jsonb_build_object('user_id', testes.v('admin2'), 'claims', '{"role":"authenticated"}'::jsonb)) -> 'claims' ? 'papel_plataforma'),
+  'admin sem login Google do domínio não ganha o papel de plataforma');
+
+select testes.entrar(testes.v('dono1'), testes.v('t1'));
+select throws_ok('select * from public.admin_listar_tenants()', '42501', null, 'dono não lista as lojas da plataforma');
+select throws_ok($$select public.admin_criar_tenant('X', 'x@x.com')$$, '42501', null, 'dono não cria loja');
+select testes.sair();
+
+select testes.entrar(testes.v('admin2'));
+select throws_ok('select * from public.admin_listar_tenants()', '42501', null, 'admin sem Google do domínio não lista as lojas');
+select testes.sair();
+
+select testes.entrar(testes.v('admin1'));
+select is(
+  (select estado_loja from public.admin_listar_tenants() where tenant_id = testes.v('t1')),
+  'configurando', 'admin vê o estado da loja');
+select is((select count(*)::int from public.lojas), 0, 'admin não lê dados de negócio das lojas');
+select throws_ok(
+  format('select public.admin_reenviar_convite_dono(%L)', testes.v('t1')),
+  'P0001', null, 'não reenvia convite de dono para loja que já tem dono');
+insert into testes.ctx select 't3', public.admin_criar_tenant('Perfumaria Três', 'dono3@loja3.com') ->> 'tenant_id';
+select is(
+  (select estado_loja from public.admin_listar_tenants() where tenant_id = testes.v('t3')),
+  'aguardando_dono', 'loja nova aparece aguardando o dono');
+select lives_ok(format('select public.admin_reenviar_convite_dono(%L)', testes.v('t3')), 'admin reenvia o convite do dono');
+select testes.sair();
+select is(
+  (select count(*)::int from plataforma.convites where tenant_id = testes.v('t3') and aceito_em is null and cancelado_em is null),
+  1, 'reenvio deixa só um convite de dono valendo');
+
 select * from finish();
 rollback;

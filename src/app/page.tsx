@@ -23,6 +23,8 @@ export default function Inicio() {
 async function Roteador() {
   const sessao = await obterSessao();
   if (!sessao) redirect("/entrar");
+  // Equipe Kynovia sem loja própria vai para a área da plataforma.
+  if (!sessao.tenantId && sessao.adminKynovia) redirect("/plataforma");
   if (!sessao.tenantId) redirect("/aguardando-convite");
 
   const supabase = await criarClienteServidor();

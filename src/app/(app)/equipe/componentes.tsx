@@ -45,7 +45,7 @@ export type MembroLinha = {
   papel: string;
 };
 
-function LinkCopiavel({ link }: { link: string }) {
+export function LinkCopiavel({ link }: { link: string }) {
   const [copiado, setCopiado] = useState(false);
   return (
     <div className="flex items-center gap-2 rounded-md border bg-subtle p-2">

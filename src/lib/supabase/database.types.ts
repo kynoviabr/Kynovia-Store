@@ -108,6 +108,14 @@ isOneToOne: false
 "admin_criar_tenant":
 { Args: { "p_email_dono": string,"p_nome": string }; Returns: Json
                            },
+"admin_listar_tenants":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "convite_dono": string,"convite_expira_em": string,"criado_em": string,"email_dono": string,"estado_loja": string,"etapa_concluida": number,"nome": string,"tenant_id": string
+            }[]
+                           },
+"admin_reenviar_convite_dono":
+{ Args: { "p_tenant": string }; Returns: Json
+                           },
 "admin_registrar_acesso":
 { Args: { "p_motivo": string,"p_tenant": string }; Returns: undefined
                            },

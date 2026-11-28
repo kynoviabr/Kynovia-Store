@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useActionState, useState, type ReactNode } from "react";
-import { CheckCircle2, CircleDashed, FileSpreadsheet, ImageUp, Info, Loader2, Plus, ReceiptText, UserCircle2 } from "lucide-react";
+import { CheckCircle2, CircleDashed, FileSpreadsheet, ImageUp, Info, Loader2, PackagePlus, Plus, ReceiptText, UserCircle2 } from "lucide-react";
 import { BotaoEnviar, Campo, CampoTexto, MensagemFormulario, type EstadoFormulario } from "@/components/formulario";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -277,20 +277,40 @@ export function EtapaEmail({ remetente, resposta }: { remetente: string; respost
 }
 
 // 6. Catálogo
-export function EtapaCatalogo() {
+export function EtapaCatalogo({ produtos }: { produtos: number }) {
   return (
     <div className="space-y-5">
-      <div className="flex items-start gap-3 rounded-lg border p-4">
-        <FileSpreadsheet className="mt-0.5 size-5 text-texto-suave" aria-hidden />
-        <div className="space-y-1 text-sm">
-          <p className="font-medium">Importação por planilha ou cadastro manual</p>
-          <p className="text-muted-foreground">
-            O cadastro de produtos chega com o módulo Catálogo. Você pode pular agora e voltar depois; para ativar a
-            loja é preciso ter pelo menos um produto.
-          </p>
-        </div>
+      <p className="text-sm text-muted-foreground">
+        Cadastre os produtos um por um ou importe uma planilha. Para ativar a loja é preciso ter pelo menos um produto
+        com preço.
+      </p>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Link href="/produtos/importar" className="flex items-start gap-3 rounded-lg border p-4 hover:bg-muted">
+          <FileSpreadsheet className="mt-0.5 size-5 text-texto-suave" aria-hidden />
+          <span className="space-y-1 text-sm">
+            <span className="block font-medium">Importar planilha</span>
+            <span className="block text-muted-foreground">Baixe o modelo, preencha e envie.</span>
+          </span>
+        </Link>
+        <Link href="/produtos/novo" className="flex items-start gap-3 rounded-lg border p-4 hover:bg-muted">
+          <PackagePlus className="mt-0.5 size-5 text-texto-suave" aria-hidden />
+          <span className="space-y-1 text-sm">
+            <span className="block font-medium">Cadastrar produto</span>
+            <span className="block text-muted-foreground">Um produto com seus volumes e preços.</span>
+          </span>
+        </Link>
       </div>
-      <Avancar etapa={6} rotulo="Pular por agora" pular />
+      <p className="flex items-center gap-2 text-sm">
+        {produtos > 0 ? (
+          <CheckCircle2 className="size-4 text-success" aria-hidden />
+        ) : (
+          <CircleDashed className="size-4 text-warning" aria-hidden />
+        )}
+        {produtos === 0
+          ? "Nenhum produto cadastrado ainda."
+          : `${produtos} ${produtos === 1 ? "produto ativo cadastrado" : "produtos ativos cadastrados"}.`}
+      </p>
+      <Avancar etapa={6} rotulo={produtos > 0 ? "Continuar" : "Pular por agora"} pular={produtos === 0} />
     </div>
   );
 }
@@ -389,15 +409,11 @@ export function EtapaAtivacao({ checklist }: { checklist: Checklist }) {
         />
         <ItemChecklist
           ok={checklist.produto}
-          texto="Pelo menos um produto no catálogo"
+          texto="Pelo menos um produto ativo com preço"
           acao={
-            checklist.catalogo_disponivel ? (
-              <Button asChild size="sm" variant="outline">
-                <Link href="/onboarding?etapa=6">Cadastrar produto</Link>
-              </Button>
-            ) : (
-              <span className="text-xs text-muted-foreground">Chega com o módulo Catálogo</span>
-            )
+            <Button asChild size="sm" variant="outline">
+              <Link href="/onboarding?etapa=6">Cadastrar produto</Link>
+            </Button>
           }
         />
         <ItemChecklist ok={checklist.forma_pagamento} texto="Pelo menos uma forma de pagamento ativa" />

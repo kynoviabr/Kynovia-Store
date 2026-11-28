@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, Users } from "lucide-react";
+import { Home, Package, Users } from "lucide-react";
 
 const ITENS = [
   { href: "/inicio", rotulo: "Início", icone: Home },
+  { href: "/produtos", rotulo: "Produtos", icone: Package },
   { href: "/equipe", rotulo: "Equipe", icone: Users },
 ];
 

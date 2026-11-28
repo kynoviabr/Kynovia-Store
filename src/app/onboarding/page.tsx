@@ -114,8 +114,11 @@ async function Etapa({ numero, loja, email }: { numero: number; loja: Loja; emai
     }
     case 5:
       return <EtapaEmail remetente={loja.remetente_nome ?? loja.nome} resposta={loja.email_resposta ?? email} />;
-    case 6:
-      return <EtapaCatalogo />;
+    case 6: {
+      const { count, error } = await supabase.from("produtos").select("id", { count: "exact", head: true }).eq("ativo", true);
+      if (error) return <EstadoErro titulo="Não foi possível contar os produtos." />;
+      return <EtapaCatalogo produtos={count ?? 0} />;
+    }
     case 7: {
       const { data, error } = await supabase.from("categorias_despesa").select("id, nome, ativa").order("nome");
       if (error) return <EstadoErro titulo="Não foi possível carregar as categorias." />;
@@ -133,6 +136,5 @@ export type Checklist = {
   caixa: boolean;
   forma_pagamento: boolean;
   produto: boolean;
-  catalogo_disponivel: boolean;
   completo: boolean;
 };

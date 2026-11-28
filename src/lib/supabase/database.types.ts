@@ -45,6 +45,52 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"historico_precos": {
+                  Row: {
+                    "campo": string,"id": number,"loja_id": string,"quando": string,"quem": string | null,"tenant_id": string,"valor_anterior": number | null,"valor_novo": number | null,"variacao_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "campo": string,"id"?: never,"loja_id": string,"quando"?: string,"quem"?: string | null,"tenant_id": string,"valor_anterior"?: number | null,"valor_novo"?: number | null,"variacao_id": string
+                  }
+                  Update: {
+                    "campo"?: string,"id"?: never,"loja_id"?: string,"quando"?: string,"quem"?: string | null,"tenant_id"?: string,"valor_anterior"?: number | null,"valor_novo"?: number | null,"variacao_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "historico_precos_loja_id_fkey"
+      columns: ["loja_id"]
+isOneToOne: false
+      referencedRelation: "lojas"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "historico_precos_variacao_id_fkey"
+      columns: ["variacao_id"]
+isOneToOne: false
+      referencedRelation: "variacoes"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"importacoes_catalogo": {
+                  Row: {
+                    "arquivo": string | null,"criada_em": string,"id": string,"linhas_com_erro": number,"loja_id": string,"produtos_criados": number,"quem": string | null,"tenant_id": string,"variacoes_atualizadas": number,"variacoes_criadas": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "arquivo"?: string | null,"criada_em"?: string,"id"?: string,"linhas_com_erro"?: number,"loja_id"?: string,"produtos_criados"?: number,"quem"?: string | null,"tenant_id"?: string,"variacoes_atualizadas"?: number,"variacoes_criadas"?: number
+                  }
+                  Update: {
+                    "arquivo"?: string | null,"criada_em"?: string,"id"?: string,"linhas_com_erro"?: number,"loja_id"?: string,"produtos_criados"?: number,"quem"?: string | null,"tenant_id"?: string,"variacoes_atualizadas"?: number,"variacoes_criadas"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "importacoes_catalogo_loja_id_fkey"
+      columns: ["loja_id"]
+isOneToOne: false
+      referencedRelation: "lojas"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"lojas": {
                   Row: {
                     "ativada_em": string | null,"atualizada_em": string,"bairro": string | null,"cep": string | null,"cidade": string | null,"complemento": string | null,"criada_em": string,"documento": string | null,"email_resposta": string | null,"emissao_fiscal_ativa": boolean,"estado": string,"etapa_concluida": number,"id": string,"logo_path": string | null,"logradouro": string | null,"nome": string,"numero": string | null,"remetente_nome": string | null,"telefone": string | null,"tenant_id": string,"tipo_documento": string | null,"uf": string | null
@@ -58,6 +104,52 @@ isOneToOne: false
                   }
                   Relationships: [
                     
+                  ]
+                },"marcas": {
+                  Row: {
+                    "ativo": boolean,"criada_em": string,"id": string,"loja_id": string,"nome": string,"tenant_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "ativo"?: boolean,"criada_em"?: string,"id"?: string,"loja_id"?: string,"nome": string,"tenant_id"?: string
+                  }
+                  Update: {
+                    "ativo"?: boolean,"criada_em"?: string,"id"?: string,"loja_id"?: string,"nome"?: string,"tenant_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "marcas_loja_id_fkey"
+      columns: ["loja_id"]
+isOneToOne: false
+      referencedRelation: "lojas"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"produtos": {
+                  Row: {
+                    "ativo": boolean,"atualizado_em": string,"busca": string,"concentracao": string | null,"criado_em": string,"descricao": string | null,"foto_path": string | null,"genero": string | null,"id": string,"loja_id": string,"marca_id": string | null,"nome": string,"tenant_id": string,"tipo": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "ativo"?: boolean,"atualizado_em"?: string,"busca"?: string,"concentracao"?: string | null,"criado_em"?: string,"descricao"?: string | null,"foto_path"?: string | null,"genero"?: string | null,"id"?: string,"loja_id"?: string,"marca_id"?: string | null,"nome": string,"tenant_id"?: string,"tipo": string
+                  }
+                  Update: {
+                    "ativo"?: boolean,"atualizado_em"?: string,"busca"?: string,"concentracao"?: string | null,"criado_em"?: string,"descricao"?: string | null,"foto_path"?: string | null,"genero"?: string | null,"id"?: string,"loja_id"?: string,"marca_id"?: string | null,"nome"?: string,"tenant_id"?: string,"tipo"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "produtos_loja_id_fkey"
+      columns: ["loja_id"]
+isOneToOne: false
+      referencedRelation: "lojas"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "produtos_marca_id_fkey"
+      columns: ["marca_id"]
+isOneToOne: false
+      referencedRelation: "marcas"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"usuarios_loja": {
                   Row: {
@@ -76,6 +168,58 @@ isOneToOne: false
       columns: ["loja_id"]
 isOneToOne: false
       referencedRelation: "lojas"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"variacoes": {
+                  Row: {
+                    "ativo": boolean,"atualizada_em": string,"codigo": string,"criada_em": string,"ean": string | null,"id": string,"loja_id": string,"nome": string,"preco_venda": number | null,"produto_id": string,"tenant_id": string,"unidade": string,"volume": number | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "ativo"?: boolean,"atualizada_em"?: string,"codigo": string,"criada_em"?: string,"ean"?: string | null,"id"?: string,"loja_id"?: string,"nome": string,"preco_venda"?: number | null,"produto_id": string,"tenant_id"?: string,"unidade"?: string,"volume"?: number | null
+                  }
+                  Update: {
+                    "ativo"?: boolean,"atualizada_em"?: string,"codigo"?: string,"criada_em"?: string,"ean"?: string | null,"id"?: string,"loja_id"?: string,"nome"?: string,"preco_venda"?: number | null,"produto_id"?: string,"tenant_id"?: string,"unidade"?: string,"volume"?: number | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "variacoes_loja_id_fkey"
+      columns: ["loja_id"]
+isOneToOne: false
+      referencedRelation: "lojas"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "variacoes_produto_id_fkey"
+      columns: ["produto_id"]
+isOneToOne: false
+      referencedRelation: "produtos"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"variacoes_custo": {
+                  Row: {
+                    "atualizado_em": string,"custo": number,"loja_id": string,"tenant_id": string,"variacao_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "atualizado_em"?: string,"custo": number,"loja_id"?: string,"tenant_id"?: string,"variacao_id": string
+                  }
+                  Update: {
+                    "atualizado_em"?: string,"custo"?: number,"loja_id"?: string,"tenant_id"?: string,"variacao_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "variacoes_custo_loja_id_fkey"
+      columns: ["loja_id"]
+isOneToOne: false
+      referencedRelation: "lojas"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "variacoes_custo_variacao_id_fkey"
+      columns: ["variacao_id"]
+isOneToOne: true
+      referencedRelation: "variacoes"
       referencedColumns: ["id"]
     }
                   ]
@@ -122,6 +266,11 @@ isOneToOne: false
 "ativar_loja":
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
+"buscar_catalogo":
+{ Args: { "p_inicio"?: number,"p_limite"?: number,"p_marca"?: string,"p_situacao"?: string,"p_termo"?: string,"p_tipo"?: string }; Returns: {
+              "ativo": boolean,"concentracao": string,"foto_path": string,"genero": string,"id": string,"marca": string,"nome": string,"preco_max": number,"preco_min": number,"tipo": string,"total": number,"variacoes": Json
+            }[]
+                           },
 "cancelar_convite":
 { Args: { "p_convite_id": string }; Returns: undefined
                            },
@@ -130,6 +279,9 @@ isOneToOne: false
                            },
 "convidar":
 { Args: { "p_email": string,"p_papel": string }; Returns: Json
+                           },
+"importar_catalogo":
+{ Args: { "p_arquivo"?: string,"p_confirmar": boolean,"p_linhas": Json }; Returns: Json
                            },
 "meus_convites":
 { Args: Record<PropertyKey, never>; Returns: {
@@ -144,6 +296,9 @@ isOneToOne: false
                            },
 "remover_usuario":
 { Args: { "p_vinculo_id": string }; Returns: undefined
+                           },
+"salvar_produto":
+{ Args: { "p": Json }; Returns: string
                            },
 "trocar_papel":
 { Args: { "p_papel": string,"p_vinculo_id": string }; Returns: undefined

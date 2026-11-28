@@ -1,0 +1,4 @@
+﻿marca;nome;tipo;concentracao;genero;volume;unidade;ean;codigo;preco_venda;custo;ativo
+Maison Exemplo;Flor do Campo;perfume;Eau de Parfum;feminino;50;ml;4006381333931;;289,90;130,00;sim
+Maison Exemplo;Flor do Campo;perfume;Eau de Parfum;feminino;100;ml;;FC100;399,90;180,00;sim
+;Hidratante de Rosas;cuidados com o corpo;;compartilhável;250;ml;;;59,90;;sim

@@ -16,7 +16,10 @@ export default function LayoutApp({ children }: LayoutProps<"/">) {
           <Store className="size-5" aria-hidden />
           <span className="font-heading font-semibold">Kynovia Store</span>
         </div>
-        <Navegacao />
+        {/* usePathname só existe na hora do acesso: em rota dinâmica ele precisa de Suspense. */}
+        <Suspense fallback={<Skeleton className="h-28 w-full bg-sidebar-accent" />}>
+          <Navegacao />
+        </Suspense>
         <div className="mt-auto space-y-2 border-t border-sidebar-border px-3 pt-4">
           <Suspense fallback={<Skeleton className="h-8 w-full bg-sidebar-accent" />}>
             <Usuario />

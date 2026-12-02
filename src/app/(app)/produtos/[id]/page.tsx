@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { EstadoCarregando, EstadoErro, EstadoVazio, SemPermissao } from "@/components/estados";
 import { MensagemFormulario } from "@/components/formulario";
@@ -39,6 +40,8 @@ async function Conteudo({ params, searchParams }: Pick<PageProps<"/produtos/[id]
   const [resultado, { marcas }] = await Promise.all([carregarProduto(id), carregarMarcas()]);
   if ("erro" in resultado) return <EstadoErro titulo="Não foi possível carregar o produto." />;
   if ("naoEncontrado" in resultado) return <NaoEncontrado />;
+  // Kit tem tela própria, com os componentes.
+  if (resultado.produto.tipo === "kit") redirect(`/produtos/kits/${id}`);
   const { produto, historico } = resultado;
   const fotos = await urlsDasFotos([produto.foto_path]);
 

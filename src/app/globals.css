@@ -190,3 +190,28 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Recibo do PDV (M4): escondido na tela, sozinho na impressão de 80 mm. */
+.recibo-impressao {
+  display: none;
+}
+@media print {
+  @page {
+    size: 80mm auto;
+    margin: 3mm;
+  }
+  body * {
+    visibility: hidden;
+  }
+  .recibo-impressao,
+  .recibo-impressao * {
+    visibility: visible;
+  }
+  .recibo-impressao {
+    display: block;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 74mm;
+  }
+}

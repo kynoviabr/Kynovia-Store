@@ -1,0 +1,133 @@
+import { Suspense } from "react";
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
+import { EstadoCarregando, EstadoErro, EstadoVazio } from "@/components/estados";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { formatarData, formatarDataHora, formatarMoeda } from "@/lib/formatos";
+import { exigirLoja } from "@/lib/sessao";
+import { criarClienteServidor } from "@/lib/supabase/server";
+import { carregarResumoCaixa, carregarFormas } from "../../pdv/dados";
+import { FormularioCliente, ReceberFiado } from "../componentes";
+
+export default function PaginaCliente({ params }: PageProps<"/clientes/[id]">) {
+  return (
+    <div className="mx-auto max-w-5xl space-y-6">
+      <Suspense fallback={<EstadoCarregando linhas={5} />}>
+        <Conteudo params={params} />
+      </Suspense>
+    </div>
+  );
+}
+
+const hoje = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
+
+async function Conteudo({ params }: { params: PageProps<"/clientes/[id]">["params"] }) {
+  await exigirLoja();
+  const { id } = await params;
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return <EstadoVazio titulo="Cliente não encontrado" />;
+  const supabase = await criarClienteServidor();
+  const [{ data: c, error }, { data: fiados }, formas, { resumo }] = await Promise.all([
+    supabase.from("clientes").select("id, nome, telefone, email, cpf, aceita_email, criado_em").eq("id", id).maybeSingle(),
+    supabase
+      .from("fiados")
+      .select("id, valor, recebido, vencimento, estado, criado_em, venda_id, vendas(numero)")
+      .eq("cliente_id", id)
+      .order("criado_em", { ascending: false }),
+    carregarFormas(),
+    carregarResumoCaixa(),
+  ]);
+  if (error) return <EstadoErro titulo="Não foi possível carregar o cliente." />;
+  if (!c) return <EstadoVazio titulo="Cliente não encontrado" />;
+  const emAberto = (fiados ?? []).filter((f) => f.estado === "aberto").reduce((s, f) => s + Number(f.valor) - Number(f.recebido), 0);
+  const formasRecebimento = formas.filter((f) => f.tipo !== "fiado");
+
+  return (
+    <>
+      <header className="space-y-2">
+        <Link href="/clientes" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+          <ArrowLeft className="size-4" aria-hidden />
+          Clientes
+        </Link>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h1 className="text-2xl">{c.nome}</h1>
+            <p className="text-sm text-muted-foreground">
+              {[
+                c.telefone?.replace(/^(\d{2})(\d{4,5})(\d{4})$/, "($1) $2-$3"),
+                c.email,
+                c.cpf ? `CPF ${c.cpf.replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/, "$1.$2.$3-$4")}` : null,
+                `Cliente desde ${formatarData(c.criado_em)}`,
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+            </p>
+          </div>
+          <FormularioCliente
+            key={JSON.stringify(c)}
+            cliente={{ id: c.id, nome: c.nome, telefone: c.telefone ?? "", email: c.email ?? "", cpf: c.cpf ?? "", aceita_email: c.aceita_email }}
+          />
+        </div>
+      </header>
+      <Card className="shadow-card">
+        <CardHeader>
+          <CardTitle className="font-heading text-base">Fiado · em aberto {formatarMoeda(emAberto)}</CardTitle>
+        </CardHeader>
+        <CardContent>
+          {!resumo && emAberto > 0 && <p className="mb-3 text-sm text-muted-foreground">Abra o caixa para receber.</p>}
+          {!fiados?.length ? (
+            <p className="text-sm text-muted-foreground">Nenhuma compra fiado.</p>
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Venda</TableHead>
+                  <TableHead>Data</TableHead>
+                  <TableHead>Vencimento</TableHead>
+                  <TableHead className="text-right">Valor</TableHead>
+                  <TableHead className="text-right">Recebido</TableHead>
+                  <TableHead className="text-right">
+                    <span className="sr-only">Ações</span>
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {fiados.map((f) => {
+                  const vencido = f.estado === "aberto" && f.vencimento < hoje();
+                  return (
+                    <TableRow key={f.id}>
+                      <TableCell>
+                        <Link href={`/vendas/${f.venda_id}`} className="font-mono hover:underline">
+                          {String(f.vendas?.numero ?? "").padStart(6, "0")}
+                        </Link>
+                      </TableCell>
+                      <TableCell>{formatarDataHora(f.criado_em)}</TableCell>
+                      <TableCell>
+                        {f.vencimento.split("-").reverse().join("/")}
+                        {vencido && (
+                          <Badge variant="outline" className="ml-2 border-warning/40 bg-warning-bg text-warning">
+                            Vencido
+                          </Badge>
+                        )}
+                      </TableCell>
+                      <TableCell className="text-right tabular-nums">{formatarMoeda(Number(f.valor))}</TableCell>
+                      <TableCell className="text-right tabular-nums">{formatarMoeda(Number(f.recebido))}</TableCell>
+                      <TableCell className="text-right">
+                        {f.estado === "aberto" ? (
+                          resumo && <ReceberFiado fiado={f.id} aberto={Number(f.valor) - Number(f.recebido)} formas={formasRecebimento} />
+                        ) : (
+                          <span className="text-sm text-muted-foreground">{f.estado === "recebido" ? "Recebido" : "Cancelado"}</span>
+                        )}
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
+              </TableBody>
+            </Table>
+          )}
+        </CardContent>
+      </Card>
+    </>
+  );
+}

@@ -1,0 +1,213 @@
+import { Suspense } from "react";
+import Link from "next/link";
+import { ArrowLeft, Gift } from "lucide-react";
+import { EstadoCarregando, EstadoErro, EstadoVazio } from "@/components/estados";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { formatarDataHora, formatarMoeda } from "@/lib/formatos";
+import { exigirLoja } from "@/lib/sessao";
+import { criarClienteServidor } from "@/lib/supabase/server";
+import { carregarNomesEquipe } from "../../estoque/dados";
+import { carregarLojaRecibo } from "../../pdv/dados";
+import { CancelarVenda, Reimprimir } from "./acoes";
+
+export default function PaginaVenda({ params }: PageProps<"/vendas/[id]">) {
+  return (
+    <div className="mx-auto max-w-5xl space-y-6">
+      <Suspense fallback={<EstadoCarregando linhas={5} />}>
+        <Conteudo params={params} />
+      </Suspense>
+    </div>
+  );
+}
+
+const hoje = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
+const diaDe = (iso: string) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date(iso));
+
+async function Conteudo({ params }: { params: PageProps<"/vendas/[id]">["params"] }) {
+  const sessao = await exigirLoja();
+  const gestao = sessao.papel !== "caixa";
+  const { id } = await params;
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return <EstadoVazio titulo="Venda não encontrada" />;
+  const supabase = await criarClienteServidor();
+  const [{ data: v, error }, nomes, { loja }, { data: formas }] = await Promise.all([
+    supabase
+      .from("vendas")
+      .select(
+        "*, clientes(nome, telefone), vendas_itens(id, descricao, codigo, quantidade, preco_unitario, desconto, total, presente, kit, vendas_itens_custo(custo_unitario)), vendas_pagamentos(forma_id, tipo, valor, parcelas), fiados(vencimento, valor, recebido, estado)",
+      )
+      .eq("id", id)
+      .maybeSingle(),
+    carregarNomesEquipe(),
+    carregarLojaRecibo(),
+    supabase.from("formas_pagamento").select("id, nome"),
+  ]);
+  if (error) return <EstadoErro titulo="Não foi possível carregar a venda." />;
+  if (!v) return <EstadoVazio titulo="Venda não encontrada" descricao="Ela pode ser de um caixa já fechado." />;
+
+  const numero = String(v.numero).padStart(6, "0");
+  const nomeForma = Object.fromEntries((formas ?? []).map((f) => [f.id, f.nome]));
+  const custo = v.vendas_itens.reduce<number | null>((s, i) => {
+    const c = i.vendas_itens_custo?.custo_unitario;
+    return s === null || c === null || c === undefined ? null : s + Number(c) * i.quantidade;
+  }, 0);
+  const margem = gestao && custo !== null ? Number(v.total) - custo : null;
+  const recibo = {
+    loja,
+    numero: v.numero,
+    data: v.criada_em,
+    itens: v.vendas_itens.map((i) => ({ ...i, preco_unitario: Number(i.preco_unitario), desconto: Number(i.desconto), total: Number(i.total) })),
+    subtotal: Number(v.subtotal),
+    desconto: Number(v.desconto_itens) + Number(v.desconto_venda),
+    total: Number(v.total),
+    pagamentos: v.vendas_pagamentos.map((p) => ({ nome: nomeForma[p.forma_id] ?? p.tipo, valor: Number(p.valor), parcelas: p.parcelas })),
+    troco: Number(v.troco),
+    cliente: v.clientes?.nome,
+    vendedor: v.vendedor_id ? nomes[v.vendedor_id] : null,
+  };
+
+  return (
+    <>
+      <header className="space-y-2">
+        <Link href="/vendas" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+          <ArrowLeft className="size-4" aria-hidden />
+          Vendas
+        </Link>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h1 className="flex items-center gap-2 text-2xl">
+              Venda {numero}
+              {v.estado === "cancelada" && (
+                <Badge variant="outline" className="text-muted-foreground">
+                  Cancelada
+                </Badge>
+              )}
+            </h1>
+            <p className="text-sm text-muted-foreground">
+              {[
+                formatarDataHora(v.criada_em),
+                v.vendedor_id ? `Vendedor ${nomes[v.vendedor_id] ?? ""}` : null,
+                v.registrada_por && v.registrada_por !== v.vendedor_id ? `Registrada por ${nomes[v.registrada_por] ?? ""}` : null,
+                v.clientes ? `Cliente ${v.clientes.nome}` : null,
+                v.cpf_nota ? `CPF na nota ${v.cpf_nota}` : null,
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {v.estado === "concluida" && <Reimprimir recibo={recibo} />}
+            {gestao && v.estado === "concluida" && diaDe(v.criada_em) === hoje() && <CancelarVenda id={v.id} numero={numero} />}
+          </div>
+        </div>
+      </header>
+      {v.estado === "cancelada" && (
+        <p className="rounded-md bg-subtle px-3 py-2 text-sm">
+          Cancelada por {v.cancelada_por ? (nomes[v.cancelada_por] ?? "") : ""} em {formatarDataHora(v.cancelada_em)}: {v.motivo_cancelamento}
+        </p>
+      )}
+      <Card className="shadow-card">
+        <CardContent>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Produto</TableHead>
+                <TableHead className="text-right">Qtd.</TableHead>
+                <TableHead className="text-right">Preço</TableHead>
+                <TableHead className="text-right">Desconto</TableHead>
+                <TableHead className="text-right">Total</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {v.vendas_itens.map((i) => (
+                <TableRow key={i.id}>
+                  <TableCell>
+                    <p className="font-medium">
+                      {i.descricao}
+                      {i.kit && (
+                        <Badge variant="outline" className="ml-2">
+                          Kit
+                        </Badge>
+                      )}
+                      {i.presente && <Gift className="ml-2 inline size-4 text-primary" aria-label="Presente" />}
+                    </p>
+                    <p className="text-xs text-muted-foreground">{i.codigo}</p>
+                  </TableCell>
+                  <TableCell className="text-right tabular-nums">{i.quantidade}</TableCell>
+                  <TableCell className="text-right tabular-nums">{formatarMoeda(Number(i.preco_unitario))}</TableCell>
+                  <TableCell className="text-right tabular-nums">{Number(i.desconto) ? formatarMoeda(Number(i.desconto)) : "—"}</TableCell>
+                  <TableCell className="text-right tabular-nums">{formatarMoeda(Number(i.total))}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
+      <div className="grid gap-4 md:grid-cols-2">
+        <Card className="shadow-card">
+          <CardHeader>
+            <CardTitle className="font-heading text-base">Pagamento</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <dl className="space-y-1 text-sm">
+              {v.vendas_pagamentos.map((p, n) => (
+                <div key={n} className="flex justify-between">
+                  <dt>
+                    {nomeForma[p.forma_id] ?? p.tipo}
+                    {p.parcelas > 1 && ` em ${p.parcelas}x`}
+                  </dt>
+                  <dd className="tabular-nums">{formatarMoeda(Number(p.valor))}</dd>
+                </div>
+              ))}
+              {Number(v.troco) > 0 && (
+                <div className="flex justify-between text-muted-foreground">
+                  <dt>Troco</dt>
+                  <dd className="tabular-nums">{formatarMoeda(Number(v.troco))}</dd>
+                </div>
+              )}
+              {v.fiados.map((f, n) => (
+                <p key={n} className="pt-1 text-xs text-muted-foreground">
+                  Fiado com vencimento em {f.vencimento.split("-").reverse().join("/")}: recebido {formatarMoeda(Number(f.recebido))} de{" "}
+                  {formatarMoeda(Number(f.valor))}
+                </p>
+              ))}
+            </dl>
+          </CardContent>
+        </Card>
+        <Card className="shadow-card">
+          <CardHeader>
+            <CardTitle className="font-heading text-base">Totais</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <dl className="space-y-1 text-sm">
+              <div className="flex justify-between">
+                <dt className="text-muted-foreground">Subtotal</dt>
+                <dd className="tabular-nums">{formatarMoeda(Number(v.subtotal))}</dd>
+              </div>
+              {Number(v.desconto_itens) + Number(v.desconto_venda) > 0 && (
+                <div className="flex justify-between">
+                  <dt className="text-muted-foreground">
+                    Desconto
+                    {v.desconto_liberado_por && v.desconto_liberado_por !== v.registrada_por && ` (liberado por ${nomes[v.desconto_liberado_por] ?? ""})`}
+                  </dt>
+                  <dd className="tabular-nums">− {formatarMoeda(Number(v.desconto_itens) + Number(v.desconto_venda))}</dd>
+                </div>
+              )}
+              <div className="flex justify-between font-medium">
+                <dt>Total</dt>
+                <dd className="tabular-nums">{formatarMoeda(Number(v.total))}</dd>
+              </div>
+              {gestao && (
+                <div className="flex justify-between pt-1 text-muted-foreground">
+                  <dt>Margem sobre o custo</dt>
+                  <dd className="tabular-nums">{margem === null ? "sem custo em algum item" : formatarMoeda(margem)}</dd>
+                </div>
+              )}
+            </dl>
+          </CardContent>
+        </Card>
+      </div>
+    </>
+  );
+}

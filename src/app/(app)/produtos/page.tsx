@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { FileSpreadsheet, ImageOff, Info, Plus } from "lucide-react";
+import { FileSpreadsheet, Gift, ImageOff, Info, Plus } from "lucide-react";
 import { EstadoCarregando, EstadoErro, EstadoVazio } from "@/components/estados";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -82,6 +82,12 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Busca> }) {
               <Link href="/produtos/importar">
                 <FileSpreadsheet aria-hidden />
                 Importar planilha
+              </Link>
+            </Button>
+            <Button asChild variant="outline">
+              <Link href="/produtos/kits/novo">
+                <Gift aria-hidden />
+                Novo kit
               </Link>
             </Button>
             <Button asChild>
@@ -181,7 +187,7 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Busca> }) {
                       </TableCell>
                       <TableCell>
                         {podeEditar ? (
-                          <Link href={`/produtos/${p.id}`} className="font-medium hover:underline">
+                          <Link href={p.tipo === "kit" ? `/produtos/kits/${p.id}` : `/produtos/${p.id}`} className="font-medium hover:underline">
                             {p.nome}
                           </Link>
                         ) : (
@@ -193,7 +199,7 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Busca> }) {
                             .join(" · ") || "Sem marca"}
                         </p>
                       </TableCell>
-                      <TableCell>{TIPOS[p.tipo as keyof typeof TIPOS] ?? p.tipo}</TableCell>
+                      <TableCell>{p.tipo === "kit" ? "Kit" : (TIPOS[p.tipo as keyof typeof TIPOS] ?? p.tipo)}</TableCell>
                       <TableCell>
                         <ul className="flex flex-wrap gap-1.5">
                           {variacoes.map((v) => (

@@ -166,3 +166,53 @@ export async function importarPlanilha(
   if (confirmar) refresh();
   return { resultado: data as unknown as ResultadoImportacao };
 }
+
+// ---------------------------------------------------------------------------
+// Kits (M4): produto com preço próprio formado por outras variações.
+// ---------------------------------------------------------------------------
+
+const esquemaKit = z.object({
+  id: z.string().uuid(),
+  novo: z.boolean(),
+  nome: z.string().trim().min(2, "Informe o nome do kit.").max(150, "Até 150 caracteres."),
+  preco_venda: z.string().trim().refine((v) => Number(lerNumero(v)) > 0, "Informe o preço."),
+  ean: z
+    .string()
+    .transform((v) => v.replace(/\s/g, ""))
+    .refine((v) => !v || eanValido(v), "EAN inválido. Confira os números."),
+  codigo: texto(30, "Até 30 caracteres."),
+  ativo: z.boolean(),
+  componentes: z
+    .array(z.object({ variacao_id: z.string().uuid(), quantidade: z.number().int().min(1, "Mínimo 1.").max(99, "Máximo 99.") }))
+    .min(1, "Adicione os produtos que formam o kit."),
+});
+export type DadosKit = z.input<typeof esquemaKit>;
+
+export async function salvarKit(_: EstadoFormulario, dados: FormData): Promise<EstadoFormulario> {
+  const sessao = await exigirLoja();
+  if (sessao.papel === "caixa") return { erro: "Só dono e gerente cadastram kits." };
+  let bruto: unknown;
+  try {
+    bruto = JSON.parse(String(dados.get("dados") ?? ""));
+  } catch {
+    return { erro: "Não foi possível ler o formulário. Recarregue a página." };
+  }
+  const resultado = esquemaKit.safeParse(bruto);
+  if (!resultado.success) {
+    const campos: Record<string, string> = {};
+    resultado.error.issues.forEach((i) => (campos[i.path[0] === "componentes" && i.path.length > 1 ? `c.${String(i.path[1])}` : String(i.path[0])] ??= i.message));
+    return { erro: campos.componentes ?? "Confira os campos marcados.", campos };
+  }
+  const k = resultado.data;
+  const supabase = await criarClienteServidor();
+  const { data, error } = await supabase.rpc("salvar_kit", { p: { ...k, preco_venda: lerNumero(k.preco_venda) } });
+  if (error) {
+    const campo = { ean_duplicado: "ean", ean_invalido: "ean", codigo_duplicado: "codigo", produto_duplicado: "nome" }[error.hint ?? ""];
+    if (campo) return { erro: "Confira os campos marcados.", campos: { [campo]: error.message } };
+    if (error.hint === "componente_invalido" || error.hint === "quantidade_invalida") {
+      return { erro: "Confira os produtos do kit.", campos: { [`c.${error.details}`]: error.message } };
+    }
+    return { erro: mensagemDoErro(error) };
+  }
+  redirect(`/produtos/kits/${data}?salvo=1`);
+}

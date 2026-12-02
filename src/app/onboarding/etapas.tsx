@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useActionState, useState, type ReactNode } from "react";
-import { CheckCircle2, CircleDashed, FileSpreadsheet, ImageUp, Info, Loader2, PackagePlus, Plus, ReceiptText, UserCircle2 } from "lucide-react";
+import { CheckCircle2, CircleDashed, ClipboardList, FileSpreadsheet, ImageUp, Info, Loader2, PackagePlus, Plus, ReceiptText, UserCircle2 } from "lucide-react";
 import { BotaoEnviar, Campo, CampoTexto, MensagemFormulario, type EstadoFormulario } from "@/components/formulario";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -277,7 +277,7 @@ export function EtapaEmail({ remetente, resposta }: { remetente: string; respost
 }
 
 // 6. Catálogo
-export function EtapaCatalogo({ produtos }: { produtos: number }) {
+export function EtapaCatalogo({ produtos, estoqueContado }: { produtos: number; estoqueContado: boolean }) {
   return (
     <div className="space-y-5">
       <p className="text-sm text-muted-foreground">
@@ -310,6 +310,19 @@ export function EtapaCatalogo({ produtos }: { produtos: number }) {
           ? "Nenhum produto cadastrado ainda."
           : `${produtos} ${produtos === 1 ? "produto ativo cadastrado" : "produtos ativos cadastrados"}.`}
       </p>
+      {produtos > 0 && (
+        <Link href="/estoque/contagens" className="flex items-start gap-3 rounded-lg border p-4 hover:bg-muted">
+          <ClipboardList className="mt-0.5 size-5 text-texto-suave" aria-hidden />
+          <span className="space-y-1 text-sm">
+            <span className="block font-medium">Contar o estoque inicial</span>
+            <span className="block text-muted-foreground">
+              {estoqueContado
+                ? "Estoque já contado. Você pode continuar contando depois."
+                : "Pela planilha ou bipando os produtos. Pode pular e fazer depois."}
+            </span>
+          </span>
+        </Link>
+      )}
       <Avancar etapa={6} rotulo={produtos > 0 ? "Continuar" : "Pular por agora"} pular={produtos === 0} />
     </div>
   );
@@ -418,6 +431,17 @@ export function EtapaAtivacao({ checklist }: { checklist: Checklist }) {
         />
         <ItemChecklist ok={checklist.forma_pagamento} texto="Pelo menos uma forma de pagamento ativa" />
       </ul>
+      {!checklist.estoque_contado && (
+        <p className="flex items-start gap-2 rounded-md bg-info-bg px-3 py-2 text-sm">
+          <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
+          <span>
+            Estoque ainda não contado. Não impede a ativação, mas sem a contagem o saldo começa em zero.{" "}
+            <Link href="/estoque/contagens" className="font-medium underline">
+              Contar agora
+            </Link>
+          </span>
+        </p>
+      )}
       <form action={acao} className="space-y-3">
         <MensagemFormulario estado={estado} />
         <Rodape etapa={8}>

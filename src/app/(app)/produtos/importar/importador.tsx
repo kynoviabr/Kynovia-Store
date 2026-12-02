@@ -6,7 +6,7 @@ import { AlertCircle, CheckCircle2, Download, FileSpreadsheet, Loader2, Upload }
 import { MensagemFormulario } from "@/components/formulario";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { TabelaErros } from "@/components/tabela-erros";
 import {
   COLUNAS_PLANILHA,
   LIMITE_LINHAS,
@@ -15,6 +15,7 @@ import {
   normalizarTipo,
   type LinhaPlanilha,
 } from "@/lib/catalogo";
+import { baixarCsv, celulaParaTexto, chaveColuna, lerArquivo } from "@/lib/planilha";
 import { importarPlanilha, type ResultadoImportacao } from "../actions";
 
 type Coluna = (typeof COLUNAS_PLANILHA)[number];
@@ -32,34 +33,6 @@ const APELIDOS: Record<string, Coluna> = {
   nome_do_produto: "nome",
   categoria: "tipo",
 };
-
-function chaveColuna(texto: string) {
-  return texto
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, "_")
-    .replace(/^_|_$/g, "");
-}
-
-function celulaParaTexto(valor: unknown) {
-  if (valor === null || valor === undefined) return "";
-  if (typeof valor === "boolean") return valor ? "sim" : "não";
-  if (valor instanceof Date) return "";
-  return String(valor).trim();
-}
-
-async function lerArquivo(arquivo: File): Promise<unknown[][]> {
-  if (/\.csv$/i.test(arquivo.name) || arquivo.type === "text/csv") {
-    const { default: Papa } = await import("papaparse");
-    const texto = await arquivo.text();
-    const resultado = Papa.parse<string[]>(texto.replace(/^﻿/, ""), { skipEmptyLines: false });
-    return resultado.data;
-  }
-  const { readSheet } = await import("read-excel-file/browser");
-  return (await readSheet(arquivo)) as unknown[][];
-}
 
 // Converte as linhas da planilha no formato que o banco valida.
 function montarLinhas(dados: unknown[][]): { linhas?: LinhaPlanilha[]; erro?: string } {
@@ -95,19 +68,11 @@ function montarLinhas(dados: unknown[][]): { linhas?: LinhaPlanilha[]; erro?: st
 // Planilha com as linhas que deram erro, para corrigir e reenviar.
 function baixarErros(linhas: LinhaPlanilha[], erros: ResultadoImportacao["erros"]) {
   const porLinha = new Map(erros.map((e) => [e.linha, e.mensagem]));
-  const escapar = (v: string) => (/[;"\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
-  const corpo = [
-    [...COLUNAS_PLANILHA, "erro"].join(";"),
-    ...linhas
-      .filter((l) => porLinha.has(l.linha))
-      .map((l) => [...COLUNAS_PLANILHA.map((c) => escapar(l[c])), escapar(porLinha.get(l.linha) ?? "")].join(";")),
-  ].join("\n");
-  const url = URL.createObjectURL(new Blob(["﻿" + corpo], { type: "text/csv;charset=utf-8" }));
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = "linhas-com-erro.csv";
-  a.click();
-  URL.revokeObjectURL(url);
+  baixarCsv(
+    "linhas-com-erro.csv",
+    [...COLUNAS_PLANILHA, "erro"],
+    linhas.filter((l) => porLinha.has(l.linha)).map((l) => [...COLUNAS_PLANILHA.map((c) => l[c]), porLinha.get(l.linha) ?? ""]),
+  );
 }
 
 function Resumo({ r, gravado }: { r: ResultadoImportacao; gravado: boolean }) {
@@ -126,33 +91,6 @@ function Resumo({ r, gravado }: { r: ResultadoImportacao; gravado: boolean }) {
         </div>
       ))}
     </dl>
-  );
-}
-
-function TabelaErros({ erros }: { erros: ResultadoImportacao["erros"] }) {
-  const visiveis = erros.slice(0, 100);
-  return (
-    <div className="space-y-2">
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead className="w-20">Linha</TableHead>
-            <TableHead>Motivo</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {visiveis.map((e) => (
-            <TableRow key={e.linha}>
-              <TableCell className="font-mono">{e.linha}</TableCell>
-              <TableCell>{e.mensagem}</TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-      {erros.length > visiveis.length && (
-        <p className="text-xs text-muted-foreground">Mostrando 100 de {erros.length}. Baixe a planilha para ver todas.</p>
-      )}
-    </div>
   );
 }
 

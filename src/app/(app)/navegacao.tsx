@@ -2,15 +2,17 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, Package, Users } from "lucide-react";
+import { Home, Package, Users, Warehouse } from "lucide-react";
 
 const ITENS = [
   { href: "/inicio", rotulo: "Início", icone: Home },
   { href: "/produtos", rotulo: "Produtos", icone: Package },
+  { href: "/estoque", rotulo: "Estoque", icone: Warehouse },
   { href: "/equipe", rotulo: "Equipe", icone: Users },
 ];
 
-export function Navegacao() {
+// pendentes: perdas aguardando aprovação (só para dono e gerente).
+export function Navegacao({ pendentes = 0 }: { pendentes?: number }) {
   const caminho = usePathname();
   return (
     <nav aria-label="Principal" className="flex flex-col gap-1">
@@ -29,6 +31,12 @@ export function Navegacao() {
           >
             <Icone className="size-4" aria-hidden />
             {rotulo}
+            {href === "/estoque" && pendentes > 0 && (
+              <span className="ml-auto rounded-full bg-warning-bg px-1.5 text-xs font-medium text-warning">
+                {pendentes}
+                <span className="sr-only"> perdas pendentes</span>
+              </span>
+            )}
           </Link>
         );
       })}

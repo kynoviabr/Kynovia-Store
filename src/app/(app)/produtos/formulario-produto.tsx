@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useActionState, useState, type KeyboardEvent } from "react";
-import { ImageUp, Loader2, Plus, Trash2 } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
+import { EnvioFoto } from "@/components/envio-foto";
 import { BotaoEnviar, Campo, CampoTexto, MensagemFormulario, type EstadoFormulario } from "@/components/formulario";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -11,7 +12,6 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { CONCENTRACOES, GENEROS, TIPOS, UNIDADES } from "@/lib/catalogo";
-import { criarClienteNavegador } from "@/lib/supabase/client";
 import { salvarProduto, type DadosProduto } from "./actions";
 
 export type Variacao = DadosProduto["variacoes"][number] & { chave: string };
@@ -47,65 +47,6 @@ function ErroCelula({ id, erro }: { id: string; erro?: string }) {
     <p id={id} className="mt-1 text-xs text-destructive">
       {erro}
     </p>
-  );
-}
-
-function Foto({
-  tenantId,
-  produtoId,
-  caminho,
-  urlInicial,
-  aoEnviar,
-}: {
-  tenantId: string;
-  produtoId: string;
-  caminho: string;
-  urlInicial: string | null;
-  aoEnviar: (caminho: string) => void;
-}) {
-  const [previa, setPrevia] = useState<string | null>(urlInicial);
-  const [enviando, setEnviando] = useState(false);
-  const [erro, setErro] = useState<string | null>(null);
-
-  async function enviar(arquivo: File) {
-    setErro(null);
-    if (!["image/png", "image/jpeg", "image/webp"].includes(arquivo.type)) return setErro("Use PNG, JPG ou WEBP.");
-    if (arquivo.size > 2 * 1024 * 1024) return setErro("A foto precisa ter até 2 MB.");
-    setEnviando(true);
-    const extensao = arquivo.type.split("/")[1];
-    const destino = `${tenantId}/produto/${produtoId}/foto-${Date.now()}.${extensao}`;
-    const { error } = await criarClienteNavegador().storage.from("produtos").upload(destino, arquivo, { cacheControl: "3600" });
-    setEnviando(false);
-    if (error) return setErro("Não foi possível enviar a foto. Tente de novo.");
-    setPrevia(URL.createObjectURL(arquivo));
-    aoEnviar(destino);
-  }
-
-  return (
-    <Campo id="foto" rotulo="Foto" erro={erro ?? undefined} ajuda="PNG, JPG ou WEBP, até 2 MB. Opcional.">
-      <div className="flex items-center gap-3">
-        <div className="flex size-20 items-center justify-center overflow-hidden rounded-md border bg-subtle">
-          {previa ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={previa} alt="Foto do produto" className="size-full object-cover" />
-          ) : (
-            <ImageUp className="size-5 text-texto-suave" aria-hidden />
-          )}
-        </div>
-        <label className="inline-flex cursor-pointer items-center gap-2 rounded-md border px-3 py-1.5 text-sm hover:bg-muted">
-          {enviando ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <ImageUp className="size-4" aria-hidden />}
-          {caminho ? "Trocar foto" : "Enviar foto"}
-          <input
-            id="foto"
-            type="file"
-            accept="image/png,image/jpeg,image/webp"
-            className="sr-only"
-            disabled={enviando}
-            onChange={(e) => e.target.files?.[0] && enviar(e.target.files[0])}
-          />
-        </label>
-      </div>
-    </Campo>
   );
 }
 
@@ -221,9 +162,10 @@ export function FormularioProduto({
               </SelectContent>
             </Select>
           </Campo>
-          <Foto
-            tenantId={tenantId}
-            produtoId={produto.id}
+          <EnvioFoto
+            bucket="produtos"
+            pasta={`${tenantId}/produto/${produto.id}`}
+            descricao="Foto do produto"
             caminho={produto.foto_path}
             urlInicial={fotoUrl}
             aoEnviar={(caminho) => mudar("foto_path", caminho)}

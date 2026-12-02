@@ -3,6 +3,7 @@ import { LogOut, Store } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { NOMES_PAPEL } from "@/lib/formatos";
 import { exigirLoja } from "@/lib/sessao";
+import { criarClienteServidor } from "@/lib/supabase/server";
 import { sair } from "@/app/(auth)/actions";
 import { Navegacao } from "./navegacao";
 
@@ -18,7 +19,7 @@ export default function LayoutApp({ children }: LayoutProps<"/">) {
         </div>
         {/* usePathname só existe na hora do acesso: em rota dinâmica ele precisa de Suspense. */}
         <Suspense fallback={<Skeleton className="h-28 w-full bg-sidebar-accent" />}>
-          <Navegacao />
+          <NavegacaoComDados />
         </Suspense>
         <div className="mt-auto space-y-2 border-t border-sidebar-border px-3 pt-4">
           <Suspense fallback={<Skeleton className="h-8 w-full bg-sidebar-accent" />}>
@@ -48,4 +49,12 @@ async function Usuario() {
       <p className="text-xs text-sidebar-foreground/70">{NOMES_PAPEL[sessao.papel]}</p>
     </div>
   );
+}
+
+async function NavegacaoComDados() {
+  const sessao = await exigirLoja();
+  if (sessao.papel === "caixa") return <Navegacao />;
+  const supabase = await criarClienteServidor();
+  const { count } = await supabase.from("perdas").select("id", { count: "exact", head: true }).eq("estado", "pendente");
+  return <Navegacao pendentes={count ?? 0} />;
 }

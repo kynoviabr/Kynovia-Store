@@ -115,9 +115,12 @@ async function Etapa({ numero, loja, email }: { numero: number; loja: Loja; emai
     case 5:
       return <EtapaEmail remetente={loja.remetente_nome ?? loja.nome} resposta={loja.email_resposta ?? email} />;
     case 6: {
-      const { count, error } = await supabase.from("produtos").select("id", { count: "exact", head: true }).eq("ativo", true);
+      const [{ count, error }, { count: movimentos }] = await Promise.all([
+        supabase.from("produtos").select("id", { count: "exact", head: true }).eq("ativo", true),
+        supabase.from("movimentos").select("id", { count: "exact", head: true }),
+      ]);
       if (error) return <EstadoErro titulo="Não foi possível contar os produtos." />;
-      return <EtapaCatalogo produtos={count ?? 0} />;
+      return <EtapaCatalogo produtos={count ?? 0} estoqueContado={Boolean(movimentos)} />;
     }
     case 7: {
       const { data, error } = await supabase.from("categorias_despesa").select("id, nome, ativa").order("nome");
@@ -136,5 +139,7 @@ export type Checklist = {
   caixa: boolean;
   forma_pagamento: boolean;
   produto: boolean;
+  // Aviso, não bloqueia a ativação.
+  estoque_contado: boolean;
   completo: boolean;
 };

@@ -93,7 +93,7 @@ Fora do MVP: operação offline. O PDV exige conexão, e o celular serve de rese
 | M4 PDV | MVP, 12/12 | Venda, pagamentos, fiado, kits, combos e itens de presente |
 | M5 Recibos | MVP, 12/12 | E-mail automático e envio manual pelo WhatsApp |
 | M6 Equipe e comissão | MVP, 12/12 | Vendedores, comissão por venda |
-| M7 Despesas e DRE | MVP, 12/12 | Categorias, despesas recorrentes, DRE pelo caixa, linha de perdas |
+| M7 Despesas e DRE | MVP, 12/12 | Categorias, despesas recorrentes, DRE pelo caixa, linhas de perdas e de diferença de estoque |
 | M8 Painel e compras | MVP, 12/12 | Painel do dono, ranking, margem, produtos parados, reposição |
 | M9 Trocas | MVP, 12/12 | Troca e devolução, com regra de produto lacrado |
 | M10 NFC-e | V1, jan | Emissão fiscal, quando houver CNPJ |

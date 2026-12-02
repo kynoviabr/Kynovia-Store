@@ -5,15 +5,9 @@ import { refresh } from "next/cache";
 import { z } from "zod";
 import type { EstadoFormulario } from "@/components/formulario";
 import { CONCENTRACOES, eanValido, GENEROS, lerNumero, LIMITE_LINHAS, TIPOS, UNIDADES, type LinhaPlanilha } from "@/lib/catalogo";
+import { mensagemDoErro } from "@/lib/erros";
 import { exigirLoja } from "@/lib/sessao";
 import { criarClienteServidor } from "@/lib/supabase/server";
-
-// Mensagens do banco (raise exception) já vêm em português para o usuário.
-function mensagemDoErro(error: { message: string } | null) {
-  return error?.message && !/violates|syntax|column|relation/.test(error.message)
-    ? error.message
-    : "Não foi possível concluir. Tente de novo.";
-}
 
 const texto = (max: number, msg: string) => z.string().trim().max(max, msg);
 

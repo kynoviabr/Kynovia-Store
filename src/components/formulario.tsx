@@ -1,7 +1,7 @@
 "use client";
 
 import { useFormStatus } from "react-dom";
-import type { ComponentProps, ReactNode } from "react";
+import { useState, type ComponentProps, type ReactNode } from "react";
 import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -110,4 +110,19 @@ export function MensagemFormulario({ estado }: { estado?: EstadoFormulario }) {
     );
   }
   return null;
+}
+
+// Diálogo com formulário que fecha sozinho quando a ação dá certo.
+// Guarda o estado de quando abriu: um sucesso novo depois disso fecha o diálogo.
+export function useDialogoComAcao(estado: EstadoFormulario) {
+  const [aberto, setAberto] = useState(false);
+  const [base, setBase] = useState(estado);
+  const concluido = estado !== base && Boolean(estado.sucesso);
+  return {
+    open: aberto && !concluido,
+    onOpenChange: (abrir: boolean) => {
+      setAberto(abrir);
+      if (abrir) setBase(estado);
+    },
+  };
 }

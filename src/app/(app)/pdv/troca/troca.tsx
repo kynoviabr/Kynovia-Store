@@ -5,6 +5,8 @@ import { useEffect, useState, useTransition } from "react";
 import { createPortal } from "react-dom";
 import { AlertTriangle, CheckCircle2, Loader2, Printer, Search, ShoppingCart, UserRound } from "lucide-react";
 import { Campo, MensagemFormulario } from "@/components/formulario";
+import { AcoesRecibo } from "@/components/acoes-recibo";
+import type { LinkRecibo } from "@/lib/recibos";
 import { ComprovanteDevolucao, type DadosComprovante, type DadosRecibo } from "@/components/recibo";
 import { SeletorBusca } from "@/components/seletor-busca";
 import { Badge } from "@/components/ui/badge";
@@ -179,7 +181,7 @@ function Devolucao({
   const [pin, setPin] = useState("");
   const [observacao, setObservacao] = useState("");
   const [erro, setErro] = useState<string | null>(null);
-  const [resultado, setResultado] = useState<{ r: ResultadoDevolucao; comprovante: DadosComprovante } | null>(null);
+  const [resultado, setResultado] = useState<ResultadoTela | null>(null);
   const [escolher, setEscolher] = useState(false);
   const [enviando, iniciar] = useTransition();
 
@@ -209,6 +211,9 @@ function Devolucao({
       if (r.erro || !r.resultado) return setErro(r.erro ?? "Não foi possível registrar.");
       setResultado({
         r: r.resultado,
+        venda: venda.id,
+        link: r.link ?? null,
+        cliente: cliente ? { nome: cliente.nome, telefone: cliente.telefone, email: cliente.email } : null,
         comprovante: {
           loja,
           venda: venda.numero,
@@ -221,6 +226,7 @@ function Devolucao({
           formaReembolso: formas.find((f) => f.id === forma)?.nome,
           saldoCredito: r.resultado.saldo_credito,
           cliente: cliente?.nome,
+          qr: r.link?.qr,
         },
       });
     });
@@ -429,7 +435,16 @@ function Devolucao({
   );
 }
 
-function Concluida({ resultado, troca }: { resultado: { r: ResultadoDevolucao; comprovante: DadosComprovante }; troca: boolean }) {
+// Resultado da devolução com o link do comprovante digital (M5).
+type ResultadoTela = {
+  r: ResultadoDevolucao;
+  comprovante: DadosComprovante;
+  venda: string;
+  link: LinkRecibo | null;
+  cliente: { nome: string; telefone: string | null; email: string | null } | null;
+};
+
+function Concluida({ resultado, troca }: { resultado: ResultadoTela; troca: boolean }) {
   const [imprimir, setImprimir] = useState(false);
   const { r } = resultado;
   useEffect(() => {
@@ -491,6 +506,14 @@ function Concluida({ resultado, troca }: { resultado: { r: ResultadoDevolucao; c
             <Link href="/pdv/troca">Nova troca</Link>
           </Button>
         </div>
+        {resultado.link && (
+          <AcoesRecibo
+            alvo={{ tipo: "devolucao", venda: resultado.venda, devolucao: r.id }}
+            link={resultado.link.link}
+            loja={resultado.comprovante.loja.nome}
+            cliente={resultado.cliente}
+          />
+        )}
       </CardContent>
       {imprimir && createPortal(<ComprovanteDevolucao dados={resultado.comprovante} />, document.body)}
     </Card>

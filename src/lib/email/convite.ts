@@ -1,48 +1,65 @@
 import "server-only";
 import { siteUrl } from "@/lib/supabase/env";
 import { NOMES_PAPEL } from "@/lib/formatos";
+import type { criarClienteServidor } from "@/lib/supabase/server";
+import { emailConfigurado, enviarPelaResend } from "./resend";
 
 // Envio do e-mail de convite pela Resend, sempre no servidor.
-// Sem RESEND_API_KEY (conta da Kynovia ainda não definida), não envia e a tela
-// mostra o link para o dono copiar.
-// Pendente (módulo de e-mail): gravar cada envio com tenant, destinatário, tipo,
-// status e id da Resend, e receber os webhooks de entrega.
+// Sem RESEND_API_KEY e RESEND_FROM, não envia e a tela mostra o link para o dono copiar.
+// Com a sessão da loja (registro), o envio fica em envios_email, como os recibos (M5).
+// O convite do primeiro dono, feito pela tela /plataforma, não tem loja na sessão e não é registrado.
+
+type Cliente = Awaited<ReturnType<typeof criarClienteServidor>>;
 
 export function linkDoConvite(token: string) {
   return `${siteUrl}/convite/${token}`;
 }
 
-export async function enviarEmailConvite(params: {
-  para: string;
-  token: string;
-  papel: string;
-  nomeLoja: string;
-  emailResposta?: string | null;
-}): Promise<{ enviado: boolean; link: string }> {
+export async function enviarEmailConvite(
+  params: {
+    para: string;
+    token: string;
+    papel: string;
+    nomeLoja: string;
+    emailResposta?: string | null;
+  },
+  registro?: Cliente,
+): Promise<{ enviado: boolean; link: string }> {
   const link = linkDoConvite(params.token);
-  const chave = process.env.RESEND_API_KEY;
-  const remetente = process.env.RESEND_FROM;
-  if (!chave || !remetente) return { enviado: false, link };
+  if (!emailConfigurado()) return { enviado: false, link };
+
+  // Reserva o registro (e confere o limite do mês) antes de chamar a Resend.
+  let idEnvio: string | undefined;
+  if (registro) {
+    const { data } = await registro.rpc("preparar_email", { p: { tipo: "convite", destinatario: params.para, configurado: true } });
+    const prep = data as { enviar?: boolean; id?: string } | null;
+    if (!prep?.enviar) return { enviado: false, link };
+    idEnvio = prep.id;
+  }
 
   const papel = NOMES_PAPEL[params.papel] ?? params.papel;
-  const resposta = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${chave}`, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      from: `${params.nomeLoja} <${remetente}>`,
-      to: [params.para],
-      reply_to: params.emailResposta ?? undefined,
-      subject: `Convite para a equipe da ${params.nomeLoja}`,
-      text: [
-        `Você foi convidado para a equipe da ${params.nomeLoja} como ${papel}.`,
-        "",
-        `Para aceitar, abra o link abaixo e entre com este mesmo e-mail (${params.para}):`,
-        link,
-        "",
-        "O convite vale por 7 dias.",
-      ].join("\n"),
-    }),
+  const texto = [
+    `Você foi convidado para a equipe da ${params.nomeLoja} como ${papel}.`,
+    "",
+    `Para aceitar, abra o link abaixo e entre com este mesmo e-mail (${params.para}):`,
+    link,
+    "",
+    "O convite vale por 7 dias.",
+  ].join("\n");
+  const resultado = await enviarPelaResend({
+    nomeRemetente: params.nomeLoja,
+    para: params.para,
+    responderPara: params.emailResposta,
+    assunto: `Convite para a equipe da ${params.nomeLoja}`,
+    texto,
+    html: `<p>${texto
+      .split("\n")
+      .map((l) => l.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"))
+      .join("<br>")}</p>`,
   });
 
-  return { enviado: resposta.ok, link };
+  if (registro && idEnvio) {
+    await registro.rpc("concluir_email", { p_id: idEnvio, p_resend_id: resultado.id ?? "", p_erro: resultado.erro ?? "" });
+  }
+  return { enviado: Boolean(resultado.id), link };
 }

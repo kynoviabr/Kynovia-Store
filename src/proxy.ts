@@ -1,8 +1,8 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-// Rotas abertas sem login.
-const ROTAS_PUBLICAS = ["/entrar", "/criar-conta", "/recuperar-senha", "/auth"];
+// Rotas abertas sem login. /r é o recibo digital (M5); /api/resend recebe o webhook assinado.
+const ROTAS_PUBLICAS = ["/entrar", "/criar-conta", "/recuperar-senha", "/auth", "/r", "/api/resend"];
 
 // Renova a sessão do Supabase a cada requisição e manda para o login quem não
 // está autenticado. É só uma checagem otimista: a regra de verdade está na RLS.

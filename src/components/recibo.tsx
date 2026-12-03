@@ -16,7 +16,21 @@ export type DadosRecibo = {
   troco: number;
   cliente?: string | null;
   vendedor?: string | null;
+  // QR Code (SVG gerado no servidor) com o link do recibo digital (M5).
+  qr?: string | null;
 };
+
+// QR Code do recibo digital, no pé do recibo impresso.
+function QrRecibo({ svg }: { svg?: string | null }) {
+  if (!svg) return null;
+  return (
+    <div className="mt-2 text-center">
+      {/* SVG gerado pelo servidor a partir do link do recibo; não vem de texto digitado. */}
+      <div className="mx-auto w-[26mm] [&_svg]:h-auto [&_svg]:w-full" dangerouslySetInnerHTML={{ __html: svg }} />
+      <p className="mt-1">Recibo digital: aponte a câmera</p>
+    </div>
+  );
+}
 
 export function Recibo({ dados, troca }: { dados: DadosRecibo; troca?: boolean }) {
   const itens = troca ? dados.itens.filter((i) => i.presente) : dados.itens;
@@ -52,7 +66,10 @@ export function Recibo({ dados, troca }: { dados: DadosRecibo; troca?: boolean }
       ))}
       <hr className="my-1 border-dashed border-black" />
       {troca ? (
-        <p className="mt-2 text-center">Apresente este recibo para trocar.</p>
+        <>
+          <p className="mt-2 text-center">Apresente este recibo para trocar.</p>
+          <QrRecibo svg={dados.qr} />
+        </>
       ) : (
         <>
           <p className="flex justify-between">
@@ -85,6 +102,7 @@ export function Recibo({ dados, troca }: { dados: DadosRecibo; troca?: boolean }
             </p>
           )}
           <p className="mt-2 text-center">Obrigado pela preferência!</p>
+          <QrRecibo svg={dados.qr} />
         </>
       )}
     </div>
@@ -104,6 +122,7 @@ export type DadosComprovante = {
   formaReembolso?: string | null;
   saldoCredito?: number | null;
   cliente?: string | null;
+  qr?: string | null;
 };
 
 export function ComprovanteDevolucao({ dados }: { dados: DadosComprovante }) {
@@ -156,6 +175,7 @@ export function ComprovanteDevolucao({ dados }: { dados: DadosComprovante }) {
         <p className="mt-1">Saldo de crédito: {formatarMoeda(dados.saldoCredito)}</p>
       )}
       <p className="mt-2 text-center">Guarde este comprovante.</p>
+      <QrRecibo svg={dados.qr} />
     </div>
   );
 }

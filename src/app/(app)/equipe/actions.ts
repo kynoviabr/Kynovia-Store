@@ -18,13 +18,16 @@ function mensagemDoErro(error: { message: string } | null) {
 async function enviar(resposta: RespostaConvite): Promise<EstadoConvite> {
   const supabase = await criarClienteServidor();
   const { data: loja } = await supabase.from("lojas").select("nome, email_resposta").maybeSingle();
-  const envio = await enviarEmailConvite({
-    para: resposta.email,
-    token: resposta.token,
-    papel: resposta.papel,
-    nomeLoja: loja?.nome ?? "sua loja",
-    emailResposta: loja?.email_resposta,
-  });
+  const envio = await enviarEmailConvite(
+    {
+      para: resposta.email,
+      token: resposta.token,
+      papel: resposta.papel,
+      nomeLoja: loja?.nome ?? "sua loja",
+      emailResposta: loja?.email_resposta,
+    },
+    supabase,
+  );
   refresh();
   if (envio.enviado) return { sucesso: `Convite enviado para ${resposta.email}. Vale por 7 dias.` };
   // Sem Resend configurada: o dono copia o link e manda pela conversa.

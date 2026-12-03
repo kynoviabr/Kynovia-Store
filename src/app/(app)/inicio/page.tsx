@@ -13,6 +13,7 @@ import {
   TrendingUp,
   UserRound,
   Wallet,
+  Mail,
 } from "lucide-react";
 import { EstadoCarregando, EstadoErro, EstadoVazio } from "@/components/estados";
 import { Badge } from "@/components/ui/badge";
@@ -64,9 +65,17 @@ async function Conteudo() {
 
   // Ao abrir o painel no mês novo, as recorrentes geram a conta do mês (regra do M7).
   await supabase.rpc("gerar_recorrentes");
-  const { data, error } = await supabase.rpc("painel");
+  const [{ data, error }, { data: uso }] = await Promise.all([supabase.rpc("painel"), supabase.rpc("uso_email")]);
   if (error || !data) return <EstadoErro titulo="Não foi possível montar o painel." />;
-  return <PainelDono nome={loja.nome} configurando={loja.estado !== "ativo"} dono={sessao.papel === "dono"} p={data as unknown as Painel} />;
+  return (
+    <PainelDono
+      nome={loja.nome}
+      configurando={loja.estado !== "ativo"}
+      dono={sessao.papel === "dono"}
+      p={data as unknown as Painel}
+      email={(uso as { usados: number; limite: number } | null) ?? null}
+    />
+  );
 }
 
 // ---------------------------------------------------------------------------
@@ -107,7 +116,19 @@ function Numero({ rotulo, valor, detalhe, children }: { rotulo: string; valor: s
 
 type ItemAtencao = { chave: string; icone: typeof Clock; texto: ReactNode; href: string; acao: string; grave?: boolean };
 
-function PainelDono({ nome, configurando, dono, p }: { nome: string; configurando: boolean; dono: boolean; p: Painel }) {
+function PainelDono({
+  nome,
+  configurando,
+  dono,
+  p,
+  email,
+}: {
+  nome: string;
+  configurando: boolean;
+  dono: boolean;
+  p: Painel;
+  email: { usados: number; limite: number } | null;
+}) {
   const hoje = hojeSP();
   const semanaPassada = diaDaSemana(somarDias(hoje, -7));
   const a = p.atencao;
@@ -154,6 +175,20 @@ function PainelDono({ nome, configurando, dono, p }: { nome: string; configurand
       texto: `${n(a.sem_custo_mes, "item vendido", "itens vendidos")} no mês sem custo. A margem e o DRE ficam maiores do que o real.`,
       href: "/relatorios?aba=margem",
       acao: "Ver margem",
+    });
+
+  // Limite mensal de e-mails (M5): avisa perto do fim e quando acaba.
+  if (email && email.limite > 0 && email.usados >= email.limite * 0.9)
+    itens.push({
+      chave: "email",
+      icone: Mail,
+      texto:
+        email.usados >= email.limite
+          ? `O limite de ${email.limite.toLocaleString("pt-BR")} e-mails do mês acabou. Os recibos seguem pela impressão e pelo WhatsApp. Fale com a Kynovia para aumentar.`
+          : `Já foram ${email.usados.toLocaleString("pt-BR")} de ${email.limite.toLocaleString("pt-BR")} e-mails do mês.`,
+      href: "/vendas",
+      acao: "Ver vendas",
+      grave: email.usados >= email.limite,
     });
 
   const semVendas = p.mes.vendas === 0 && p.mes_anterior.vendas === 0 && p.grafico.every((d) => Number(d.total) === 0);

@@ -14,6 +14,9 @@ import { carregarNomesVendedores } from "../../pdv/dados";
 import { carregarLojaRecibo } from "../../pdv/dados";
 import { TrocarVendedor } from "../../comissoes/componentes";
 import { CancelarVenda, Reimprimir } from "./acoes";
+import { AcoesRecibo } from "@/components/acoes-recibo";
+import { obterLinkComQr } from "@/lib/recibos-servidor";
+import type { LinkRecibo } from "@/lib/recibos";
 
 export default function PaginaVenda({ params }: PageProps<"/vendas/[id]">) {
   return (
@@ -24,6 +27,17 @@ export default function PaginaVenda({ params }: PageProps<"/vendas/[id]">) {
     </div>
   );
 }
+
+const ESTADOS_ENVIO: Record<string, string> = {
+  enviando: "Enviando",
+  enviado: "Enviado",
+  atrasado: "Atrasado",
+  entregue: "Entregue",
+  nao_enviado: "Não enviado",
+  devolvido: "Voltou",
+  spam: "Marcado como spam",
+};
+const NOMES_TIPO_ENVIO: Record<string, string> = { recibo: "Venda", venda: "Venda", troca: "Troca", devolucao: "Devolução" };
 
 const hoje = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
 const diaDe = (iso: string) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date(iso));
@@ -38,7 +52,7 @@ async function Conteudo({ params }: { params: PageProps<"/vendas/[id]">["params"
     supabase
       .from("vendas")
       .select(
-        "*, clientes(nome, telefone), devolucoes(id, registrada_em, valor_total, valor_fiado, valor_credito, valor_reembolsado, registrada_por, devolucoes_itens(quantidade, estado, valor, venda_item_id)), vendas_itens(id, descricao, codigo, quantidade, preco_unitario, desconto, total, presente, kit, vendas_itens_custo(custo_unitario)), vendas_pagamentos(forma_id, tipo, valor, parcelas), fiados(vencimento, valor, recebido, estado)",
+        "*, clientes(nome, telefone, email), devolucoes(id, registrada_em, valor_total, valor_fiado, valor_credito, valor_reembolsado, registrada_por, devolucoes_itens(quantidade, estado, valor, venda_item_id)), vendas_itens(id, descricao, codigo, quantidade, preco_unitario, desconto, total, presente, kit, vendas_itens_custo(custo_unitario)), vendas_pagamentos(forma_id, tipo, valor, parcelas), fiados(vencimento, valor, recebido, estado)",
       )
       .eq("id", id)
       .maybeSingle(),
@@ -50,6 +64,43 @@ async function Conteudo({ params }: { params: PageProps<"/vendas/[id]">["params"
   const { data: ativos } = gestao ? await supabase.from("vendedores").select("id, nome").eq("ativo", true).order("nome") : { data: [] };
   if (error) return <EstadoErro titulo="Não foi possível carregar a venda." />;
   if (!v) return <EstadoVazio titulo="Venda não encontrada" descricao="Ela pode ser de um caixa já fechado." />;
+
+  // Recibo digital (M5): links da venda, do recibo de troca e de cada devolução, e o histórico de envios.
+  const concluida = v.estado === "concluida";
+  const temPresente = v.vendas_itens.some((i) => i.presente);
+  const [linkVenda, linkTroca, linksDevolucao, { data: envios }, { data: whats }] = await Promise.all([
+    concluida ? obterLinkComQr(supabase, { tipo: "venda", venda: v.id }) : null,
+    concluida && temPresente ? obterLinkComQr(supabase, { tipo: "troca", venda: v.id }) : null,
+    Promise.all(v.devolucoes.map((d) => obterLinkComQr(supabase, { tipo: "devolucao", venda: v.id, devolucao: d.id }))),
+    gestao
+      ? supabase.from("envios_email").select("id, tipo, destinatario, estado, erro, automatico, pedido_por, criado_em").eq("venda_id", v.id).order("criado_em", { ascending: false })
+      : { data: [] },
+    gestao ? supabase.from("envios_whatsapp").select("id, tipo, quem, quando").eq("venda_id", v.id).order("quando", { ascending: false }) : { data: [] },
+  ]);
+  const linkDevolucao: Record<string, LinkRecibo | null> = Object.fromEntries(v.devolucoes.map((d, n) => [d.id, linksDevolucao[n]]));
+  const clienteRecibo = v.clientes ? { nome: v.clientes.nome, telefone: v.clientes.telefone, email: v.clientes.email } : null;
+  const historico = [
+    ...(envios ?? []).map((e) => ({
+      chave: `e${e.id}`,
+      quando: e.criado_em,
+      canal: e.automatico ? "E-mail automático" : "E-mail",
+      tipo: e.tipo,
+      para: e.destinatario,
+      estado: ESTADOS_ENVIO[e.estado] ?? e.estado,
+      erro: e.erro,
+      quem: e.pedido_por ? (nomes[e.pedido_por] ?? "") : "",
+    })),
+    ...(whats ?? []).map((w) => ({
+      chave: `w${w.id}`,
+      quando: w.quando,
+      canal: "WhatsApp",
+      tipo: w.tipo,
+      para: "—",
+      estado: "Conversa aberta",
+      erro: null as string | null,
+      quem: w.quem ? (nomes[w.quem] ?? "") : "",
+    })),
+  ].sort((a, b) => b.quando.localeCompare(a.quando));
 
   const numero = String(v.numero).padStart(6, "0");
   const nomeForma = Object.fromEntries((formas ?? []).map((f) => [f.id, f.nome]));
@@ -102,7 +153,7 @@ async function Conteudo({ params }: { params: PageProps<"/vendas/[id]">["params"
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
-            {v.estado === "concluida" && <Reimprimir recibo={recibo} />}
+            {v.estado === "concluida" && <Reimprimir recibo={{ ...recibo, qr: linkVenda?.qr }} qrTroca={linkTroca?.qr} />}
             {v.estado === "concluida" && (
               <Button asChild variant="outline">
                 <Link href={`/pdv/troca?venda=${v.id}`}>
@@ -187,8 +238,68 @@ async function Conteudo({ params }: { params: PageProps<"/vendas/[id]">["params"
                     .filter(Boolean)
                     .join(" · ")}
                 </p>
+                {linkDevolucao[d.id] && (
+                  <div className="mt-2">
+                    <AcoesRecibo
+                      alvo={{ tipo: "devolucao", venda: v.id, devolucao: d.id }}
+                      link={linkDevolucao[d.id]!.link}
+                      loja={loja.nome}
+                      cliente={clienteRecibo}
+                    />
+                  </div>
+                )}
               </div>
             ))}
+          </CardContent>
+        </Card>
+      )}
+      {(linkVenda || historico.length > 0) && (
+        <Card className="shadow-card">
+          <CardHeader>
+            <CardTitle className="font-heading text-base">Recibo</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {linkVenda && (
+              <AcoesRecibo alvo={{ tipo: "venda", venda: v.id }} link={linkVenda.link} loja={loja.nome} cliente={clienteRecibo} />
+            )}
+            {linkTroca && (
+              <div className="space-y-2 border-t pt-4">
+                <p className="text-sm font-medium">Recibo de troca (presente, sem valores)</p>
+                <AcoesRecibo alvo={{ tipo: "troca", venda: v.id }} link={linkTroca.link} loja={loja.nome} />
+              </div>
+            )}
+            {gestao && historico.length > 0 && (
+              <div className="space-y-2 border-t pt-4">
+                <p className="text-sm font-medium">Envios</p>
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Quando</TableHead>
+                      <TableHead>Canal</TableHead>
+                      <TableHead>Recibo</TableHead>
+                      <TableHead>Para</TableHead>
+                      <TableHead>Estado</TableHead>
+                      <TableHead>Quem</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {historico.map((h) => (
+                      <TableRow key={h.chave}>
+                        <TableCell className="tabular-nums">{formatarDataHora(h.quando)}</TableCell>
+                        <TableCell>{h.canal}</TableCell>
+                        <TableCell>{NOMES_TIPO_ENVIO[h.tipo] ?? h.tipo}</TableCell>
+                        <TableCell className="whitespace-normal break-all">{h.para}</TableCell>
+                        <TableCell className="whitespace-normal">
+                          {h.estado}
+                          {h.erro && <span className="block text-xs text-muted-foreground">{h.erro}</span>}
+                        </TableCell>
+                        <TableCell>{h.quem || "—"}</TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+            )}
           </CardContent>
         </Card>
       )}

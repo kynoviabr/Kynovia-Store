@@ -10,7 +10,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { Textarea } from "@/components/ui/textarea";
 import { cancelarVenda } from "../../pdv/actions";
 
-export function Reimprimir({ recibo }: { recibo: DadosRecibo }) {
+export function Reimprimir({ recibo, qrTroca }: { recibo: DadosRecibo; qrTroca?: string | null }) {
   const [imprimir, setImprimir] = useState<"venda" | "troca" | null>(null);
   useEffect(() => {
     if (!imprimir) return;
@@ -32,7 +32,8 @@ export function Reimprimir({ recibo }: { recibo: DadosRecibo }) {
           Recibo de troca
         </Button>
       )}
-      {imprimir && createPortal(<Recibo dados={recibo} troca={imprimir === "troca"} />, document.body)}
+      {imprimir &&
+        createPortal(<Recibo dados={imprimir === "troca" ? { ...recibo, qr: qrTroca } : recibo} troca={imprimir === "troca"} />, document.body)}
     </>
   );
 }

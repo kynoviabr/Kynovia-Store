@@ -26,7 +26,8 @@ import {
   type ItemBusca,
   type Membro,
 } from "@/lib/pdv";
-import { buscarClientes, buscarItensVenda, finalizarVenda, salvarCliente, type ResultadoVenda } from "./actions";
+import { AcoesRecibo } from "@/components/acoes-recibo";
+import { buscarClientes, buscarItensVenda, finalizarVenda, salvarCliente, type LinksVenda, type ResultadoVenda } from "./actions";
 
 type Item = ItemBusca & { quantidade: number; desconto: string; presente: boolean };
 type Pagamento = { valor: string; parcelas: string; vencimento: string };
@@ -80,7 +81,7 @@ export function Pdv({
   const [cpfNota, setCpfNota] = useState("");
   const [receberAberto, setReceberAberto] = useState(false);
   const [clienteAberto, setClienteAberto] = useState(false);
-  const [concluida, setConcluida] = useState<{ venda: ResultadoVenda; recibo: DadosRecibo } | null>(null);
+  const [concluida, setConcluida] = useState<Concluida | null>(null);
   const busca = useRef<HTMLInputElement>(null);
   const campoDesconto = useRef<HTMLInputElement>(null);
   const online = useOnline();
@@ -418,6 +419,8 @@ export function Pdv({
               const nomes = Object.fromEntries(formas.map((f) => [f.id, f.nome]));
               setConcluida({
                 venda: r.venda,
+                links: r.links ?? { venda: null, troca: null },
+                cliente: cliente ? { nome: cliente.nome, telefone: cliente.telefone, email: cliente.email } : null,
                 recibo: {
                   loja,
                   numero: r.venda.numero,
@@ -791,7 +794,15 @@ export function EscolherCliente({
   );
 }
 
-function Conclusao({ concluida, aoNovaVenda }: { concluida: { venda: ResultadoVenda; recibo: DadosRecibo }; aoNovaVenda: () => void }) {
+// Venda concluída: o que a tela de conclusão precisa para imprimir e enviar o recibo (M5).
+type Concluida = {
+  venda: ResultadoVenda;
+  recibo: DadosRecibo;
+  links: LinksVenda;
+  cliente: { nome: string; telefone: string | null; email: string | null } | null;
+};
+
+function Conclusao({ concluida, aoNovaVenda }: { concluida: Concluida; aoNovaVenda: () => void }) {
   const [imprimir, setImprimir] = useState<"venda" | "troca" | null>(null);
   const temPresente = concluida.recibo.itens.some((i) => i.presente);
 
@@ -850,12 +861,30 @@ function Conclusao({ concluida, aoNovaVenda }: { concluida: { venda: ResultadoVe
               <Link href={`/vendas/${concluida.venda.id}`}>Ver venda</Link>
             </Button>
           </div>
+          {concluida.links.venda ? (
+            <AcoesRecibo
+              alvo={{ tipo: "venda", venda: concluida.venda.id }}
+              link={concluida.links.venda.link}
+              loja={concluida.recibo.loja.nome}
+              cliente={concluida.cliente}
+              automatico
+            />
+          ) : (
+            <p className="text-sm text-muted-foreground">O link do recibo digital não ficou pronto. Envie depois pela tela da venda.</p>
+          )}
           <Button size="lg" className="w-full" onClick={aoNovaVenda} autoFocus>
             Nova venda (Enter)
           </Button>
         </div>
         {/* Fora do diálogo, para a impressão não herdar a posição dele. */}
-        {imprimir && createPortal(<Recibo dados={concluida.recibo} troca={imprimir === "troca"} />, document.body)}
+        {imprimir &&
+          createPortal(
+            <Recibo
+              dados={{ ...concluida.recibo, qr: (imprimir === "troca" ? concluida.links.troca : concluida.links.venda)?.qr }}
+              troca={imprimir === "troca"}
+            />,
+            document.body,
+          )}
       </DialogContent>
     </Dialog>
   );

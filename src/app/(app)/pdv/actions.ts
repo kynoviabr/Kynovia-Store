@@ -4,6 +4,8 @@ import { refresh } from "next/cache";
 import type { EstadoFormulario } from "@/components/formulario";
 import { mensagemDoErro } from "@/lib/erros";
 import { lerValor, type ClienteBusca, type DetalheTroca, type ItemBusca, type ResultadoDevolucao } from "@/lib/pdv";
+import type { LinkRecibo } from "@/lib/recibos";
+import { obterLinkComQr } from "@/lib/recibos-servidor";
 import { exigirLoja } from "@/lib/sessao";
 import { criarClienteServidor } from "@/lib/supabase/server";
 
@@ -62,10 +64,12 @@ export type DadosVenda = {
 };
 
 export type ResultadoVenda = { id: string; numero: number; total: number; troco: number; avisos: string[] };
+// Links do recibo digital (M5): o da venda e, com item de presente, o do recibo de troca.
+export type LinksVenda = { venda: LinkRecibo | null; troca: LinkRecibo | null };
 
 export async function finalizarVenda(
   dados: DadosVenda,
-): Promise<{ venda?: ResultadoVenda; erro?: string; precisaPin?: boolean; indice?: number }> {
+): Promise<{ venda?: ResultadoVenda; links?: LinksVenda; erro?: string; precisaPin?: boolean; indice?: number }> {
   await exigirLoja();
   const supabase = await criarClienteServidor();
   const { data, error } = await supabase.rpc("finalizar_venda", { p: dados });
@@ -77,7 +81,13 @@ export async function finalizarVenda(
     };
   }
   const r = data as unknown as ResultadoVenda;
-  return { venda: { ...r, total: Number(r.total), troco: Number(r.troco) } };
+  // O link não pode travar a venda: se falhar, a conclusão aparece sem ele.
+  const presente = dados.itens.some((i) => i.presente);
+  const [linkVenda, linkTroca] = await Promise.all([
+    obterLinkComQr(supabase, { tipo: "venda", venda: r.id }).catch(() => null),
+    presente ? obterLinkComQr(supabase, { tipo: "troca", venda: r.id }).catch(() => null) : null,
+  ]);
+  return { venda: { ...r, total: Number(r.total), troco: Number(r.troco) }, links: { venda: linkVenda, troca: linkTroca } };
 }
 
 // ---------------------------------------------------------------------------
@@ -225,7 +235,9 @@ export type DadosDevolucao = {
   itens: { item_id: number; quantidade: number; estado: "lacrado" | "defeito" }[];
 };
 
-export async function registrarDevolucao(dados: DadosDevolucao): Promise<{ resultado?: ResultadoDevolucao; erro?: string; precisaPin?: boolean }> {
+export async function registrarDevolucao(
+  dados: DadosDevolucao,
+): Promise<{ resultado?: ResultadoDevolucao; link?: LinkRecibo | null; erro?: string; precisaPin?: boolean }> {
   await exigirLoja();
   const supabase = await criarClienteServidor();
   const { data, error } = await supabase.rpc("registrar_devolucao", { p: dados });
@@ -233,8 +245,10 @@ export async function registrarDevolucao(dados: DadosDevolucao): Promise<{ resul
     return { erro: mensagemDoErro(error), precisaPin: error.hint === "liberacao_necessaria" || error.hint === "pin_invalido" };
   }
   const r = data as unknown as ResultadoDevolucao;
+  const link = await obterLinkComQr(supabase, { tipo: "devolucao", venda: dados.venda_id, devolucao: r.id }).catch(() => null);
   refresh();
   return {
+    link,
     resultado: {
       ...r,
       valor: Number(r.valor),

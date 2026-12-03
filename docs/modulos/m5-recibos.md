@@ -120,6 +120,7 @@ Fora do MVP:
 ## Dependências externas
 - Conta da Resend da Kynovia, com o domínio de envio verificado (registros DNS). Ainda falta decidir quem cria a conta e guarda a chave, e qual domínio usar (decisão aberta no `01-design-sistema.md`).
 - Sem a Resend pronta, o M5 funciona com impressão, WhatsApp e o recibo digital. O e-mail liga quando a chave entrar nas variáveis da Vercel, sem mudar código.
+- Para ligar o e-mail na Vercel: `RESEND_API_KEY`, `RESEND_FROM` (endereço do subdomínio de envio) e, para o estado de entrega, `RESEND_WEBHOOK_SECRET` (o `whsec_…` do webhook) e `SUPABASE_SECRET_KEY`. Na Resend, o webhook aponta para `<site>/api/resend/webhook`, com os eventos de envio, entrega, atraso, falha, bounce e spam.
 - A mesma conta pode ser o SMTP do Supabase Auth no homolog e na produção, para confirmação de conta, recuperação de senha e convites chegarem a quem é de fora.
 
 ## Decisões fechadas (03/12/2026)

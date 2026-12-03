@@ -86,6 +86,7 @@ Sem nenhum item: "Tudo em dia".
 
 ### Produtos parados
 - Variações com saldo e sem venda há 30, 60 ou 90 dias (o usuário escolhe).
+- Só entra variação que já tinha estoque antes do período, para um produto recém-chegado não aparecer como parado.
 - Mostra: saldo, valor parado ao custo, data da última venda (ou "nunca vendeu") e data da última entrada.
 - Total do valor parado no topo.
 

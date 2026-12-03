@@ -1277,8 +1277,19 @@ isOneToOne: false
 "pagar_despesa":
 { Args: { "p_data": string,"p_forma": string,"p_id": string,"p_saiu_do_caixa"?: boolean,"p_valor": number }; Returns: undefined
                            },
+"painel":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"painel_caixa":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "pedir_novo_convite":
 { Args: { "p_convite_id"?: string,"p_token"?: string }; Returns: Json
+                           },
+"produtos_parados":
+{ Args: { "p_dias": number }; Returns: {
+              "custo": number,"marca": string,"produto": string,"saldo": number,"ultima_entrada": string,"ultima_venda": string,"valor": number,"variacao": string,"variacao_id": string
+            }[]
                            },
 "receber_fiado":
 { Args: { "p_fiado": string,"p_forma": string,"p_valor": number }; Returns: Json
@@ -1338,6 +1349,11 @@ isOneToOne: false
 "salvar_vendedor":
 { Args: { "p": Json }; Returns: string
                            },
+"sugestao_reposicao":
+{ Args: { "p_dias"?: number }; Returns: {
+              "abaixo_minimo": boolean,"codigo": string,"comprar": number,"fornecedor": string,"marca": string,"minimo": number,"produto": string,"saldo_loja": number,"saldo_outros": number,"sugerido": number,"transferir": number,"ultimo_custo": number,"variacao": string,"variacao_id": string,"vendidos": number
+            }[]
+                           },
 "tenho_pin":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
@@ -1353,6 +1369,11 @@ isOneToOne: false
 "vendas_do_vendedor":
 { Args: { "p_mes": string,"p_vendedor": string }; Returns: {
               "comissao": number,"criada_em": string,"estado": string,"numero": number,"percentual": number,"total": number,"venda_id": string
+            }[]
+                           },
+"vendas_por_produto":
+{ Args: { "p_fim": string,"p_inicio": string,"p_marca"?: string,"p_tipo"?: string }; Returns: {
+              "custo": number,"devolvidas": number,"marca": string,"produto": string,"quantidade": number,"quantidade_sem_custo": number,"tipo": string,"valor": number,"valor_com_custo": number,"variacao": string,"variacao_id": string
             }[]
                            }
           }

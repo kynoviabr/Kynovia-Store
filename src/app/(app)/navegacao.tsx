@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BadgePercent, ChartColumn, Home, Package, Receipt, ShoppingCart, UserRound, Users, Wallet, Warehouse } from "lucide-react";
+import { BadgePercent, ChartColumn, ChartNoAxesCombined, Home, Package, Receipt, ShoppingCart, UserRound, Users, Wallet, Warehouse } from "lucide-react";
 
 const ITENS = [
   { href: "/inicio", rotulo: "Início", icone: Home },
@@ -12,6 +12,7 @@ const ITENS = [
   { href: "/comissoes", rotulo: "Comissões", icone: BadgePercent },
   { href: "/despesas", rotulo: "Despesas", icone: Wallet, gestao: true },
   { href: "/dre", rotulo: "DRE", icone: ChartColumn, gestao: true },
+  { href: "/relatorios", rotulo: "Relatórios", icone: ChartNoAxesCombined, gestao: true },
   { href: "/produtos", rotulo: "Produtos", icone: Package },
   { href: "/estoque", rotulo: "Estoque", icone: Warehouse },
   { href: "/equipe", rotulo: "Equipe", icone: Users },

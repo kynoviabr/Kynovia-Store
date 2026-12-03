@@ -16,6 +16,7 @@ type Dre = {
   mes: string;
   receita_vendas: number;
   fiado_recebido: number;
+  fiado_perdoado?: number;
   devolucoes: number;
   receita_liquida: number;
   cmv: number;
@@ -199,6 +200,15 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/dre">["sea
             </Table>
             {a.fiado_recebido > 0 && (
               <p className="mt-3 text-xs text-muted-foreground">A receita inclui {formatarMoeda(a.fiado_recebido)} de fiado recebido no mês.</p>
+            )}
+            {Number(a.fiado_perdoado ?? 0) > 0 && (
+              <p className="mt-1 text-xs text-muted-foreground">
+                Fora do resultado: {formatarMoeda(Number(a.fiado_perdoado))} em fiado perdoado no mês. Nunca entrou como receita, então não muda o
+                resultado.{" "}
+                <Link href="/fiado" className="underline">
+                  Ver fiado
+                </Link>
+              </p>
             )}
             {a.compra_mercadoria > 0 && (
               <p className="mt-1 text-xs text-muted-foreground">

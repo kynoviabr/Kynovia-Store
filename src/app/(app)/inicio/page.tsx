@@ -163,7 +163,7 @@ function PainelDono({
       chave: "fiados",
       icone: UserRound,
       texto: `${n(a.fiados_vencidos.quantidade, "fiado vencido", "fiados vencidos")}: ${formatarMoeda(Number(a.fiados_vencidos.valor))} em aberto.`,
-      href: "/clientes?fiado=1",
+      href: "/fiado?situacao=vencidos",
       acao: "Ver clientes",
     });
   if (a.abaixo_minimo > 0)

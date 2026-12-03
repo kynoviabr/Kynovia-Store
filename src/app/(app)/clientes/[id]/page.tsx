@@ -5,9 +5,11 @@ import { EstadoCarregando, EstadoErro, EstadoVazio } from "@/components/estados"
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { dataCurta } from "@/lib/fiado";
 import { formatarData, formatarDataHora, formatarMoeda } from "@/lib/formatos";
 import { exigirLoja } from "@/lib/sessao";
 import { criarClienteServidor } from "@/lib/supabase/server";
+import { carregarNomesEquipe } from "../../estoque/dados";
 import { carregarResumoCaixa, carregarFormas } from "../../pdv/dados";
 import { AjustarCredito, FormularioCliente, ReceberFiado } from "../componentes";
 
@@ -28,17 +30,23 @@ async function Conteudo({ params }: { params: PageProps<"/clientes/[id]">["param
   if (!/^[0-9a-f-]{36}$/i.test(id)) return <EstadoVazio titulo="Cliente não encontrado" />;
   const supabase = await criarClienteServidor();
   const sessao = await exigirLoja();
-  const [{ data: c, error }, { data: fiados }, formas, { resumo }, { data: creditos }] = await Promise.all([
+  const [{ data: c, error }, { data: fiados }, formas, { resumo }, { data: creditos }, { data: historico }, nomes] = await Promise.all([
     supabase.from("clientes").select("id, nome, telefone, email, cpf, aceita_email, criado_em").eq("id", id).maybeSingle(),
     supabase
       .from("fiados")
-      .select("id, valor, recebido, vencimento, estado, criado_em, venda_id, vendas(numero)")
+      .select("id, valor, recebido, vencimento, estado, criado_em, venda_id, perdoado_em, motivo_perdao, valor_perdoado")
       .eq("cliente_id", id)
       .order("criado_em", { ascending: false }),
     carregarFormas(),
     carregarResumoCaixa(),
     supabase.from("creditos_clientes").select("id, valor, origem, observacao, quando").eq("cliente_id", id).order("quando", { ascending: false }).limit(50),
+    supabase.rpc("historico_fiados_cliente", { p_cliente: id }),
+    carregarNomesEquipe(),
   ]);
+  // O número da venda vem da lista de fiados (função do banco): o caixa não lê vendas de caixas fechados.
+  const { data: lista } = await supabase.rpc("lista_fiados");
+  const numeros = await numerosDasVendas(supabase, (fiados ?? []).map((f) => f.venda_id), lista as unknown as { venda_id: string; numero: number }[] | null);
+  const hist = (historico ?? { vencimentos: [], cobrancas: [] }) as unknown as Historico;
   const saldoCredito = (creditos ?? []).reduce((s, x) => s + Number(x.valor), 0);
   if (error) return <EstadoErro titulo="Não foi possível carregar o cliente." />;
   if (!c) return <EstadoVazio titulo="Cliente não encontrado" />;
@@ -101,7 +109,7 @@ async function Conteudo({ params }: { params: PageProps<"/clientes/[id]">["param
                     <TableRow key={f.id}>
                       <TableCell>
                         <Link href={`/vendas/${f.venda_id}`} className="font-mono hover:underline">
-                          {String(f.vendas?.numero ?? "").padStart(6, "0")}
+                          {numeros[f.venda_id] ? String(numeros[f.venda_id]).padStart(6, "0") : "Ver venda"}
                         </Link>
                       </TableCell>
                       <TableCell>{formatarDataHora(f.criado_em)}</TableCell>
@@ -119,7 +127,14 @@ async function Conteudo({ params }: { params: PageProps<"/clientes/[id]">["param
                         {f.estado === "aberto" ? (
                           resumo && <ReceberFiado fiado={f.id} aberto={Number(f.valor) - Number(f.recebido)} formas={formasRecebimento} />
                         ) : (
-                          <span className="text-sm text-muted-foreground">{f.estado === "recebido" ? "Recebido" : "Cancelado"}</span>
+                          <span className="text-sm text-muted-foreground">
+                            {{ recebido: "Recebido", cancelado: "Cancelado", perdoado: "Baixa dada" }[f.estado] ?? f.estado}
+                            {f.estado === "perdoado" && f.motivo_perdao && (
+                              <span className="block text-xs">
+                                {formatarData(f.perdoado_em)}: {f.motivo_perdao}
+                              </span>
+                            )}
+                          </span>
                         )}
                       </TableCell>
                     </TableRow>
@@ -127,6 +142,33 @@ async function Conteudo({ params }: { params: PageProps<"/clientes/[id]">["param
                 })}
               </TableBody>
             </Table>
+          )}
+          {(hist.vencimentos.length > 0 || hist.cobrancas.length > 0) && (
+            <div className="mt-4 space-y-1 border-t pt-3">
+              <p className="text-sm font-medium">Histórico do fiado</p>
+              <ul className="space-y-1 text-sm text-muted-foreground">
+                {[
+                  ...hist.vencimentos.map((v) => ({
+                    quando: v.quando,
+                    texto: `Vencimento mudou de ${dataCurta(v.antigo)} para ${dataCurta(v.novo)}: ${v.motivo}`,
+                    quem: v.quem,
+                  })),
+                  ...hist.cobrancas.map((x) => ({
+                    quando: x.quando,
+                    texto: `Cobrado pelo WhatsApp (${x.fiados.length} ${x.fiados.length === 1 ? "fiado" : "fiados"})`,
+                    quem: x.quem,
+                  })),
+                ]
+                  .sort((a, b) => b.quando.localeCompare(a.quando))
+                  .slice(0, 20)
+                  .map((h, i) => (
+                    <li key={i}>
+                      <span className="tabular-nums">{formatarDataHora(h.quando)}</span> · {h.texto}
+                      {h.quem && nomes[h.quem] ? ` · ${nomes[h.quem]}` : ""}
+                    </li>
+                  ))}
+              </ul>
+            </div>
           )}
         </CardContent>
       </Card>
@@ -168,4 +210,24 @@ async function Conteudo({ params }: { params: PageProps<"/clientes/[id]">["param
       </Card>
     </>
   );
+}
+
+type Historico = {
+  vencimentos: { fiado_id: string; antigo: string; novo: string; motivo: string; quem: string | null; quando: string }[];
+  cobrancas: { fiados: string[]; quem: string | null; quando: string }[];
+};
+
+// Número de cada venda: da lista de fiados em aberto e, para os já fechados, da própria venda (quando o RLS deixa ler).
+async function numerosDasVendas(
+  supabase: Awaited<ReturnType<typeof criarClienteServidor>>,
+  ids: string[],
+  lista: { venda_id: string; numero: number }[] | null,
+) {
+  const mapa: Record<string, number> = Object.fromEntries((lista ?? []).map((l) => [l.venda_id, l.numero]));
+  const faltam = [...new Set(ids.filter((v) => !mapa[v]))];
+  if (faltam.length) {
+    const { data } = await supabase.from("vendas").select("id, numero").in("id", faltam);
+    for (const v of data ?? []) mapa[v.id] = v.numero;
+  }
+  return mapa;
 }

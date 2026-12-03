@@ -521,14 +521,14 @@ isOneToOne: false
                   ]
                 },"fiados": {
                   Row: {
-                    "cliente_id": string,"criado_em": string,"estado": string,"id": string,"loja_id": string,"recebido": number,"tenant_id": string,"valor": number,"vencimento": string,"venda_id": string
+                    "cliente_id": string,"criado_em": string,"estado": string,"id": string,"loja_id": string,"motivo_perdao": string | null,"perdoado_em": string | null,"perdoado_por": string | null,"recebido": number,"tenant_id": string,"valor": number,"valor_perdoado": number | null,"vencimento": string,"venda_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "cliente_id": string,"criado_em"?: string,"estado"?: string,"id"?: string,"loja_id": string,"recebido"?: number,"tenant_id": string,"valor": number,"vencimento": string,"venda_id": string
+                    "cliente_id": string,"criado_em"?: string,"estado"?: string,"id"?: string,"loja_id": string,"motivo_perdao"?: string | null,"perdoado_em"?: string | null,"perdoado_por"?: string | null,"recebido"?: number,"tenant_id": string,"valor": number,"valor_perdoado"?: number | null,"vencimento": string,"venda_id": string
                   }
                   Update: {
-                    "cliente_id"?: string,"criado_em"?: string,"estado"?: string,"id"?: string,"loja_id"?: string,"recebido"?: number,"tenant_id"?: string,"valor"?: number,"vencimento"?: string,"venda_id"?: string
+                    "cliente_id"?: string,"criado_em"?: string,"estado"?: string,"id"?: string,"loja_id"?: string,"motivo_perdao"?: string | null,"perdoado_em"?: string | null,"perdoado_por"?: string | null,"recebido"?: number,"tenant_id"?: string,"valor"?: number,"valor_perdoado"?: number | null,"vencimento"?: string,"venda_id"?: string
                   }
                   Relationships: [
                     {
@@ -548,6 +548,32 @@ isOneToOne: false
       columns: ["venda_id"]
 isOneToOne: false
       referencedRelation: "vendas"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"fiados_cobrancas": {
+                  Row: {
+                    "cliente_id": string,"fiados": (string)[],"id": number,"loja_id": string,"quando": string,"quem": string | null,"tenant_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cliente_id": string,"fiados": (string)[],"id"?: never,"loja_id": string,"quando"?: string,"quem"?: string | null,"tenant_id": string
+                  }
+                  Update: {
+                    "cliente_id"?: string,"fiados"?: (string)[],"id"?: never,"loja_id"?: string,"quando"?: string,"quem"?: string | null,"tenant_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "fiados_cobrancas_cliente_id_fkey"
+      columns: ["cliente_id"]
+isOneToOne: false
+      referencedRelation: "clientes"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "fiados_cobrancas_loja_id_fkey"
+      columns: ["loja_id"]
+isOneToOne: false
+      referencedRelation: "lojas"
       referencedColumns: ["id"]
     }
                   ]
@@ -583,6 +609,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     },{
       foreignKeyName: "fiados_recebimentos_loja_id_fkey"
+      columns: ["loja_id"]
+isOneToOne: false
+      referencedRelation: "lojas"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"fiados_vencimentos": {
+                  Row: {
+                    "fiado_id": string,"id": number,"loja_id": string,"motivo": string,"quando": string,"quem": string | null,"tenant_id": string,"vencimento_antigo": string,"vencimento_novo": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "fiado_id": string,"id"?: never,"loja_id": string,"motivo": string,"quando"?: string,"quem"?: string | null,"tenant_id": string,"vencimento_antigo": string,"vencimento_novo": string
+                  }
+                  Update: {
+                    "fiado_id"?: string,"id"?: never,"loja_id"?: string,"motivo"?: string,"quando"?: string,"quem"?: string | null,"tenant_id"?: string,"vencimento_antigo"?: string,"vencimento_novo"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "fiados_vencimentos_fiado_id_fkey"
+      columns: ["fiado_id"]
+isOneToOne: false
+      referencedRelation: "fiados"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "fiados_vencimentos_loja_id_fkey"
       columns: ["loja_id"]
 isOneToOne: false
       referencedRelation: "lojas"
@@ -1359,11 +1411,20 @@ isOneToOne: false
 "fechar_contagem":
 { Args: { "p_confirmar": boolean,"p_contagem": string }; Returns: Json
                            },
+"fiados_recebidos":
+{ Args: { "p_fim": string,"p_ini": string }; Returns: Json
+                           },
+"fiados_resumo":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "finalizar_venda":
 { Args: { "p": Json }; Returns: Json
                            },
 "gerar_recorrentes":
 { Args: Record<PropertyKey, never>; Returns: number
+                           },
+"historico_fiados_cliente":
+{ Args: { "p_cliente": string }; Returns: Json
                            },
 "importar_catalogo":
 { Args: { "p_arquivo"?: string,"p_confirmar": boolean,"p_linhas": Json }; Returns: Json
@@ -1374,6 +1435,9 @@ isOneToOne: false
 "link_recibo":
 { Args: { "p_devolucao"?: string,"p_tipo": string,"p_venda": string }; Returns: string
                            },
+"lista_fiados":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "meus_convites":
 { Args: Record<PropertyKey, never>; Returns: {
               "estado": string,"expira_em": string,"id": string,"loja_nome": string,"papel": string
@@ -1381,6 +1445,9 @@ isOneToOne: false
                            },
 "movimentar_caixa":
 { Args: { "p_motivo": string,"p_tipo": string,"p_valor": number }; Returns: undefined
+                           },
+"mudar_vencimento_fiado":
+{ Args: { "p_fiado": string,"p_motivo": string,"p_vencimento": string }; Returns: undefined
                            },
 "pagar_comissao":
 { Args: { "p_data": string,"p_forma": string,"p_mes": string,"p_vendedor": string }; Returns: undefined
@@ -1397,6 +1464,9 @@ isOneToOne: false
 "pedir_novo_convite":
 { Args: { "p_convite_id"?: string,"p_token"?: string }; Returns: Json
                            },
+"perdoar_fiado":
+{ Args: { "p_fiado": string,"p_motivo": string }; Returns: Json
+                           },
 "preparar_email":
 { Args: { "p": Json }; Returns: Json
                            },
@@ -1408,11 +1478,17 @@ isOneToOne: false
 "receber_fiado":
 { Args: { "p_fiado": string,"p_forma": string,"p_valor": number }; Returns: Json
                            },
+"receber_fiados_cliente":
+{ Args: { "p_cliente": string,"p_forma": string,"p_valor": number }; Returns: Json
+                           },
 "recibo_publico":
 { Args: { "p_codigo": string }; Returns: Json
                            },
 "reenviar_convite":
 { Args: { "p_convite_id": string }; Returns: Json
+                           },
+"registrar_cobranca_fiado":
+{ Args: { "p_cliente": string }; Returns: undefined
                            },
 "registrar_devolucao":
 { Args: { "p": Json }; Returns: Json

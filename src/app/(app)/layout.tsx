@@ -53,8 +53,13 @@ async function Usuario() {
 
 async function NavegacaoComDados() {
   const sessao = await exigirLoja();
-  if (sessao.papel === "caixa") return <Navegacao papel="caixa" />;
   const supabase = await criarClienteServidor();
-  const { count } = await supabase.from("perdas").select("id", { count: "exact", head: true }).eq("estado", "pendente");
-  return <Navegacao pendentes={count ?? 0} papel={sessao.papel} />;
+  const hoje = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
+  const vencidos = supabase.from("fiados").select("id", { count: "exact", head: true }).eq("estado", "aberto").lt("vencimento", hoje);
+  if (sessao.papel === "caixa") return <Navegacao papel="caixa" vencidos={(await vencidos).count ?? 0} />;
+  const [{ count }, { count: fiados }] = await Promise.all([
+    supabase.from("perdas").select("id", { count: "exact", head: true }).eq("estado", "pendente"),
+    vencidos,
+  ]);
+  return <Navegacao pendentes={count ?? 0} vencidos={fiados ?? 0} papel={sessao.papel} />;
 }

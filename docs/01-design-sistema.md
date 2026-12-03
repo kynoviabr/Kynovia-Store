@@ -89,12 +89,12 @@ Fora do MVP: operação offline. O PDV exige conexão, e o celular serve de rese
 |---|---|---|
 | M1 Identidade e onboarding | MVP, 12/12 | Login, convites, papéis, assistente de loja |
 | M2 Catálogo | MVP, 12/12 | Produtos, variações por volume, EAN, foto, custo, tipo, carga por planilha |
-| M3 Estoque | MVP, 12/12 | Entrada, contagem inicial, saldo por variação, movimentos |
-| M4 PDV | MVP, 12/12 | Venda, pagamentos, fiado, kits, combos e itens de presente |
-| M5 Recibos | MVP, 12/12 | E-mail automático e envio manual pelo WhatsApp |
+| M3 Estoque | MVP, 12/12 | Entrada, contagem inicial, saldo por variação e por local, transferência entre locais, movimentos, baixa por perda com aprovação |
+| M4 PDV | MVP, 12/12 | Venda, pagamentos, fiado, kits, combos e itens de presente. Controle de fiado em `docs/modulos/m4-fiado.md`. Vitrine em `docs/modulos/m4-vitrine.md` |
+| M5 Recibos | MVP, 12/12 | Recibo digital por link, e-mail automático e envio manual pelo WhatsApp. Especificação em `docs/modulos/m5-recibos.md` |
 | M6 Equipe e comissão | MVP, 12/12 | Vendedores, comissão por venda |
-| M7 Despesas e DRE | MVP, 12/12 | Categorias, despesas recorrentes, DRE pelo caixa |
-| M8 Painel e compras | MVP, 12/12 | Painel do dono, ranking, margem, produtos parados, reposição |
+| M7 Despesas e DRE | MVP, 12/12 | Categorias, despesas recorrentes, DRE pelo caixa, linhas de perdas e de diferença de estoque |
+| M8 Painel e compras | MVP, 12/12 | Painel do dono, Início do caixa, ranking, margem, produtos parados, reposição. Especificação em `docs/modulos/m8-painel-compras.md`. Relatórios de venda e estoque em `docs/modulos/m8-relatorios.md` |
 | M9 Trocas | MVP, 12/12 | Troca e devolução, com regra de produto lacrado |
 | M10 NFC-e | V1, jan | Emissão fiscal, quando houver CNPJ |
 | M11 E-commerce e Mercado Livre | V1, jan/fev | Loja virtual com o mesmo estoque |

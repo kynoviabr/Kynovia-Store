@@ -32,10 +32,18 @@ export async function carregarFormas(): Promise<FormaPagamento[]> {
   return data ?? [];
 }
 
-export async function carregarEquipe(): Promise<Membro[]> {
+// Vendedores ativos da loja (M6): membros da equipe e pessoas sem login.
+export async function carregarVendedores(): Promise<Membro[]> {
   const supabase = await criarClienteServidor();
-  const { data } = await supabase.from("usuarios_loja").select("usuario_id, nome, email").eq("estado", "ativo").order("criado_em");
-  return (data ?? []).map((u) => ({ usuario_id: u.usuario_id, nome: u.nome || u.email }));
+  const { data } = await supabase.from("vendedores").select("id, nome, usuario_id").eq("ativo", true).order("nome");
+  return (data ?? []).map((v) => ({ id: v.id, nome: v.nome, usuario_id: v.usuario_id }));
+}
+
+// Nome de cada vendedor, inclusive inativos, para listas e recibos.
+export async function carregarNomesVendedores(): Promise<Record<string, string>> {
+  const supabase = await criarClienteServidor();
+  const { data } = await supabase.from("vendedores").select("id, nome");
+  return Object.fromEntries((data ?? []).map((v) => [v.id, v.nome]));
 }
 
 export async function carregarLojaRecibo(): Promise<{ loja: DadosRecibo["loja"]; limite: number }> {

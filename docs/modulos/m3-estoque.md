@@ -50,7 +50,7 @@ Fora do MVP:
 | Devolução | PDV (M4) | + | Estorna o CMV |
 
 - Todo movimento guarda o custo médio da variação no momento. É esse custo que o M7 usa para valorar venda, perda e ajuste.
-- Saldo negativo: só a venda (M4) pode deixar o saldo abaixo de zero, com aviso. Entrada cancelada, transferência e perda são bloqueadas se faltar saldo. Ajuste e contagem levam o saldo ao valor informado.
+- Saldo negativo: a venda (M4) e a perda aprovada podem deixar o saldo abaixo de zero. Entrada cancelada e transferência são bloqueadas se faltar saldo. Ajuste e contagem levam o saldo ao valor informado.
 - Dois movimentos ao mesmo tempo na mesma variação e local não podem se atropelar. O banco trava o saldo da linha antes de mudar.
 
 ### Custo médio
@@ -145,7 +145,7 @@ O estoque é guardado por **local**. Toda loja nasce com o local "Loja", que é 
   - o valor da perda é a quantidade vezes o custo da variação no momento da aprovação;
   - o valor entra no DRE (M7) na linha "Perdas", no mês da aprovação.
 - A aprovação é bloqueada se a variação não tiver custo cadastrado, para a perda não entrar com valor zero.
-- A aprovação é bloqueada se a quantidade for maior que o saldo da variação no local.
+- A aprovação vale mesmo se a quantidade for maior que o saldo da variação no local: o saldo fica negativo, como na venda, e se acerta na contagem ou num ajuste.
 - Perda aprovada ou recusada não pode ser editada. Um erro se corrige com um ajuste de estoque, que também fica registrado.
 - Toda perda guarda quem registrou, quem aprovou ou recusou, e quando.
 
@@ -216,6 +216,7 @@ O caixa vê `/estoque` só com o saldo do local que vende, sem custo, e com a a�
 - [ ] Caixa registra uma perda, e o estoque não muda até a aprovação.
 - [ ] Caixa não consegue aprovar perda, testado no banco com RLS.
 - [ ] Gerente aprova a perda, o estoque baixa e o valor fica gravado para a linha "Perdas" do DRE.
+- [ ] Perda maior que o saldo é aprovada, e o saldo fica negativo.
 - [ ] Recusa de perda sem motivo não é aceita.
 - [ ] Variação sem custo não pode ter perda aprovada.
 - [ ] Perda decidida não pode ser editada.
@@ -228,7 +229,8 @@ O caixa vê `/estoque` só com o saldo do local que vende, sem custo, e com a a�
 - [x] Perda: aprovam dono e gerente, registram todos os papéis, foto opcional (27/11/2026).
 - [x] Quem registrou a perda não a aprova, exceto o dono (27/11/2026).
 - [x] A perda entra no DRE no mês da aprovação (27/11/2026).
-- [x] **Venda sem saldo:** o PDV vende com aviso, e o saldo fica negativo e em destaque. Entrada cancelada, transferência e perda continuam bloqueadas sem saldo (02/12/2026).
+- [x] **Venda sem saldo:** o PDV vende com aviso, e o saldo fica negativo e em destaque. Entrada cancelada e transferência continuam bloqueadas sem saldo (02/12/2026).
+- [x] **Perda sem saldo:** a perda aprovada baixa o estoque mesmo sem saldo, porque o produto quebrado existe e o saldo é que está errado. Mudou depois do teste da loja piloto, em que uma perda ficou travada com saldo −10 (02/12/2026).
 - [x] **Estoque inicial:** planilha própria da contagem, fora da planilha do catálogo (02/12/2026).
 - [x] **Ativação:** a contagem inicial não é exigida. O checklist só avisa (02/12/2026).
 - [x] **Diferença de estoque:** ajustes entram no DRE ao custo médio, na linha "Diferença de estoque", separada de "Perdas" (02/12/2026).

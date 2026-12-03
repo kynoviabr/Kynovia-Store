@@ -91,6 +91,64 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"comissoes_fechamentos": {
+                  Row: {
+                    "fechado_em": string,"fechado_por": string | null,"id": string,"loja_id": string,"mes": string,"tenant_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "fechado_em"?: string,"fechado_por"?: string | null,"id"?: string,"loja_id": string,"mes": string,"tenant_id": string
+                  }
+                  Update: {
+                    "fechado_em"?: string,"fechado_por"?: string | null,"id"?: string,"loja_id"?: string,"mes"?: string,"tenant_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "comissoes_fechamentos_loja_id_fkey"
+      columns: ["loja_id"]
+isOneToOne: false
+      referencedRelation: "lojas"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"comissoes_vendedores": {
+                  Row: {
+                    "base": number,"bruto": number,"comissao": number,"descontos": number,"devolucoes": number,"fechamento_id": string,"forma_id": string | null,"loja_id": string,"pago_em": string | null,"pago_por": string | null,"tenant_id": string,"vendas": number,"vendedor_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "base": number,"bruto": number,"comissao": number,"descontos": number,"devolucoes"?: number,"fechamento_id": string,"forma_id"?: string | null,"loja_id": string,"pago_em"?: string | null,"pago_por"?: string | null,"tenant_id": string,"vendas": number,"vendedor_id": string
+                  }
+                  Update: {
+                    "base"?: number,"bruto"?: number,"comissao"?: number,"descontos"?: number,"devolucoes"?: number,"fechamento_id"?: string,"forma_id"?: string | null,"loja_id"?: string,"pago_em"?: string | null,"pago_por"?: string | null,"tenant_id"?: string,"vendas"?: number,"vendedor_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "comissoes_vendedores_fechamento_id_fkey"
+      columns: ["fechamento_id"]
+isOneToOne: false
+      referencedRelation: "comissoes_fechamentos"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "comissoes_vendedores_forma_id_fkey"
+      columns: ["forma_id"]
+isOneToOne: false
+      referencedRelation: "formas_pagamento"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "comissoes_vendedores_loja_id_fkey"
+      columns: ["loja_id"]
+isOneToOne: false
+      referencedRelation: "lojas"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "comissoes_vendedores_vendedor_id_fkey"
+      columns: ["vendedor_id"]
+isOneToOne: false
+      referencedRelation: "vendedores"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"contagens": {
                   Row: {
                     "aberta_em": string,"aberta_por": string | null,"arquivo": string | null,"estado": string,"fechada_em": string | null,"fechada_por": string | null,"id": string,"local_id": string,"loja_id": string,"marca_id": string | null,"origem": string,"tenant_id": string,"tipo": string,"tipo_produto": string | null
@@ -403,14 +461,14 @@ isOneToOne: false
                   ]
                 },"lojas": {
                   Row: {
-                    "ativada_em": string | null,"atualizada_em": string,"bairro": string | null,"cep": string | null,"cidade": string | null,"complemento": string | null,"criada_em": string,"documento": string | null,"email_resposta": string | null,"emissao_fiscal_ativa": boolean,"estado": string,"etapa_concluida": number,"id": string,"limite_desconto": number,"logo_path": string | null,"logradouro": string | null,"nome": string,"numero": string | null,"remetente_nome": string | null,"telefone": string | null,"tenant_id": string,"tipo_documento": string | null,"uf": string | null
+                    "ativada_em": string | null,"atualizada_em": string,"bairro": string | null,"cep": string | null,"cidade": string | null,"comissao_padrao": number,"complemento": string | null,"criada_em": string,"documento": string | null,"email_resposta": string | null,"emissao_fiscal_ativa": boolean,"estado": string,"etapa_concluida": number,"id": string,"limite_desconto": number,"logo_path": string | null,"logradouro": string | null,"nome": string,"numero": string | null,"remetente_nome": string | null,"telefone": string | null,"tenant_id": string,"tipo_documento": string | null,"uf": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "ativada_em"?: string | null,"atualizada_em"?: string,"bairro"?: string | null,"cep"?: string | null,"cidade"?: string | null,"complemento"?: string | null,"criada_em"?: string,"documento"?: string | null,"email_resposta"?: string | null,"emissao_fiscal_ativa"?: boolean,"estado"?: string,"etapa_concluida"?: number,"id"?: string,"limite_desconto"?: number,"logo_path"?: string | null,"logradouro"?: string | null,"nome": string,"numero"?: string | null,"remetente_nome"?: string | null,"telefone"?: string | null,"tenant_id": string,"tipo_documento"?: string | null,"uf"?: string | null
+                    "ativada_em"?: string | null,"atualizada_em"?: string,"bairro"?: string | null,"cep"?: string | null,"cidade"?: string | null,"comissao_padrao"?: number,"complemento"?: string | null,"criada_em"?: string,"documento"?: string | null,"email_resposta"?: string | null,"emissao_fiscal_ativa"?: boolean,"estado"?: string,"etapa_concluida"?: number,"id"?: string,"limite_desconto"?: number,"logo_path"?: string | null,"logradouro"?: string | null,"nome": string,"numero"?: string | null,"remetente_nome"?: string | null,"telefone"?: string | null,"tenant_id": string,"tipo_documento"?: string | null,"uf"?: string | null
                   }
                   Update: {
-                    "ativada_em"?: string | null,"atualizada_em"?: string,"bairro"?: string | null,"cep"?: string | null,"cidade"?: string | null,"complemento"?: string | null,"criada_em"?: string,"documento"?: string | null,"email_resposta"?: string | null,"emissao_fiscal_ativa"?: boolean,"estado"?: string,"etapa_concluida"?: number,"id"?: string,"limite_desconto"?: number,"logo_path"?: string | null,"logradouro"?: string | null,"nome"?: string,"numero"?: string | null,"remetente_nome"?: string | null,"telefone"?: string | null,"tenant_id"?: string,"tipo_documento"?: string | null,"uf"?: string | null
+                    "ativada_em"?: string | null,"atualizada_em"?: string,"bairro"?: string | null,"cep"?: string | null,"cidade"?: string | null,"comissao_padrao"?: number,"complemento"?: string | null,"criada_em"?: string,"documento"?: string | null,"email_resposta"?: string | null,"emissao_fiscal_ativa"?: boolean,"estado"?: string,"etapa_concluida"?: number,"id"?: string,"limite_desconto"?: number,"logo_path"?: string | null,"logradouro"?: string | null,"nome"?: string,"numero"?: string | null,"remetente_nome"?: string | null,"telefone"?: string | null,"tenant_id"?: string,"tipo_documento"?: string | null,"uf"?: string | null
                   }
                   Relationships: [
                     
@@ -683,14 +741,14 @@ isOneToOne: true
                   ]
                 },"vendas": {
                   Row: {
-                    "aceita_email": boolean,"caixa_id": string,"cancelada_caixa_id": string | null,"cancelada_em": string | null,"cancelada_por": string | null,"cliente_id": string | null,"cpf_nota": string | null,"criada_em": string,"desconto_itens": number,"desconto_liberado_por": string | null,"desconto_venda": number,"estado": string,"id": string,"local_id": string,"loja_id": string,"motivo_cancelamento": string | null,"numero": number,"registrada_por": string | null,"subtotal": number,"tenant_id": string,"total": number,"troco": number,"vendedor_id": string | null
+                    "aceita_email": boolean,"caixa_id": string,"cancelada_caixa_id": string | null,"cancelada_em": string | null,"cancelada_por": string | null,"cliente_id": string | null,"comissao_percentual": number,"cpf_nota": string | null,"criada_em": string,"desconto_itens": number,"desconto_liberado_por": string | null,"desconto_venda": number,"estado": string,"id": string,"local_id": string,"loja_id": string,"motivo_cancelamento": string | null,"numero": number,"registrada_por": string | null,"subtotal": number,"tenant_id": string,"total": number,"troco": number,"vendedor_id": string | null,"vendedor_usuario_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "aceita_email"?: boolean,"caixa_id": string,"cancelada_caixa_id"?: string | null,"cancelada_em"?: string | null,"cancelada_por"?: string | null,"cliente_id"?: string | null,"cpf_nota"?: string | null,"criada_em"?: string,"desconto_itens"?: number,"desconto_liberado_por"?: string | null,"desconto_venda"?: number,"estado"?: string,"id": string,"local_id": string,"loja_id": string,"motivo_cancelamento"?: string | null,"numero": number,"registrada_por"?: string | null,"subtotal": number,"tenant_id": string,"total": number,"troco"?: number,"vendedor_id"?: string | null
+                    "aceita_email"?: boolean,"caixa_id": string,"cancelada_caixa_id"?: string | null,"cancelada_em"?: string | null,"cancelada_por"?: string | null,"cliente_id"?: string | null,"comissao_percentual"?: number,"cpf_nota"?: string | null,"criada_em"?: string,"desconto_itens"?: number,"desconto_liberado_por"?: string | null,"desconto_venda"?: number,"estado"?: string,"id": string,"local_id": string,"loja_id": string,"motivo_cancelamento"?: string | null,"numero": number,"registrada_por"?: string | null,"subtotal": number,"tenant_id": string,"total": number,"troco"?: number,"vendedor_id"?: string | null,"vendedor_usuario_id"?: string | null
                   }
                   Update: {
-                    "aceita_email"?: boolean,"caixa_id"?: string,"cancelada_caixa_id"?: string | null,"cancelada_em"?: string | null,"cancelada_por"?: string | null,"cliente_id"?: string | null,"cpf_nota"?: string | null,"criada_em"?: string,"desconto_itens"?: number,"desconto_liberado_por"?: string | null,"desconto_venda"?: number,"estado"?: string,"id"?: string,"local_id"?: string,"loja_id"?: string,"motivo_cancelamento"?: string | null,"numero"?: number,"registrada_por"?: string | null,"subtotal"?: number,"tenant_id"?: string,"total"?: number,"troco"?: number,"vendedor_id"?: string | null
+                    "aceita_email"?: boolean,"caixa_id"?: string,"cancelada_caixa_id"?: string | null,"cancelada_em"?: string | null,"cancelada_por"?: string | null,"cliente_id"?: string | null,"comissao_percentual"?: number,"cpf_nota"?: string | null,"criada_em"?: string,"desconto_itens"?: number,"desconto_liberado_por"?: string | null,"desconto_venda"?: number,"estado"?: string,"id"?: string,"local_id"?: string,"loja_id"?: string,"motivo_cancelamento"?: string | null,"numero"?: number,"registrada_por"?: string | null,"subtotal"?: number,"tenant_id"?: string,"total"?: number,"troco"?: number,"vendedor_id"?: string | null,"vendedor_usuario_id"?: string | null
                   }
                   Relationships: [
                     {
@@ -722,6 +780,12 @@ isOneToOne: false
       columns: ["loja_id"]
 isOneToOne: false
       referencedRelation: "lojas"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "vendas_vendedor_id_fkey1"
+      columns: ["vendedor_id"]
+isOneToOne: false
+      referencedRelation: "vendedores"
       referencedColumns: ["id"]
     }
                   ]
@@ -812,6 +876,64 @@ isOneToOne: false
       columns: ["venda_id"]
 isOneToOne: false
       referencedRelation: "vendas"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"vendas_vendedor_historico": {
+                  Row: {
+                    "id": number,"loja_id": string,"motivo": string,"quando": string,"quem": string | null,"tenant_id": string,"venda_id": string,"vendedor_anterior": string | null,"vendedor_novo": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "id"?: never,"loja_id": string,"motivo": string,"quando"?: string,"quem"?: string | null,"tenant_id": string,"venda_id": string,"vendedor_anterior"?: string | null,"vendedor_novo": string
+                  }
+                  Update: {
+                    "id"?: never,"loja_id"?: string,"motivo"?: string,"quando"?: string,"quem"?: string | null,"tenant_id"?: string,"venda_id"?: string,"vendedor_anterior"?: string | null,"vendedor_novo"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "vendas_vendedor_historico_loja_id_fkey"
+      columns: ["loja_id"]
+isOneToOne: false
+      referencedRelation: "lojas"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "vendas_vendedor_historico_venda_id_fkey"
+      columns: ["venda_id"]
+isOneToOne: false
+      referencedRelation: "vendas"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "vendas_vendedor_historico_vendedor_anterior_fkey"
+      columns: ["vendedor_anterior"]
+isOneToOne: false
+      referencedRelation: "vendedores"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "vendas_vendedor_historico_vendedor_novo_fkey"
+      columns: ["vendedor_novo"]
+isOneToOne: false
+      referencedRelation: "vendedores"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"vendedores": {
+                  Row: {
+                    "ativo": boolean,"criado_em": string,"id": string,"loja_id": string,"nome": string,"percentual": number | null,"tenant_id": string,"usuario_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "ativo"?: boolean,"criado_em"?: string,"id"?: string,"loja_id": string,"nome": string,"percentual"?: number | null,"tenant_id": string,"usuario_id"?: string | null
+                  }
+                  Update: {
+                    "ativo"?: boolean,"criado_em"?: string,"id"?: string,"loja_id"?: string,"nome"?: string,"percentual"?: number | null,"tenant_id"?: string,"usuario_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "vendedores_loja_id_fkey"
+      columns: ["loja_id"]
+isOneToOne: false
+      referencedRelation: "lojas"
       referencedColumns: ["id"]
     }
                   ]
@@ -916,6 +1038,9 @@ isOneToOne: false
 "decidir_perda":
 { Args: { "p_aprovar": boolean,"p_id": string,"p_motivo_recusa"?: string }; Returns: undefined
                            },
+"definir_comissao_padrao":
+{ Args: { "p_percentual": number }; Returns: undefined
+                           },
 "definir_minimo":
 { Args: { "p_minimo": number,"p_variacao": string }; Returns: undefined
                            },
@@ -924,6 +1049,9 @@ isOneToOne: false
                            },
 "fechar_caixa":
 { Args: { "p_contado": number }; Returns: Json
+                           },
+"fechar_comissoes":
+{ Args: { "p_mes": string }; Returns: string
                            },
 "fechar_contagem":
 { Args: { "p_confirmar": boolean,"p_contagem": string }; Returns: Json
@@ -944,6 +1072,9 @@ isOneToOne: false
                            },
 "movimentar_caixa":
 { Args: { "p_motivo": string,"p_tipo": string,"p_valor": number }; Returns: undefined
+                           },
+"pagar_comissao":
+{ Args: { "p_data": string,"p_forma": string,"p_mes": string,"p_vendedor": string }; Returns: undefined
                            },
 "pedir_novo_convite":
 { Args: { "p_convite_id"?: string,"p_token"?: string }; Returns: Json
@@ -969,6 +1100,11 @@ isOneToOne: false
 "resumo_caixa":
 { Args: { "p_caixa"?: string }; Returns: Json
                            },
+"resumo_comissoes":
+{ Args: { "p_mes": string }; Returns: {
+              "ativo": boolean,"base": number,"bruto": number,"comissao": number,"descontos": number,"devolucoes": number,"fechado": boolean,"nome": string,"pago_em": string,"percentual": number,"vendas": number,"vendedor_id": string
+            }[]
+                           },
 "resumo_estoque":
 { Args: Record<PropertyKey, never>; Returns: {
               "abaixo_minimo": number,"contado": boolean,"negativos": number,"perdas_pendentes": number,"sem_custo": number,"unidades": number,"valor": number
@@ -986,6 +1122,9 @@ isOneToOne: false
 "salvar_produto":
 { Args: { "p": Json }; Returns: string
                            },
+"salvar_vendedor":
+{ Args: { "p": Json }; Returns: string
+                           },
 "tenho_pin":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
@@ -994,6 +1133,14 @@ isOneToOne: false
                            },
 "trocar_papel":
 { Args: { "p_papel": string,"p_vinculo_id": string }; Returns: undefined
+                           },
+"trocar_vendedor":
+{ Args: { "p_motivo": string,"p_venda": string,"p_vendedor": string }; Returns: undefined
+                           },
+"vendas_do_vendedor":
+{ Args: { "p_mes": string,"p_vendedor": string }; Returns: {
+              "comissao": number,"criada_em": string,"estado": string,"numero": number,"percentual": number,"total": number,"venda_id": string
+            }[]
                            }
           }
           Enums: {

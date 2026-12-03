@@ -252,6 +252,14 @@ select testes.entrar(testes.v('dono1'), testes.v('t1'));
 select lives_ok($$ select public.decidir_perda(testes.v('pg'), true) $$, 'dono aprova a perda do gerente');
 select throws_ok($$ select public.decidir_perda(testes.v('psc'), true) $$, 'P0001',
   'Cadastre o custo do produto antes de aprovar a perda.', 'perda de produto sem custo não é aprovada');
+-- Perda maior que o saldo é aprovada e deixa o saldo negativo (regra de 02/12/2026).
+select lives_ok(format($$
+  insert into testes.ctx values ('pneg', public.registrar_perda(jsonb_build_object(
+    'id', gen_random_uuid(), 'variacao_id', %L, 'quantidade', '10', 'motivo', 'quebrou'))::text)
+$$, testes.v('vB')), 'dono registra perda maior que o saldo');
+select lives_ok($$ select public.decidir_perda(testes.v('pneg'), true) $$, 'perda maior que o saldo é aprovada');
+select is((select quantidade from public.saldos where variacao_id = testes.v('vB') and local_id = testes.v('loja')), -6,
+  'saldo fica negativo: 4 − 10');
 
 select testes.entrar(testes.v('caixa1'), testes.v('t1'));
 select is((select count(*)::int from public.perdas), 1, 'caixa vê só as próprias perdas');

@@ -70,7 +70,9 @@ export function Pdv({
   const [idVenda, setIdVenda] = useState(() => crypto.randomUUID());
   const [itens, setItens] = useState<Item[]>([]);
   const [cliente, setCliente] = useState<ClienteBusca | null>(null);
-  const [vendedor, setVendedor] = useState(usuarioId);
+  // Vendedor padrão: o ligado a quem está no caixa.
+  const vendedorPadrao = membros.find((m) => m.usuario_id === usuarioId)?.id ?? membros[0]?.id ?? "";
+  const [vendedor, setVendedor] = useState(vendedorPadrao);
   const [descontoVenda, setDescontoVenda] = useState("");
   const [cpfNota, setCpfNota] = useState("");
   const [receberAberto, setReceberAberto] = useState(false);
@@ -106,7 +108,7 @@ export function Pdv({
   function novaVenda() {
     setItens([]);
     setCliente(null);
-    setVendedor(usuarioId);
+    setVendedor(vendedorPadrao);
     setDescontoVenda("");
     setCpfNota("");
     setConcluida(null);
@@ -312,7 +314,7 @@ export function Pdv({
                 </SelectTrigger>
                 <SelectContent>
                   {membros.map((m) => (
-                    <SelectItem key={m.usuario_id} value={m.usuario_id}>
+                    <SelectItem key={m.id} value={m.id}>
                       {m.nome}
                     </SelectItem>
                   ))}
@@ -395,7 +397,7 @@ export function Pdv({
             const r = await finalizarVenda({
               id: idVenda,
               cliente_id: cliente?.id ?? null,
-              vendedor_id: vendedor,
+              vendedor_id: vendedor || null,
               cpf_nota: cpfNota,
               aceita_email: aceitaEmail,
               desconto_venda: contas.descVenda ? String(contas.descVenda) : "",
@@ -430,7 +432,7 @@ export function Pdv({
                   pagamentos: pagamentos.map((p) => ({ nome: nomes[p.forma_id] ?? "", valor: Number(p.valor), parcelas: p.parcelas })),
                   troco: r.venda.troco,
                   cliente: cliente?.nome,
-                  vendedor: membros.find((m) => m.usuario_id === vendedor)?.nome,
+                  vendedor: membros.find((m) => m.id === vendedor)?.nome,
                 },
               });
               setReceberAberto(false);

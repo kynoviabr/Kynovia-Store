@@ -47,7 +47,11 @@ export function DecisaoPerda({ id, descricao }: { id: string; descricao: string 
           </DialogContent>
         </Dialog>
       </div>
-      {estadoAprovar.erro && <MensagemFormulario estado={estadoAprovar} />}
+      {estadoAprovar.erro && (
+        <div className="text-left">
+          <MensagemFormulario estado={estadoAprovar} />
+        </div>
+      )}
     </div>
   );
 }

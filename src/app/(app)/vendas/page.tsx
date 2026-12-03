@@ -11,7 +11,7 @@ import { formatarDataHora, formatarMoeda } from "@/lib/formatos";
 import { NOMES_FORMA } from "@/lib/pdv";
 import { exigirLoja } from "@/lib/sessao";
 import { criarClienteServidor } from "@/lib/supabase/server";
-import { carregarNomesEquipe } from "../estoque/dados";
+import { carregarNomesVendedores } from "../pdv/dados";
 
 export default function PaginaVendas({ searchParams }: PageProps<"/vendas">) {
   return (
@@ -40,7 +40,7 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/vendas">["
     .order("numero", { ascending: false })
     .limit(300);
   if (gestao) consulta = consulta.gte("criada_em", `${dia}T00:00:00-03:00`).lte("criada_em", `${dia}T23:59:59.999-03:00`);
-  const [{ data: vendas, error }, nomes] = await Promise.all([consulta, carregarNomesEquipe()]);
+  const [{ data: vendas, error }, nomes] = await Promise.all([consulta, carregarNomesVendedores()]);
   const concluidas = (vendas ?? []).filter((v) => v.estado === "concluida");
   const total = concluidas.reduce((s, v) => s + Number(v.total), 0);
 

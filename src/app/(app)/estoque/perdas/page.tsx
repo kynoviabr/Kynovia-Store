@@ -109,7 +109,7 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/estoque/pe
                   const propria = p.registrada_por === sessao.usuarioId && sessao.papel !== "dono";
                   return (
                     <TableRow key={p.id} className="align-top">
-                      <TableCell>
+                      <TableCell className="whitespace-normal">
                         <p className="font-medium">{descricao}</p>
                         <p className="text-xs text-muted-foreground">
                           {[p.variacoes?.ean ?? p.variacoes?.codigo, nomeLocal[p.local_id]].filter(Boolean).join(" · ")}
@@ -122,7 +122,7 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/estoque/pe
                         )}
                       </TableCell>
                       <TableCell className="text-right tabular-nums">{p.quantidade}</TableCell>
-                      <TableCell>
+                      <TableCell className="min-w-40 whitespace-normal">
                         {MOTIVOS_PERDA[p.motivo as keyof typeof MOTIVOS_PERDA] ?? p.motivo}
                         {p.observacao && <p className="max-w-64 text-xs text-muted-foreground">{p.observacao}</p>}
                       </TableCell>
@@ -140,14 +140,14 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/estoque/pe
                         </TableCell>
                       )}
                       {aba !== "pendente" && (
-                        <TableCell className="text-sm">
+                        <TableCell className="whitespace-normal text-sm">
                           {p.decidida_por ? (nomes[p.decidida_por] ?? "") : ""}
                           <p className="text-xs text-muted-foreground">{formatarDataHora(p.decidida_em)}</p>
                           {p.motivo_recusa && <p className="max-w-64 text-xs">{p.motivo_recusa}</p>}
                         </TableCell>
                       )}
                       {aba === "pendente" && gestao && (
-                        <TableCell className="text-right">
+                        <TableCell className="w-56 whitespace-normal text-right">
                           {propria ? (
                             <p className="text-xs text-muted-foreground">Registrada por você. Outro gerente ou o dono decide.</p>
                           ) : (

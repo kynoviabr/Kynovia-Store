@@ -145,7 +145,7 @@ async function Conteudo({ params }: { params: PageProps<"/estoque/[variacao]">["
                 {movimentos.map((m) => (
                   <TableRow key={m.id}>
                     <TableCell className="whitespace-nowrap">{formatarDataHora(m.quando)}</TableCell>
-                    <TableCell>
+                    <TableCell className="min-w-40 whitespace-normal">
                       {m.origem_tipo && m.origem_id && ORIGEM_LINK[m.origem_tipo] ? (
                         <Link href={`${ORIGEM_LINK[m.origem_tipo]}${m.origem_id}`} className="hover:underline">
                           {TIPOS_MOVIMENTO[m.tipo] ?? m.tipo}

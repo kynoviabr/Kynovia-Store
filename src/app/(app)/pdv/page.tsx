@@ -8,7 +8,7 @@ import { formatarDataHora } from "@/lib/formatos";
 import { exigirLoja } from "@/lib/sessao";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import { AberturaCaixa } from "../caixa/componentes";
-import { carregarEquipe, carregarFormas, carregarLojaRecibo, carregarResumoCaixa } from "./dados";
+import { carregarFormas, carregarVendedores, carregarLojaRecibo, carregarResumoCaixa } from "./dados";
 import { Pdv } from "./pdv";
 
 export default function PaginaPdv() {
@@ -27,7 +27,7 @@ async function Conteudo() {
   const [{ resumo, erro }, formas, membros, { loja, limite }, { count: produtos }] = await Promise.all([
     carregarResumoCaixa(),
     carregarFormas(),
-    carregarEquipe(),
+    carregarVendedores(),
     carregarLojaRecibo(),
     supabase.from("variacoes").select("id", { count: "exact", head: true }).eq("ativo", true),
   ]);

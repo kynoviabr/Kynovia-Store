@@ -26,7 +26,8 @@ export type ClienteBusca = {
 };
 
 export type FormaPagamento = { id: string; nome: string; tipo: string };
-export type Membro = { usuario_id: string; nome: string };
+// Vendedor do cadastro (M6). usuario_id é o login, quando o vendedor tem acesso.
+export type Membro = { id: string; nome: string; usuario_id: string | null };
 
 export const centavos = (v: number) => Math.round(v * 100) / 100;
 

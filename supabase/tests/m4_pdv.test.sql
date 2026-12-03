@@ -235,7 +235,7 @@ select throws_ok($$ select public.receber_fiado(testes.v('f1'), testes.v('dinhei
   'não recebe mais que o aberto');
 
 select testes.sair();
-update public.fiados set vencimento = current_date - 1 where id = testes.v('f1');
+update public.fiados set vencimento = (now() at time zone 'America/Sao_Paulo')::date - 1 where id = testes.v('f1');
 select testes.entrar(testes.v('caixa1'), testes.v('t1'));
 select throws_like($$ select public.finalizar_venda(jsonb_build_object('id', gen_random_uuid(), 'cliente_id', testes.v('maria'),
   'itens', jsonb_build_array(jsonb_build_object('variacao_id', testes.v('vC'), 'quantidade', 1)),

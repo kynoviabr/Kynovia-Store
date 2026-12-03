@@ -9,7 +9,9 @@ import { formatarDataHora, formatarMoeda } from "@/lib/formatos";
 import { exigirLoja } from "@/lib/sessao";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import { carregarNomesEquipe } from "../../estoque/dados";
+import { carregarNomesVendedores } from "../../pdv/dados";
 import { carregarLojaRecibo } from "../../pdv/dados";
+import { TrocarVendedor } from "../../comissoes/componentes";
 import { CancelarVenda, Reimprimir } from "./acoes";
 
 export default function PaginaVenda({ params }: PageProps<"/vendas/[id]">) {
@@ -31,7 +33,7 @@ async function Conteudo({ params }: { params: PageProps<"/vendas/[id]">["params"
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) return <EstadoVazio titulo="Venda não encontrada" />;
   const supabase = await criarClienteServidor();
-  const [{ data: v, error }, nomes, { loja }, { data: formas }] = await Promise.all([
+  const [{ data: v, error }, nomes, vendedores, { loja }, { data: formas }] = await Promise.all([
     supabase
       .from("vendas")
       .select(
@@ -40,9 +42,11 @@ async function Conteudo({ params }: { params: PageProps<"/vendas/[id]">["params"
       .eq("id", id)
       .maybeSingle(),
     carregarNomesEquipe(),
+    carregarNomesVendedores(),
     carregarLojaRecibo(),
     supabase.from("formas_pagamento").select("id, nome"),
   ]);
+  const { data: ativos } = gestao ? await supabase.from("vendedores").select("id, nome").eq("ativo", true).order("nome") : { data: [] };
   if (error) return <EstadoErro titulo="Não foi possível carregar a venda." />;
   if (!v) return <EstadoVazio titulo="Venda não encontrada" descricao="Ela pode ser de um caixa já fechado." />;
 
@@ -64,7 +68,7 @@ async function Conteudo({ params }: { params: PageProps<"/vendas/[id]">["params"
     pagamentos: v.vendas_pagamentos.map((p) => ({ nome: nomeForma[p.forma_id] ?? p.tipo, valor: Number(p.valor), parcelas: p.parcelas })),
     troco: Number(v.troco),
     cliente: v.clientes?.nome,
-    vendedor: v.vendedor_id ? nomes[v.vendedor_id] : null,
+    vendedor: v.vendedor_id ? vendedores[v.vendedor_id] : null,
   };
 
   return (
@@ -87,8 +91,8 @@ async function Conteudo({ params }: { params: PageProps<"/vendas/[id]">["params"
             <p className="text-sm text-muted-foreground">
               {[
                 formatarDataHora(v.criada_em),
-                v.vendedor_id ? `Vendedor ${nomes[v.vendedor_id] ?? ""}` : null,
-                v.registrada_por && v.registrada_por !== v.vendedor_id ? `Registrada por ${nomes[v.registrada_por] ?? ""}` : null,
+                v.vendedor_id ? `Vendedor ${vendedores[v.vendedor_id] ?? ""}` : null,
+                v.registrada_por && v.registrada_por !== v.vendedor_usuario_id ? `Registrada por ${nomes[v.registrada_por] ?? ""}` : null,
                 v.clientes ? `Cliente ${v.clientes.nome}` : null,
                 v.cpf_nota ? `CPF na nota ${v.cpf_nota}` : null,
               ]
@@ -98,6 +102,7 @@ async function Conteudo({ params }: { params: PageProps<"/vendas/[id]">["params"
           </div>
           <div className="flex flex-wrap gap-2">
             {v.estado === "concluida" && <Reimprimir recibo={recibo} />}
+            {gestao && v.estado === "concluida" && <TrocarVendedor venda={v.id} atual={v.vendedor_id} vendedores={ativos ?? []} />}
             {gestao && v.estado === "concluida" && diaDe(v.criada_em) === hoje() && <CancelarVenda id={v.id} numero={numero} />}
           </div>
         </div>

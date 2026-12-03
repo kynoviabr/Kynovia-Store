@@ -25,6 +25,7 @@ Fora do MVP:
 ## Conceitos
 - **Venda do período:** vendas concluídas, sem as canceladas, pelo valor total da venda. É o número do balcão, diferente da receita do DRE, que segue o regime de caixa (o fiado entra só quando é pago).
 - **Margem:** preço pago pelo item (já com os descontos) menos o custo gravado na venda, dividido pelo preço pago.
+- **Markup:** preço pago menos o custo, dividido pelo custo. Mostrado ao lado da margem porque as duas contas costumam ser confundidas.
 - **Produto parado:** variação com saldo maior que zero e nenhuma venda nos últimos N dias.
 - **Mínimo:** a quantidade definida no M3 para cada variação. Abaixo dele, a variação entra na reposição.
 
@@ -80,7 +81,8 @@ Sem nenhum item: "Tudo em dia".
 
 ### Margem
 - Mesmo período e filtros do ranking.
-- Por variação: valor vendido, custo, lucro bruto e margem em %.
+- Por variação: valor vendido, custo, lucro bruto, margem em % e markup em %.
+- Margem = lucro bruto ÷ valor vendido (quanto do preço é lucro). Markup = lucro bruto ÷ custo (quanto foi somado ao custo). Custo de R$ 40 vendido a R$ 100: margem de 60% e markup de 150%. A tela explica os dois.
 - Variações com itens vendidos sem custo aparecem marcadas "sem custo", fora do total da margem.
 - Linha de total no fim.
 

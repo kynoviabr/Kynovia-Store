@@ -226,7 +226,9 @@ async function Vendas({ aba, busca }: { aba: "ranking" | "margem"; busca: Busca 
   }
 
   // Margem: só sobre os itens com custo. Os sem custo ficam marcados e fora do total.
+  // Margem: quanto do preço é lucro (lucro ÷ preço). Markup: quanto foi somado ao custo (lucro ÷ custo).
   const margem = (valor: number, custo: number) => (valor > 0 ? formatarPct(Math.round(((valor - custo) / valor) * 1000) / 10) : "—");
+  const markup = (valor: number, custo: number) => (valor > 0 && custo > 0 ? formatarPct(Math.round(((valor - custo) / custo) * 1000) / 10) : "—");
   const ordenadas = [...linhas].sort((a, b) => b.valor_com_custo - b.custo - (a.valor_com_custo - a.custo));
   const totalValor = linhas.reduce((s, l) => s + l.valor_com_custo, 0);
   const totalCusto = linhas.reduce((s, l) => s + l.custo, 0);
@@ -246,17 +248,19 @@ async function Vendas({ aba, busca }: { aba: "ranking" | "margem"; busca: Busca 
       )}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm text-muted-foreground">
-          {textoPeriodo}: lucro bruto de {formatarMoeda(totalValor - totalCusto)}, margem de {margem(totalValor, totalCusto)}.
+          {textoPeriodo}: lucro bruto de {formatarMoeda(totalValor - totalCusto)}, margem de {margem(totalValor, totalCusto)} e markup de{" "}
+          {markup(totalValor, totalCusto)}.
         </p>
         <BaixarPlanilha
           nome={nomeArquivo}
-          cabecalho={["Produto", "Vendido com custo", "Custo", "Lucro bruto", "Margem", "Unidades sem custo"]}
+          cabecalho={["Produto", "Vendido com custo", "Custo", "Lucro bruto", "Margem", "Markup", "Unidades sem custo"]}
           linhas={ordenadas.map((l) => [
             descreverVariacao(l),
             num(l.valor_com_custo),
             num(l.custo),
             num(l.valor_com_custo - l.custo),
             margem(l.valor_com_custo, l.custo),
+            markup(l.valor_com_custo, l.custo),
             String(l.quantidade_sem_custo),
           ])}
         />
@@ -271,6 +275,7 @@ async function Vendas({ aba, busca }: { aba: "ranking" | "margem"; busca: Busca 
                 <TableHead className="text-right">Custo</TableHead>
                 <TableHead className="text-right">Lucro bruto</TableHead>
                 <TableHead className="text-right">Margem</TableHead>
+                <TableHead className="text-right">Markup</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -290,6 +295,7 @@ async function Vendas({ aba, busca }: { aba: "ranking" | "margem"; busca: Busca 
                     {l.valor_com_custo ? formatarMoeda(l.valor_com_custo - l.custo) : "—"}
                   </TableCell>
                   <TableCell className="text-right tabular-nums">{margem(l.valor_com_custo, l.custo)}</TableCell>
+                  <TableCell className="text-right tabular-nums">{markup(l.valor_com_custo, l.custo)}</TableCell>
                 </TableRow>
               ))}
             </TableBody>
@@ -300,9 +306,25 @@ async function Vendas({ aba, busca }: { aba: "ranking" | "margem"; busca: Busca 
                 <TableCell className="text-right tabular-nums">{formatarMoeda(totalCusto)}</TableCell>
                 <TableCell className="text-right tabular-nums">{formatarMoeda(totalValor - totalCusto)}</TableCell>
                 <TableCell className="text-right tabular-nums">{margem(totalValor, totalCusto)}</TableCell>
+                <TableCell className="text-right tabular-nums">{markup(totalValor, totalCusto)}</TableCell>
               </TableRow>
             </TableFooter>
           </Table>
+          <dl className="mt-4 grid gap-2 text-xs text-muted-foreground sm:grid-cols-2">
+            <div>
+              <dt className="inline font-medium text-foreground">Margem: </dt>
+              <dd className="inline">
+                quanto do preço de venda é lucro. Lucro bruto ÷ valor vendido. Ex.: custo R$ 40, venda R$ 100, margem de 60%.
+              </dd>
+            </div>
+            <div>
+              <dt className="inline font-medium text-foreground">Markup: </dt>
+              <dd className="inline">quanto foi somado ao custo. Lucro bruto ÷ custo. No mesmo exemplo, markup de 150%.</dd>
+            </div>
+          </dl>
+          <p className="mt-2 text-xs text-muted-foreground">
+            O valor vendido já tem os descontos. O custo é o custo médio gravado no dia da venda. Taxas, comissões e despesas não entram aqui: estão no DRE.
+          </p>
         </CardContent>
       </Card>
     </>

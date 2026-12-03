@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { Settings, Wallet } from "lucide-react";
+import { RefreshCcw, Settings, Wallet } from "lucide-react";
 import { EstadoCarregando, EstadoErro, EstadoVazio } from "@/components/estados";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -8,28 +8,31 @@ import { formatarDataHora } from "@/lib/formatos";
 import { exigirLoja } from "@/lib/sessao";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import { AberturaCaixa } from "../caixa/componentes";
-import { carregarFormas, carregarVendedores, carregarLojaRecibo, carregarResumoCaixa } from "./dados";
+import { carregarClienteVenda, carregarFormas, carregarVendedores, carregarLojaRecibo, carregarResumoCaixa } from "./dados";
 import { Pdv } from "./pdv";
 
-export default function PaginaPdv() {
+export default function PaginaPdv({ searchParams }: PageProps<"/pdv">) {
   return (
     <div className="mx-auto max-w-7xl space-y-4">
       <Suspense fallback={<EstadoCarregando linhas={4} />}>
-        <Conteudo />
+        <Conteudo searchParams={searchParams} />
       </Suspense>
     </div>
   );
 }
 
-async function Conteudo() {
+async function Conteudo({ searchParams }: { searchParams: PageProps<"/pdv">["searchParams"] }) {
   const sessao = await exigirLoja();
+  const busca = await searchParams;
+  const clienteId = (Array.isArray(busca.cliente) ? busca.cliente[0] : busca.cliente) ?? "";
   const supabase = await criarClienteServidor();
-  const [{ resumo, erro }, formas, membros, { loja, limite }, { count: produtos }] = await Promise.all([
+  const [{ resumo, erro }, formas, membros, { loja, limite }, { count: produtos }, clienteInicial] = await Promise.all([
     carregarResumoCaixa(),
     carregarFormas(),
     carregarVendedores(),
     carregarLojaRecibo(),
     supabase.from("variacoes").select("id", { count: "exact", head: true }).eq("ativo", true),
+    carregarClienteVenda(clienteId),
   ]);
   if (erro) return <EstadoErro titulo="Não foi possível carregar o caixa." />;
 
@@ -44,6 +47,12 @@ async function Conteudo() {
         )}
       </div>
       <div className="flex gap-2">
+        <Button asChild variant="outline">
+          <Link href="/pdv/troca">
+            <RefreshCcw aria-hidden />
+            Troca
+          </Link>
+        </Button>
         <Button asChild variant="outline">
           <Link href="/caixa">
             <Wallet aria-hidden />
@@ -99,7 +108,7 @@ async function Conteudo() {
   return (
     <>
       {cabecalho}
-      <Pdv usuarioId={sessao.usuarioId} papel={sessao.papel} limiteDesconto={limite} formas={formas} membros={membros} loja={loja} />
+      <Pdv key={clienteInicial?.id ?? "sem-cliente"} usuarioId={sessao.usuarioId} papel={sessao.papel} limiteDesconto={limite} formas={formas} membros={membros} loja={loja} clienteInicial={clienteInicial} />
     </>
   );
 }

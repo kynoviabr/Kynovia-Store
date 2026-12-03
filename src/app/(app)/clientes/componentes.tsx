@@ -1,8 +1,9 @@
 "use client";
 
 import { useActionState, useState, useTransition } from "react";
-import { Pencil, Plus } from "lucide-react";
+import { Coins, Pencil, Plus } from "lucide-react";
 import { BotaoEnviar, Campo, CampoTexto, MensagemFormulario, useDialogoComAcao, type EstadoFormulario } from "@/components/formulario";
+import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -12,7 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { formatarMoeda } from "@/lib/formatos";
 import { valorParaCampo, type FormaPagamento } from "@/lib/pdv";
 import { useRouter } from "next/navigation";
-import { receberFiado, salvarCliente, type DadosCliente } from "../pdv/actions";
+import { ajustarCredito, receberFiado, salvarCliente, type DadosCliente } from "../pdv/actions";
 
 export function FormularioCliente({ cliente }: { cliente?: DadosCliente & { id: string } }) {
   const [aberto, setAberto] = useState(false);
@@ -140,6 +141,36 @@ export function ReceberFiado({ fiado, aberto: valorAberto, formas }: { fiado: st
           </Campo>
           <MensagemFormulario estado={estado.erro ? estado : undefined} />
           <BotaoEnviar className="w-full">Registrar recebimento</BotaoEnviar>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+export function AjustarCredito({ cliente }: { cliente: string }) {
+  const [estado, acao] = useActionState(ajustarCredito, {} as EstadoFormulario);
+  const dialogo = useDialogoComAcao(estado);
+  return (
+    <Dialog {...dialogo}>
+      <DialogTrigger asChild>
+        <Button size="sm" variant="outline">
+          <Coins aria-hidden />
+          Ajustar crédito
+        </Button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle className="font-heading">Ajustar crédito</DialogTitle>
+          <DialogDescription>Para corrigir um erro ou dar uma cortesia. Use valor negativo (ex.: -10) para tirar crédito.</DialogDescription>
+        </DialogHeader>
+        <form action={acao} className="space-y-4" noValidate>
+          <input type="hidden" name="cliente" value={cliente} />
+          <CampoTexto id="valor" rotulo="Valor (R$)" obrigatorio inputMode="decimal" defaultValue={estado.valores?.valor} erro={estado.campos?.valor} />
+          <Campo id="motivo-credito" rotulo="Motivo" obrigatorio erro={estado.campos?.motivo}>
+            <Textarea id="motivo-credito" name="motivo" maxLength={300} defaultValue={estado.valores?.motivo} />
+          </Campo>
+          <MensagemFormulario estado={estado.erro ? estado : undefined} />
+          <BotaoEnviar className="w-full">Salvar ajuste</BotaoEnviar>
         </form>
       </DialogContent>
     </Dialog>

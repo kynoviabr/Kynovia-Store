@@ -59,6 +59,7 @@ export function Pdv({
   formas,
   membros,
   loja,
+  clienteInicial,
 }: {
   usuarioId: string;
   papel: string;
@@ -66,10 +67,12 @@ export function Pdv({
   formas: FormaPagamento[];
   membros: Membro[];
   loja: DadosRecibo["loja"];
+  // Vindo da troca (M9): o cliente já chega escolhido, com o crédito.
+  clienteInicial?: ClienteBusca | null;
 }) {
   const [idVenda, setIdVenda] = useState(() => crypto.randomUUID());
   const [itens, setItens] = useState<Item[]>([]);
-  const [cliente, setCliente] = useState<ClienteBusca | null>(null);
+  const [cliente, setCliente] = useState<ClienteBusca | null>(clienteInicial ?? null);
   // Vendedor padrão: o ligado a quem está no caixa.
   const vendedorPadrao = membros.find((m) => m.usuario_id === usuarioId)?.id ?? membros[0]?.id ?? "";
   const [vendedor, setVendedor] = useState(vendedorPadrao);
@@ -294,6 +297,7 @@ export function Pdv({
                     <span className="block font-medium">{cliente.nome}</span>
                     <span className="block text-xs text-muted-foreground">{[cliente.telefone, cliente.email].filter(Boolean).join(" · ")}</span>
                     {cliente.fiado_vencido && <span className="block text-xs text-warning">Tem fiado vencido</span>}
+                    {cliente.credito > 0 && <span className="block text-xs text-success">Crédito {formatarMoeda(cliente.credito)}</span>}
                   </span>
                   <Button type="button" variant="ghost" size="icon" className="size-7" aria-label="Tirar o cliente da venda" onClick={() => setCliente(null)}>
                     <X aria-hidden />
@@ -468,10 +472,27 @@ function Receber({
     aceitaEmail: boolean,
   ) => Promise<{ erro?: string; precisaPin?: boolean }>;
 }) {
-  const dinheiro = formas.find((f) => f.tipo === "dinheiro");
+  // Crédito da loja (M9) só aparece com cliente que tem saldo; ele entra primeiro.
+  const saldoCredito = cliente?.credito ?? 0;
+  const visiveis = formas.filter((f) => f.tipo !== "credito_loja" || saldoCredito > 0);
+  const dinheiro = visiveis.find((f) => f.tipo === "dinheiro");
+  const credito = visiveis.find((f) => f.tipo === "credito_loja");
+  const usoInicial = credito ? Math.min(saldoCredito, total) : 0;
   const [valores, setValores] = useState<Record<string, Pagamento>>(() =>
     Object.fromEntries(
-      formas.map((f) => [f.id, { valor: f.id === dinheiro?.id ? valorParaCampo(total) : "", parcelas: "1", vencimento: hojeMais(30) }]),
+      visiveis.map((f) => [
+        f.id,
+        {
+          valor:
+            f.id === credito?.id && usoInicial > 0
+              ? valorParaCampo(usoInicial)
+              : f.id === dinheiro?.id && total - usoInicial > 0
+                ? valorParaCampo(centavos(total - usoInicial))
+                : "",
+          parcelas: "1",
+          vencimento: hojeMais(30),
+        },
+      ]),
     ),
   );
   const [pin, setPin] = useState("");
@@ -480,24 +501,27 @@ function Receber({
   const [erro, setErro] = useState<string | null>(null);
   const [enviando, iniciar] = useTransition();
 
-  const recebido = centavos(formas.reduce((s, f) => s + (lerValor(valores[f.id].valor) ?? 0), 0));
+  const recebido = centavos(visiveis.reduce((s, f) => s + (lerValor(valores[f.id].valor) ?? 0), 0));
+  const usoCredito = credito ? (lerValor(valores[credito.id].valor) ?? 0) : 0;
+  const creditoExcedido = usoCredito > saldoCredito;
   const emDinheiro = dinheiro ? (lerValor(valores[dinheiro.id].valor) ?? 0) : 0;
   const falta = centavos(Math.max(0, total - recebido));
   const troco = centavos(Math.max(0, recebido - total));
-  const temFiado = formas.some((f) => f.tipo === "fiado" && (lerValor(valores[f.id].valor) ?? 0) > 0);
+  const temFiado = visiveis.some((f) => f.tipo === "fiado" && (lerValor(valores[f.id].valor) ?? 0) > 0);
   const trocoInvalido = troco > emDinheiro;
   const fiadoSemCliente = temFiado && !cliente?.telefone;
 
   const mudar = (id: string, mudanca: Partial<Pagamento>) => setValores((v) => ({ ...v, [id]: { ...v[id], ...mudanca } }));
   // "Restante": zera as outras formas e põe o que falta nesta.
   function restante(id: string) {
-    const outros = formas.filter((f) => f.id !== id).reduce((s, f) => s + (lerValor(valores[f.id].valor) ?? 0), 0);
-    mudar(id, { valor: valorParaCampo(Math.max(0, centavos(total - outros))) });
+    const outros = visiveis.filter((f) => f.id !== id).reduce((s, f) => s + (lerValor(valores[f.id].valor) ?? 0), 0);
+    const limite = id === credito?.id ? saldoCredito : Infinity;
+    mudar(id, { valor: valorParaCampo(Math.min(limite, Math.max(0, centavos(total - outros)))) });
   }
 
   function confirmar() {
     setErro(null);
-    const pagamentos = formas
+    const pagamentos = visiveis
       .filter((f) => (lerValor(valores[f.id].valor) ?? 0) > 0)
       .map((f) => ({
         forma_id: f.id,
@@ -530,10 +554,11 @@ function Receber({
           }}
         >
           <div className="space-y-3">
-            {formas.map((f) => (
+            {visiveis.map((f) => (
               <div key={f.id} className="grid grid-cols-[1fr_9rem_auto] items-end gap-2">
                 <Label htmlFor={`pag-${f.id}`} className="pb-2">
                   {f.nome}
+                  {f.tipo === "credito_loja" && <span className="block text-xs font-normal text-muted-foreground">Saldo {formatarMoeda(saldoCredito)}</span>}
                 </Label>
                 <Input
                   id={`pag-${f.id}`}
@@ -600,6 +625,7 @@ function Receber({
           </dl>
           {trocoInvalido && <p className="text-sm text-destructive">O troco passa do valor em dinheiro. Confira os valores.</p>}
           {fiadoSemCliente && <p className="text-sm text-destructive">Fiado precisa de cliente com telefone. Escolha o cliente antes.</p>}
+          {creditoExcedido && <p className="text-sm text-destructive">O crédito usado passa do saldo de {formatarMoeda(saldoCredito)}.</p>}
           {cliente?.email && (
             <div className="flex items-center gap-2">
               <Checkbox id="aceita-email" checked={aceitaEmail} onCheckedChange={(v) => setAceitaEmail(v === true)} />
@@ -623,7 +649,7 @@ function Receber({
             </Campo>
           )}
           <MensagemFormulario estado={erro ? { erro } : undefined} />
-          <Button type="submit" size="lg" className="h-11 w-full" disabled={enviando || falta > 0 || trocoInvalido || fiadoSemCliente}>
+          <Button type="submit" size="lg" className="h-11 w-full" disabled={enviando || falta > 0 || trocoInvalido || fiadoSemCliente || creditoExcedido}>
             {enviando && <Loader2 className="animate-spin" aria-hidden />}
             Concluir venda
           </Button>
@@ -633,7 +659,7 @@ function Receber({
   );
 }
 
-function EscolherCliente({
+export function EscolherCliente({
   aberto,
   aoFechar,
   aoEscolher,
@@ -667,6 +693,7 @@ function EscolherCliente({
         aceita_email: dados.aceita_email && Boolean(dados.email.trim()),
         fiado_aberto: 0,
         fiado_vencido: false,
+        credito: 0,
       });
       fechar();
     });

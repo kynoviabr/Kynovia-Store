@@ -23,6 +23,7 @@ export type ClienteBusca = {
   aceita_email: boolean;
   fiado_aberto: number;
   fiado_vencido: boolean;
+  credito: number;
 };
 
 export type FormaPagamento = { id: string; nome: string; tipo: string };
@@ -59,5 +60,42 @@ export const NOMES_FORMA: Record<string, string> = {
   debito: "Débito",
   credito: "Crédito",
   fiado: "Fiado",
+  credito_loja: "Crédito da loja",
   outro: "Outro",
+};
+
+// Troca e devolução (M9).
+export type ItemTroca = {
+  item_id: number;
+  descricao: string;
+  codigo: string | null;
+  kit: boolean;
+  quantidade: number;
+  devolvido: number;
+  disponivel: number;
+  valor_unitario: number;
+};
+
+export type DetalheTroca = {
+  id: string;
+  numero: number;
+  criada_em: string;
+  total: number;
+  estado: string;
+  dias: number;
+  prazo: number;
+  fora_prazo: boolean;
+  cliente: { id: string; nome: string; telefone: string | null; email: string | null } | null;
+  fiado_aberto: number;
+  itens: ItemTroca[];
+};
+
+export type ResultadoDevolucao = {
+  id: string;
+  valor: number;
+  fiado: number;
+  credito: number;
+  reembolso: number;
+  cliente_id: string | null;
+  saldo_credito?: number;
 };

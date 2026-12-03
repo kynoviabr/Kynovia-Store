@@ -4,7 +4,7 @@ import { useActionState } from "react";
 import { BotaoEnviar, CampoTexto, MensagemFormulario, type EstadoFormulario } from "@/components/formulario";
 import { configurarPdv, definirPin } from "../actions";
 
-export function FormularioConfiguracao({ limite, formas }: { limite: number; formas: { id: string; nome: string; taxa: number; tipo: string }[] }) {
+export function FormularioConfiguracao({ limite, prazo, formas }: { limite: number; prazo: number; formas: { id: string; nome: string; taxa: number; tipo: string }[] }) {
   const [estado, acao] = useActionState(configurarPdv, {} as EstadoFormulario);
   const erros = estado.campos ?? {};
   return (
@@ -20,12 +20,23 @@ export function FormularioConfiguracao({ limite, formas }: { limite: number; for
           ajuda="Acima disso, dono ou gerente libera com o PIN."
         />
       </div>
+      <div className="max-w-xs">
+        <CampoTexto
+          id="prazo_troca"
+          rotulo="Prazo de troca (dias)"
+          obrigatorio
+          inputMode="numeric"
+          defaultValue={String(prazo)}
+          erro={erros.prazo_troca}
+          ajuda="Contado a partir da venda. Depois disso, a troca pede o PIN."
+        />
+      </div>
       <fieldset className="space-y-3">
         <legend className="text-sm font-medium">Taxa da maquininha por forma de pagamento (%)</legend>
         <p className="text-xs text-muted-foreground">Vira despesa no DRE no dia da venda. Deixe 0 em dinheiro e fiado.</p>
         <div className="grid gap-3 sm:grid-cols-2">
           {formas
-            .filter((f) => f.tipo !== "fiado")
+            .filter((f) => !["fiado", "credito_loja"].includes(f.tipo))
             .map((f) => (
               <CampoTexto
                 key={f.id}

@@ -1,6 +1,6 @@
 import "server-only";
 import type { DadosRecibo } from "@/components/recibo";
-import type { FormaPagamento, Membro } from "@/lib/pdv";
+import type { ClienteBusca, FormaPagamento, Membro } from "@/lib/pdv";
 import { criarClienteServidor } from "@/lib/supabase/server";
 
 // Leituras do PDV feitas no servidor. A RLS decide o que cada papel vê.
@@ -68,5 +68,24 @@ export async function carregarLojaRecibo(): Promise<{ loja: DadosRecibo["loja"];
         .join(" · "),
     },
     limite: Number(data.limite_desconto),
+  };
+}
+
+// Cliente pelo id, com fiado e crédito, para abrir o PDV já com ele (volta da troca).
+export async function carregarClienteVenda(id: string): Promise<ClienteBusca | null> {
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
+  const supabase = await criarClienteServidor();
+  const [{ data: c }, { data: creditos }, { data: fiados }] = await Promise.all([
+    supabase.from("clientes").select("id, nome, telefone, email, cpf, aceita_email").eq("id", id).maybeSingle(),
+    supabase.from("creditos_clientes").select("valor").eq("cliente_id", id),
+    supabase.from("fiados").select("valor, recebido, vencimento").eq("cliente_id", id).eq("estado", "aberto"),
+  ]);
+  if (!c) return null;
+  const hoje = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
+  return {
+    ...c,
+    credito: (creditos ?? []).reduce((s, x) => s + Number(x.valor), 0),
+    fiado_aberto: (fiados ?? []).reduce((s, f) => s + Number(f.valor) - Number(f.recebido), 0),
+    fiado_vencido: (fiados ?? []).some((f) => f.vencimento < hoje),
   };
 }

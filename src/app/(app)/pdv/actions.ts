@@ -3,7 +3,7 @@
 import { refresh } from "next/cache";
 import type { EstadoFormulario } from "@/components/formulario";
 import { mensagemDoErro } from "@/lib/erros";
-import { lerValor, type ClienteBusca, type ItemBusca } from "@/lib/pdv";
+import { lerValor, type ClienteBusca, type DetalheTroca, type ItemBusca, type ResultadoDevolucao } from "@/lib/pdv";
 import { exigirLoja } from "@/lib/sessao";
 import { criarClienteServidor } from "@/lib/supabase/server";
 
@@ -26,7 +26,7 @@ export async function buscarClientes(termo: string): Promise<ClienteBusca[]> {
   await exigirLoja();
   const supabase = await criarClienteServidor();
   const { data } = await supabase.rpc("buscar_clientes", { p_termo: termo.trim().slice(0, 100), p_limite: 10 });
-  return (data ?? []).map((c) => ({ ...c, fiado_aberto: Number(c.fiado_aberto) }));
+  return (data ?? []).map((c) => ({ ...c, fiado_aberto: Number(c.fiado_aberto), credito: Number(c.credito) }));
 }
 
 export type DadosCliente = { id?: string; nome: string; telefone: string; email: string; cpf: string; aceita_email: boolean };
@@ -169,8 +169,9 @@ export async function configurarPdv(_: EstadoFormulario, dados: FormData): Promi
   const limite = texto(dados, "limite_desconto");
   const taxas = [...dados.keys()].filter((k) => k.startsWith("taxa:")).map((k) => ({ id: k.slice(5), taxa: texto(dados, k) || "0" }));
   const supabase = await criarClienteServidor();
-  const { error } = await supabase.rpc("configurar_pdv", { p: { limite_desconto: limite, taxas } });
+  const { error } = await supabase.rpc("configurar_pdv", { p: { limite_desconto: limite, prazo_troca: texto(dados, "prazo_troca"), taxas } });
   if (error?.hint === "limite_invalido") return { campos: { limite_desconto: error.message } };
+  if (error?.hint === "prazo_invalido") return { campos: { prazo_troca: error.message } };
   if (error?.hint === "taxa_invalida") return { campos: { [`taxa:${error.details}`]: error.message } };
   if (error) return { erro: mensagemDoErro(error) };
   refresh();
@@ -188,4 +189,79 @@ export async function definirPin(_: EstadoFormulario, dados: FormData): Promise<
   if (error) return { erro: mensagemDoErro(error) };
   refresh();
   return { sucesso: "PIN salvo." };
+}
+
+// ---------------------------------------------------------------------------
+// Troca e devolução (M9)
+// ---------------------------------------------------------------------------
+
+export type VendaTroca = { id: string; numero: number; criada_em: string; total: number; cliente: string | null; estado: string };
+
+export async function buscarVendasTroca(numero: number | null, cliente: string | null): Promise<VendaTroca[]> {
+  await exigirLoja();
+  const supabase = await criarClienteServidor();
+  const { data } = await supabase.rpc("buscar_vendas_troca", {
+    p_numero: (numero ?? undefined) as number,
+    p_cliente: (cliente ?? undefined) as string,
+  });
+  return (data ?? []).map((v) => ({ ...v, total: Number(v.total) }));
+}
+
+export async function detalheTroca(venda: string): Promise<DetalheTroca | null> {
+  await exigirLoja();
+  const supabase = await criarClienteServidor();
+  const { data } = await supabase.rpc("detalhe_troca", { p_venda: venda });
+  return (data as unknown as DetalheTroca | null) ?? null;
+}
+
+export type DadosDevolucao = {
+  id: string;
+  venda_id: string;
+  cliente_id: string | null;
+  destino: "credito" | "reembolso";
+  forma_reembolso: string | null;
+  pin: string;
+  observacao: string;
+  itens: { item_id: number; quantidade: number; estado: "lacrado" | "defeito" }[];
+};
+
+export async function registrarDevolucao(dados: DadosDevolucao): Promise<{ resultado?: ResultadoDevolucao; erro?: string; precisaPin?: boolean }> {
+  await exigirLoja();
+  const supabase = await criarClienteServidor();
+  const { data, error } = await supabase.rpc("registrar_devolucao", { p: dados });
+  if (error) {
+    return { erro: mensagemDoErro(error), precisaPin: error.hint === "liberacao_necessaria" || error.hint === "pin_invalido" };
+  }
+  const r = data as unknown as ResultadoDevolucao;
+  refresh();
+  return {
+    resultado: {
+      ...r,
+      valor: Number(r.valor),
+      fiado: Number(r.fiado),
+      credito: Number(r.credito),
+      reembolso: Number(r.reembolso),
+      saldo_credito: Number(r.saldo_credito ?? 0),
+    },
+  };
+}
+
+export async function ajustarCredito(_: EstadoFormulario, dados: FormData): Promise<EstadoFormulario> {
+  const sessao = await exigirLoja();
+  if (sessao.papel !== "dono") return { erro: "Só o dono ajusta o crédito." };
+  const valores = { valor: texto(dados, "valor"), motivo: texto(dados, "motivo") };
+  const negativo = valores.valor.trim().startsWith("-");
+  const numero = lerValor(valores.valor.replace("-", ""));
+  if (numero === null || numero === 0) return { campos: { valor: "Informe o valor. Use - para tirar crédito." }, valores };
+  if (valores.motivo.length < 3) return { campos: { motivo: "Informe o motivo." }, valores };
+  const supabase = await criarClienteServidor();
+  const { error } = await supabase.rpc("ajustar_credito", {
+    p_cliente: texto(dados, "cliente"),
+    p_valor: negativo ? -numero : numero,
+    p_motivo: valores.motivo,
+  });
+  if (error?.hint === "saldo_negativo") return { campos: { valor: error.message }, valores };
+  if (error) return { erro: mensagemDoErro(error), valores };
+  refresh();
+  return { sucesso: "Crédito ajustado." };
 }

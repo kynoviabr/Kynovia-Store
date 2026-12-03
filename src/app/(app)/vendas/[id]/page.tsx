@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { ArrowLeft, Gift } from "lucide-react";
+import { ArrowLeft, Gift, RefreshCcw } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { EstadoCarregando, EstadoErro, EstadoVazio } from "@/components/estados";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -37,7 +38,7 @@ async function Conteudo({ params }: { params: PageProps<"/vendas/[id]">["params"
     supabase
       .from("vendas")
       .select(
-        "*, clientes(nome, telefone), vendas_itens(id, descricao, codigo, quantidade, preco_unitario, desconto, total, presente, kit, vendas_itens_custo(custo_unitario)), vendas_pagamentos(forma_id, tipo, valor, parcelas), fiados(vencimento, valor, recebido, estado)",
+        "*, clientes(nome, telefone), devolucoes(id, registrada_em, valor_total, valor_fiado, valor_credito, valor_reembolsado, registrada_por, devolucoes_itens(quantidade, estado, valor, venda_item_id)), vendas_itens(id, descricao, codigo, quantidade, preco_unitario, desconto, total, presente, kit, vendas_itens_custo(custo_unitario)), vendas_pagamentos(forma_id, tipo, valor, parcelas), fiados(vencimento, valor, recebido, estado)",
       )
       .eq("id", id)
       .maybeSingle(),
@@ -102,8 +103,16 @@ async function Conteudo({ params }: { params: PageProps<"/vendas/[id]">["params"
           </div>
           <div className="flex flex-wrap gap-2">
             {v.estado === "concluida" && <Reimprimir recibo={recibo} />}
+            {v.estado === "concluida" && (
+              <Button asChild variant="outline">
+                <Link href={`/pdv/troca?venda=${v.id}`}>
+                  <RefreshCcw aria-hidden />
+                  Devolver itens
+                </Link>
+              </Button>
+            )}
             {gestao && v.estado === "concluida" && <TrocarVendedor venda={v.id} atual={v.vendedor_id} vendedores={ativos ?? []} />}
-            {gestao && v.estado === "concluida" && diaDe(v.criada_em) === hoje() && <CancelarVenda id={v.id} numero={numero} />}
+            {gestao && v.estado === "concluida" && !v.devolucoes.length && diaDe(v.criada_em) === hoje() && <CancelarVenda id={v.id} numero={numero} />}
           </div>
         </div>
       </header>
@@ -149,6 +158,40 @@ async function Conteudo({ params }: { params: PageProps<"/vendas/[id]">["params"
           </Table>
         </CardContent>
       </Card>
+      {v.devolucoes.length > 0 && (
+        <Card className="shadow-card">
+          <CardHeader>
+            <CardTitle className="font-heading text-base">Devoluções</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3 text-sm">
+            {v.devolucoes.map((d) => (
+              <div key={d.id} className="rounded-md border px-3 py-2">
+                <p className="font-medium">
+                  {formatarDataHora(d.registrada_em)} · {formatarMoeda(Number(d.valor_total))}
+                  {d.registrada_por && <span className="font-normal text-muted-foreground"> · {nomes[d.registrada_por] ?? ""}</span>}
+                </p>
+                <ul className="mt-1 text-muted-foreground">
+                  {d.devolucoes_itens.map((di, n) => (
+                    <li key={n}>
+                      {di.quantidade} × {v.vendas_itens.find((i) => i.id === di.venda_item_id)?.descricao ?? ""} ·{" "}
+                      {di.estado === "lacrado" ? "lacrado, voltou ao estoque" : "com defeito, virou perda"}
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-1">
+                  {[
+                    Number(d.valor_fiado) ? `Abatido do fiado ${formatarMoeda(Number(d.valor_fiado))}` : null,
+                    Number(d.valor_credito) ? `Crédito ${formatarMoeda(Number(d.valor_credito))}` : null,
+                    Number(d.valor_reembolsado) ? `Devolvido ${formatarMoeda(Number(d.valor_reembolsado))}` : null,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </p>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+      )}
       <div className="grid gap-4 md:grid-cols-2">
         <Card className="shadow-card">
           <CardHeader>

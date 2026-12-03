@@ -121,7 +121,7 @@ select throws_ok(
 delete from public.formas_pagamento where tenant_id = testes.v('t2');
 select testes.sair();
 select is((select nome from public.lojas where id = testes.v('l2')), 'Perfumaria Dois', 'update na loja 2 não teve efeito');
-select ok((select count(*) from public.formas_pagamento where tenant_id = testes.v('t2')) = 5, 'delete na loja 2 não teve efeito');
+select ok((select count(*) from public.formas_pagamento where tenant_id = testes.v('t2')) = 6, 'delete na loja 2 não teve efeito');
 
 -- Token forjado: claim tenant_id de outro tenant sem vínculo
 select testes.entrar(testes.v('dono1'), testes.v('t2'));

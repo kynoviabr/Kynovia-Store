@@ -9,7 +9,7 @@ import { formatarData, formatarDataHora, formatarMoeda } from "@/lib/formatos";
 import { exigirLoja } from "@/lib/sessao";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import { carregarResumoCaixa, carregarFormas } from "../../pdv/dados";
-import { FormularioCliente, ReceberFiado } from "../componentes";
+import { AjustarCredito, FormularioCliente, ReceberFiado } from "../componentes";
 
 export default function PaginaCliente({ params }: PageProps<"/clientes/[id]">) {
   return (
@@ -24,11 +24,11 @@ export default function PaginaCliente({ params }: PageProps<"/clientes/[id]">) {
 const hoje = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
 
 async function Conteudo({ params }: { params: PageProps<"/clientes/[id]">["params"] }) {
-  await exigirLoja();
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) return <EstadoVazio titulo="Cliente não encontrado" />;
   const supabase = await criarClienteServidor();
-  const [{ data: c, error }, { data: fiados }, formas, { resumo }] = await Promise.all([
+  const sessao = await exigirLoja();
+  const [{ data: c, error }, { data: fiados }, formas, { resumo }, { data: creditos }] = await Promise.all([
     supabase.from("clientes").select("id, nome, telefone, email, cpf, aceita_email, criado_em").eq("id", id).maybeSingle(),
     supabase
       .from("fiados")
@@ -37,11 +37,13 @@ async function Conteudo({ params }: { params: PageProps<"/clientes/[id]">["param
       .order("criado_em", { ascending: false }),
     carregarFormas(),
     carregarResumoCaixa(),
+    supabase.from("creditos_clientes").select("id, valor, origem, observacao, quando").eq("cliente_id", id).order("quando", { ascending: false }).limit(50),
   ]);
+  const saldoCredito = (creditos ?? []).reduce((s, x) => s + Number(x.valor), 0);
   if (error) return <EstadoErro titulo="Não foi possível carregar o cliente." />;
   if (!c) return <EstadoVazio titulo="Cliente não encontrado" />;
   const emAberto = (fiados ?? []).filter((f) => f.estado === "aberto").reduce((s, f) => s + Number(f.valor) - Number(f.recebido), 0);
-  const formasRecebimento = formas.filter((f) => f.tipo !== "fiado");
+  const formasRecebimento = formas.filter((f) => !["fiado", "credito_loja"].includes(f.tipo));
 
   return (
     <>
@@ -123,6 +125,42 @@ async function Conteudo({ params }: { params: PageProps<"/clientes/[id]">["param
                     </TableRow>
                   );
                 })}
+              </TableBody>
+            </Table>
+          )}
+        </CardContent>
+      </Card>
+      <Card className="shadow-card">
+        <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3">
+          <CardTitle className="font-heading text-base">Crédito na loja · saldo {formatarMoeda(saldoCredito)}</CardTitle>
+          {sessao.papel === "dono" && <AjustarCredito cliente={c.id} />}
+        </CardHeader>
+        <CardContent>
+          {!creditos?.length ? (
+            <p className="text-sm text-muted-foreground">Sem crédito. Ele nasce de uma troca ou devolução.</p>
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Quando</TableHead>
+                  <TableHead>Origem</TableHead>
+                  <TableHead className="text-right">Valor</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {creditos.map((x) => (
+                  <TableRow key={x.id}>
+                    <TableCell>{formatarDataHora(x.quando)}</TableCell>
+                    <TableCell className="whitespace-normal">
+                      {{ devolucao: "Devolução", venda: "Usado numa venda", cancelamento: "Venda cancelada", ajuste: "Ajuste" }[x.origem] ?? x.origem}
+                      {x.observacao && <p className="text-xs text-muted-foreground">{x.observacao}</p>}
+                    </TableCell>
+                    <TableCell className={Number(x.valor) < 0 ? "text-right text-destructive tabular-nums" : "text-right text-success tabular-nums"}>
+                      {Number(x.valor) > 0 ? "+" : ""}
+                      {formatarMoeda(Number(x.valor))}
+                    </TableCell>
+                  </TableRow>
+                ))}
               </TableBody>
             </Table>
           )}

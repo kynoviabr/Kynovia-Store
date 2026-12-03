@@ -90,3 +90,72 @@ export function Recibo({ dados, troca }: { dados: DadosRecibo; troca?: boolean }
     </div>
   );
 }
+
+// Comprovante de devolução (M9), também para 80 mm.
+export type DadosComprovante = {
+  loja: DadosRecibo["loja"];
+  venda: number;
+  data: string;
+  itens: { descricao: string; quantidade: number; estado: "lacrado" | "defeito"; valor: number }[];
+  valor: number;
+  fiado: number;
+  credito: number;
+  reembolso: number;
+  formaReembolso?: string | null;
+  saldoCredito?: number | null;
+  cliente?: string | null;
+};
+
+export function ComprovanteDevolucao({ dados }: { dados: DadosComprovante }) {
+  return (
+    <div className="recibo-impressao font-mono text-[11px] leading-tight text-black">
+      <p className="text-center text-[13px] font-bold">{dados.loja.nome}</p>
+      {dados.loja.documento && <p className="text-center">{dados.loja.documento}</p>}
+      <p className="mt-2 text-center font-bold">COMPROVANTE DE DEVOLUÇÃO</p>
+      <p className="text-center">Não é documento fiscal</p>
+      <p className="mt-1">
+        Venda {String(dados.venda).padStart(6, "0")} · {formatarDataHora(dados.data)}
+      </p>
+      {dados.cliente && <p>Cliente: {dados.cliente}</p>}
+      <hr className="my-1 border-dashed border-black" />
+      {dados.itens.map((i, n) => (
+        <div key={n} className="mb-1">
+          <p>{i.descricao}</p>
+          <p className="flex justify-between">
+            <span>
+              {i.quantidade} un · {i.estado === "lacrado" ? "lacrado" : "com defeito"}
+            </span>
+            <span>{formatarMoeda(i.valor)}</span>
+          </p>
+        </div>
+      ))}
+      <hr className="my-1 border-dashed border-black" />
+      <p className="flex justify-between text-[13px] font-bold">
+        <span>Total devolvido</span>
+        <span>{formatarMoeda(dados.valor)}</span>
+      </p>
+      {dados.fiado > 0 && (
+        <p className="flex justify-between">
+          <span>Abatido do fiado</span>
+          <span>{formatarMoeda(dados.fiado)}</span>
+        </p>
+      )}
+      {dados.credito > 0 && (
+        <p className="flex justify-between">
+          <span>Crédito na loja</span>
+          <span>{formatarMoeda(dados.credito)}</span>
+        </p>
+      )}
+      {dados.reembolso > 0 && (
+        <p className="flex justify-between">
+          <span>Devolvido em {dados.formaReembolso ?? "dinheiro"}</span>
+          <span>{formatarMoeda(dados.reembolso)}</span>
+        </p>
+      )}
+      {dados.saldoCredito !== undefined && dados.saldoCredito !== null && dados.credito > 0 && (
+        <p className="mt-1">Saldo de crédito: {formatarMoeda(dados.saldoCredito)}</p>
+      )}
+      <p className="mt-2 text-center">Guarde este comprovante.</p>
+    </div>
+  );
+}

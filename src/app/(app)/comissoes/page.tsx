@@ -37,7 +37,7 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/comissoes"
   const supabase = await criarClienteServidor();
   const [{ data: linhas, error }, { data: formas }] = await Promise.all([
     supabase.rpc("resumo_comissoes", { p_mes: `${mes}-01` }),
-    supabase.from("formas_pagamento").select("id, nome, tipo").eq("ativa", true).neq("tipo", "fiado").order("criada_em"),
+    supabase.from("formas_pagamento").select("id, nome, tipo").eq("ativa", true).not("tipo", "in", "(fiado,credito_loja)").order("criada_em"),
   ]);
   const fechado = Boolean(linhas?.[0]?.fechado);
   const total = (linhas ?? []).reduce((s, l) => s + Number(l.comissao), 0);

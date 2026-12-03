@@ -30,7 +30,7 @@ async function Conteudo() {
   if (sessao.papel === "caixa") return <SemPermissao descricao="A configuração do PDV é de dono e gerente." link={{ href: "/pdv", texto: "Voltar ao PDV" }} />;
   const supabase = await criarClienteServidor();
   const [{ data: loja }, { data: formas }, { data: temPin }] = await Promise.all([
-    supabase.from("lojas").select("limite_desconto").maybeSingle(),
+    supabase.from("lojas").select("limite_desconto, prazo_troca").maybeSingle(),
     supabase.from("formas_pagamento").select("id, nome, tipo, taxa").eq("ativa", true).order("criada_em"),
     supabase.rpc("tenho_pin"),
   ]);
@@ -44,6 +44,7 @@ async function Conteudo() {
           <CardContent>
             <FormularioConfiguracao
               limite={Number(loja?.limite_desconto ?? 10)}
+              prazo={loja?.prazo_troca ?? 30}
               formas={(formas ?? []).map((f) => ({ ...f, taxa: Number(f.taxa) }))}
             />
           </CardContent>

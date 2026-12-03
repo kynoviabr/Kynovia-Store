@@ -1502,6 +1502,9 @@ isOneToOne: false
 "finalizar_venda":
 { Args: { "p": Json }; Returns: Json
                            },
+"fornecedores_loja":
+{ Args: Record<PropertyKey, never>; Returns: (string)[]
+                           },
 "gerar_recorrentes":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
@@ -1590,8 +1593,14 @@ isOneToOne: false
 "relatorio_comprados_juntos":
 { Args: { "p_fim": string,"p_inicio": string,"p_produto"?: string }; Returns: Json
                            },
+"relatorio_giro":
+{ Args: { "p"?: Json,"p_fim": string,"p_inicio": string }; Returns: Json
+                           },
 "relatorio_sem_saida":
 { Args: { "p"?: Json,"p_dias": number }; Returns: Json
+                           },
+"relatorio_valor_estoque":
+{ Args: { "p"?: Json }; Returns: Json
                            },
 "relatorio_vendas":
 { Args: { "p"?: Json,"p_fim": string,"p_inicio": string }; Returns: Json
@@ -1635,6 +1644,9 @@ isOneToOne: false
                            },
 "salvar_vendedor":
 { Args: { "p": Json }; Returns: string
+                           },
+"sugestao_recompra":
+{ Args: { "p"?: Json,"p_base"?: number,"p_cobertura"?: number }; Returns: Json
                            },
 "sugestao_reposicao":
 { Args: { "p_dias"?: number }; Returns: {

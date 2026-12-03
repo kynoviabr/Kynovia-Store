@@ -34,7 +34,14 @@ export type ValoresFiltro = {
   sentido?: string;
   dias?: string;
   produto?: string;
+  fornecedor?: string;
+  local?: string;
+  agrupar?: string;
+  cobertura?: string;
+  base?: string;
 };
+
+export type ChaveExtra = "ordem" | "classe" | "metrica" | "sentido" | "dias" | "agrupar" | "cobertura" | "base";
 
 type Opcoes = Record<string, string>;
 
@@ -46,13 +53,18 @@ export function FiltrosRelatorio({
   usaPeriodo = true,
   extras = [],
   produtoNome,
+  fornecedores,
+  locais,
 }: {
   valores: ValoresFiltro;
   marcas: { id: string; nome: string }[];
   hoje: string;
   usaPeriodo?: boolean;
-  extras?: { chave: "ordem" | "classe" | "metrica" | "sentido" | "dias"; rotulo: string; opcoes: Opcoes; todos?: string }[];
+  extras?: { chave: ChaveExtra; rotulo: string; opcoes: Opcoes; todos?: string }[];
   produtoNome?: string | null;
+  // Só nos relatórios de estoque.
+  fornecedores?: string[];
+  locais?: { id: string; nome: string }[];
 }) {
   const [v, setV] = useState<Record<string, string>>({
     periodo: valores.periodo,
@@ -64,6 +76,11 @@ export function FiltrosRelatorio({
     metrica: valores.metrica ?? "",
     sentido: valores.sentido ?? "",
     dias: valores.dias ?? "",
+    agrupar: valores.agrupar ?? "",
+    cobertura: valores.cobertura ?? "",
+    base: valores.base ?? "",
+    fornecedor: valores.fornecedor || TODOS,
+    local: valores.local || TODOS,
   });
 
   const lista = (chave: string, rotulo: string, opcoes: Opcoes, todos?: string, largura = "w-40") => (
@@ -111,6 +128,8 @@ export function FiltrosRelatorio({
           {lista("genero", "Gênero", GENEROS, "Todos", "w-36")}
         </>
       )}
+      {fornecedores && fornecedores.length > 0 && lista("fornecedor", "Fornecedor", Object.fromEntries(fornecedores.map((f) => [f, f])), "Todos", "w-44")}
+      {locais && locais.length > 1 && lista("local", "Local", Object.fromEntries(locais.map((l) => [l.id, l.nome])), "Todos", "w-36")}
       <Button type="submit" variant="outline" className="h-9">
         Ver
       </Button>

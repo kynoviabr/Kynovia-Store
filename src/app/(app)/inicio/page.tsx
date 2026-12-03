@@ -167,7 +167,7 @@ function PainelDono({
       acao: "Ver clientes",
     });
   if (a.abaixo_minimo > 0)
-    itens.push({ chave: "minimo", icone: PackageSearch, texto: `${n(a.abaixo_minimo, "produto abaixo", "produtos abaixo")} do mínimo.`, href: "/estoque/reposicao", acao: "Ver reposição" });
+    itens.push({ chave: "minimo", icone: PackageSearch, texto: `${n(a.abaixo_minimo, "produto abaixo", "produtos abaixo")} do mínimo.`, href: "/relatorios?aba=recompra", acao: "Ver recompra" });
   if (a.sem_custo_mes > 0)
     itens.push({
       chave: "custo",

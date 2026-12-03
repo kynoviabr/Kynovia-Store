@@ -19,7 +19,13 @@ import {
   normalizarVendas,
   periodoAnterior,
   formatarValor,
+  descreverTamanho,
+  giroDe,
+  normalizarGiro,
+  normalizarRecompra,
+  normalizarValorEstoque,
   type ComprasJuntas,
+  type LinhaGiro,
   type LinhaSemSaida,
   type ProdutoVenda,
 } from "@/lib/relatorios";
@@ -27,7 +33,8 @@ import { exigirLoja } from "@/lib/sessao";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import { carregarLojaRecibo } from "../pdv/dados";
 import { carregarMarcas } from "../produtos/dados";
-import { FiltrosRelatorio, PERIODOS, type ValoresFiltro } from "./componentes";
+import { FiltrosRelatorio, PERIODOS, type ChaveExtra, type ValoresFiltro } from "./componentes";
+import { ListaRecompra } from "./recompra";
 
 type Busca = Awaited<PageProps<"/relatorios">["searchParams"]>;
 
@@ -39,9 +46,17 @@ const VENDAS = {
   markup: "Maior markup",
   juntos: "Comprados juntos",
 } as const;
-type Aba = keyof typeof VENDAS;
+const ESTOQUE = {
+  valor: "Valor em estoque",
+  giro_maior: "Maior giro",
+  giro_menor: "Menor giro",
+  recompra: "Recompra",
+} as const;
+type Aba = keyof typeof VENDAS | keyof typeof ESTOQUE;
+const TODAS: Record<Aba, string> = { ...VENDAS, ...ESTOQUE };
+const DE_ESTOQUE = (a: Aba) => a in ESTOQUE;
 // Endereços antigos continuam funcionando.
-const ANTIGAS: Record<string, Aba> = { ranking: "vendidos", parados: "sem_saida" };
+const ANTIGAS: Record<string, Aba> = { ranking: "vendidos", parados: "sem_saida", reposicao: "recompra" };
 
 const primeiro = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
 const dataValida = (v: string) => /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(`${v}T12:00:00Z`));
@@ -96,26 +111,40 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Busca> }) {
     return <SemPermissao descricao="Os relatórios são de dono e gerente." link={{ href: "/inicio", texto: "Voltar para o início" }} />;
   const busca = await searchParams;
   const pedida = primeiro(busca.aba);
-  const aba: Aba = pedida in VENDAS ? (pedida as Aba) : (ANTIGAS[pedida] ?? "vendidos");
+  const aba: Aba = pedida in TODAS ? (pedida as Aba) : (ANTIGAS[pedida] ?? "vendidos");
   const hoje = hojeSP();
-  const p = resolverPeriodo(busca, hoje, aba === "juntos" ? "90d" : "mes");
+  const p = resolverPeriodo(busca, hoje, aba === "juntos" ? "90d" : aba.startsWith("giro") ? "30d" : "mes");
   const tipo = primeiro(busca.tipo) in TIPOS || primeiro(busca.tipo) === "kit" ? primeiro(busca.tipo) : "";
   const marca = /^[0-9a-f-]{36}$/i.test(primeiro(busca.marca)) ? primeiro(busca.marca) : "";
   const genero = primeiro(busca.genero) in GENEROS ? primeiro(busca.genero) : "";
-  const [{ marcas }, { loja }] = await Promise.all([carregarMarcas(), carregarLojaRecibo()]);
+  const supabase = await criarClienteServidor();
+  const [{ marcas }, { loja }, fornecedoresR, locaisR] = await Promise.all([
+    carregarMarcas(),
+    carregarLojaRecibo(),
+    DE_ESTOQUE(aba) ? supabase.rpc("fornecedores_loja") : Promise.resolve({ data: [] as string[] }),
+    aba === "valor" ? supabase.from("locais_estoque").select("id, nome").eq("ativo", true).order("nome") : Promise.resolve({ data: [] }),
+  ]);
+  const fornecedores = (fornecedoresR.data ?? []) as string[];
+  const locais = (locaisR.data ?? []) as { id: string; nome: string }[];
+  const fornecedor = fornecedores.includes(primeiro(busca.fornecedor)) ? primeiro(busca.fornecedor) : "";
+  const local = locais.some((l) => l.id === primeiro(busca.local)) ? primeiro(busca.local) : "";
 
   const ctx: Contexto = {
     aba,
     busca,
     hoje,
     p,
-    filtros: { tipo, marca, genero },
+    filtros: { tipo, marca, genero, fornecedor, local },
     marcas: marcas.map((m) => ({ id: m.id, nome: m.nome })),
+    fornecedores,
+    locais,
     loja: loja.nome,
     textoFiltros: [
       tipo ? `Tipo: ${tipo === "kit" ? "Kit" : TIPOS[tipo as keyof typeof TIPOS]}` : null,
       marca ? `Marca: ${marcas.find((m) => m.id === marca)?.nome ?? ""}` : null,
       genero ? `Gênero: ${GENEROS[genero as keyof typeof GENEROS]}` : null,
+      fornecedor ? `Fornecedor: ${fornecedor}` : null,
+      local ? `Local: ${locais.find((l) => l.id === local)?.nome ?? ""}` : null,
     ].filter(Boolean) as string[],
   };
 
@@ -139,18 +168,35 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Busca> }) {
                   : "-mb-px border-b-2 border-transparent px-3 py-2 text-sm text-muted-foreground hover:text-foreground"
               }
             >
-              {VENDAS[a]}
+              {TODAS[a]}
             </Link>
           ))}
         </div>
         <div className="flex flex-wrap items-center gap-1">
           <span className="mr-2 text-xs font-medium text-muted-foreground uppercase">Estoque</span>
-          <Link href="/estoque/reposicao" className="px-3 py-1 text-sm text-muted-foreground hover:text-foreground">
-            Reposição
-          </Link>
+          {(Object.keys(ESTOQUE) as Aba[]).map((a) => (
+            <Link
+              key={a}
+              href={`/relatorios?aba=${a}`}
+              aria-current={a === aba ? "page" : undefined}
+              className={
+                a === aba
+                  ? "-mb-px border-b-2 border-primary px-3 py-2 text-sm font-medium"
+                  : "-mb-px border-b-2 border-transparent px-3 py-2 text-sm text-muted-foreground hover:text-foreground"
+              }
+            >
+              {TODAS[a]}
+            </Link>
+          ))}
         </div>
       </nav>
-      {aba === "sem_saida" ? (
+      {aba === "valor" ? (
+        <ValorEstoque ctx={ctx} />
+      ) : aba === "giro_maior" || aba === "giro_menor" ? (
+        <Giro ctx={ctx} />
+      ) : aba === "recompra" ? (
+        <Recompra ctx={ctx} />
+      ) : aba === "sem_saida" ? (
         <SemSaida ctx={ctx} />
       ) : aba === "juntos" ? (
         <Juntos ctx={ctx} />
@@ -168,8 +214,10 @@ type Contexto = {
   busca: Busca;
   hoje: string;
   p: { periodo: string; de: string; ate: string; invalido?: boolean };
-  filtros: { tipo: string; marca: string; genero: string };
+  filtros: { tipo: string; marca: string; genero: string; fornecedor: string; local: string };
   marcas: { id: string; nome: string }[];
+  fornecedores: string[];
+  locais: { id: string; nome: string }[];
   loja: string;
   textoFiltros: string[];
 };
@@ -240,14 +288,16 @@ function filtrosSelecionados(ctx: Contexto, extras: ReturnType<typeof extrasDe>,
       valores={valoresFiltro(ctx, Object.fromEntries(extras.map((e) => [e.chave, e.valor])))}
       marcas={ctx.marcas}
       hoje={ctx.hoje}
-      usaPeriodo={ctx.aba !== "sem_saida"}
+      usaPeriodo={!["sem_saida", "valor", "recompra"].includes(ctx.aba)}
       extras={extras.map((e) => ({ chave: e.chave, rotulo: e.rotulo, opcoes: e.opcoes, todos: e.todos }))}
       produtoNome={produtoNome}
+      fornecedores={DE_ESTOQUE(ctx.aba) ? ctx.fornecedores : undefined}
+      locais={ctx.aba === "valor" ? ctx.locais : undefined}
     />
   );
 }
 
-type Extra = { chave: "ordem" | "classe" | "metrica" | "sentido" | "dias"; rotulo: string; opcoes: Record<string, string>; todos?: string; valor: string };
+type Extra = { chave: ChaveExtra; rotulo: string; opcoes: Record<string, string>; todos?: string; valor: string };
 function extrasDe(lista: Extra[]) {
   return lista;
 }
@@ -291,7 +341,7 @@ async function Vendidos({ ctx }: { ctx: Contexto }) {
     );
 
   const periodoTxt = textoPeriodo(p.de, p.ate);
-  const titulo = VENDAS[ctx.aba];
+  const titulo = TODAS[ctx.aba];
   const anteriores = new Map(agruparPorProduto(anterior.linhas).map((x) => [x.produto_id, x]));
   let produtos = aplicarABC(agruparPorProduto(atual.linhas)).map((x) => ({
     ...x,
@@ -730,6 +780,304 @@ async function Juntos({ ctx }: { ctx: Contexto }) {
               </div>
             </>
           )}
+        </>
+      )}
+    </>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// 7. Valor em estoque
+// ---------------------------------------------------------------------------
+async function ValorEstoque({ ctx }: { ctx: Contexto }) {
+  const agrupar = primeiro(ctx.busca.agrupar) === "tipo" ? "tipo" : "marca";
+  const supabase = await criarClienteServidor();
+  const { data, error } = await supabase.rpc("relatorio_valor_estoque", { p: ctx.filtros });
+  const filtros = filtrosSelecionados(
+    ctx,
+    extrasDe([{ chave: "agrupar", rotulo: "Gráfico por", opcoes: { marca: "Marca", tipo: "Tipo" }, valor: agrupar }]),
+  );
+  if (error)
+    return (
+      <>
+        {filtros}
+        <EstadoErro titulo="Não foi possível montar o relatório." />
+      </>
+    );
+
+  const linhas = normalizarValorEstoque(data);
+  const titulo = "Valor em estoque";
+  const linhasTopo = topo(ctx, titulo, `foto de ${dataCurta(ctx.hoje)}`);
+  const positivas = linhas.filter((l) => l.saldo > 0);
+  const valorCusto = positivas.reduce((s, l) => s + (l.custo === null ? 0 : l.saldo * l.custo), 0);
+  const valorVenda = positivas.reduce((s, l) => s + (l.preco === null ? 0 : l.saldo * l.preco), 0);
+  const comCusto = positivas.filter((l) => l.custo !== null);
+  const vendaComCusto = comCusto.reduce((s, l) => s + (l.preco ?? 0) * l.saldo, 0);
+  const unidades = positivas.reduce((s, l) => s + l.saldo, 0);
+  const negativas = linhas.filter((l) => l.saldo < 0).length;
+  const semCusto = positivas.filter((l) => l.custo === null).length;
+
+  const somaPor = (chave: (l: (typeof linhas)[number]) => string) => {
+    const m = new Map<string, number>();
+    for (const l of positivas) if (l.custo !== null) m.set(chave(l), (m.get(chave(l)) ?? 0) + l.saldo * l.custo);
+    return [...m.entries()].sort((a, b) => b[1] - a[1]);
+  };
+  const porGrupo = somaPor((l) =>
+    agrupar === "tipo" ? (l.tipo === "kit" ? "Kit" : (TIPOS[l.tipo as keyof typeof TIPOS] ?? "Outro")) : (l.marca ?? "Sem marca"),
+  );
+  const porLocal = somaPor((l) => l.local);
+  const barras = (lista: [string, number][]): BarraGrafico[] =>
+    lista.slice(0, 10).map(([rotulo, valor]) => ({
+      rotulo,
+      valor,
+      texto: formatarMoeda(valor),
+      detalhe: valorCusto > 0 ? `${pct((valor / valorCusto) * 100)} do total` : undefined,
+    }));
+
+  const colunas: ColunaRelatorio[] = [
+    { chave: "produto", rotulo: "Produto", tipo: "texto" },
+    { chave: "local", rotulo: "Local", tipo: "texto" },
+    { chave: "saldo", rotulo: "Saldo", tipo: "inteiro" },
+    { chave: "custo", rotulo: "Custo médio", tipo: "moeda" },
+    { chave: "valor_custo", rotulo: "Valor ao custo", tipo: "moeda" },
+    { chave: "preco", rotulo: "Preço", tipo: "moeda" },
+    { chave: "valor_venda", rotulo: "Valor a preço de venda", tipo: "moeda" },
+    { chave: "participacao", rotulo: "Participação", tipo: "pct" },
+  ];
+  const tabela: LinhaRelatorio[] = linhas.map((l) => {
+    const vc = l.custo === null || l.saldo < 0 ? null : l.saldo * l.custo;
+    return {
+      id: `${l.variacao_id}-${l.local_id}`,
+      link: `/estoque/${l.variacao_id}`,
+      marcada: l.saldo < 0 ? "saldo negativo, fora do total" : l.custo === null ? "sem custo" : undefined,
+      celulas: {
+        produto: descreverTamanho(l),
+        local: l.local,
+        saldo: l.saldo,
+        custo: l.custo,
+        valor_custo: vc,
+        preco: l.preco,
+        valor_venda: l.preco === null || l.saldo < 0 ? null : l.saldo * l.preco,
+        participacao: vc !== null && valorCusto > 0 ? (vc / valorCusto) * 100 : null,
+      },
+    };
+  });
+
+  return (
+    <>
+      {filtros}
+      <CabecalhoImpressao linhas={linhasTopo} />
+      {!linhas.length ? (
+        <EstadoVazio titulo="Nenhum produto com saldo" descricao="O valor em estoque aparece quando houver contagem ou entrada." />
+      ) : (
+        <>
+          <Numeros
+            itens={[
+              { rotulo: "Valor ao custo", valor: formatarMoeda(valorCusto), nota: semCusto ? `${semCusto} sem custo, fora do valor` : "pelo custo médio" },
+              { rotulo: "Valor a preço de venda", valor: formatarMoeda(valorVenda) },
+              { rotulo: "Lucro potencial", valor: formatarMoeda(vendaComCusto - valorCusto), nota: "venda − custo, dos que têm custo" },
+              { rotulo: "Unidades", valor: unidades.toLocaleString("pt-BR"), nota: negativas ? `${negativas} com saldo negativo` : undefined, alerta: negativas > 0 },
+            ]}
+          />
+          <div className="grid gap-3 lg:grid-cols-2 print:grid-cols-2">
+            <GraficoBarras titulo={`Valor ao custo por ${agrupar === "tipo" ? "tipo" : "marca"}`} barras={barras(porGrupo)} vazio="Nenhum produto com custo." />
+            <GraficoBarras titulo="Valor ao custo por local" barras={barras(porLocal)} vazio="Nenhum produto com custo." />
+          </div>
+          <Barra
+            esquerda={`Foto de hoje: ${new Set(linhas.map((l) => l.variacao_id)).size} tamanhos com saldo.`}
+            exportar={<Exportar arquivo={nomeArquivo(titulo, ctx.hoje)} cabecalho={linhasTopo} planilhas={[{ nome: titulo, colunas, linhas: tabela }]} />}
+          />
+          <div className="rounded-lg border bg-card p-2 print:border-0 print:p-0">
+            <TabelaRelatorio
+              colunas={colunas}
+              linhas={tabela}
+              ordemInicial={{ chave: "valor_custo", sentido: "desc" }}
+              rodape={{ saldo: unidades, valor_custo: valorCusto, valor_venda: valorVenda, participacao: 100 }}
+            />
+          </div>
+        </>
+      )}
+    </>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// 8 e 9. Maior giro e Menor giro
+// ---------------------------------------------------------------------------
+async function Giro({ ctx }: { ctx: Contexto }) {
+  const { p } = ctx;
+  const menor = ctx.aba === "giro_menor";
+  const supabase = await criarClienteServidor();
+  const { data, error } = await supabase.rpc("relatorio_giro", { p_inicio: p.de, p_fim: p.ate, p: ctx.filtros });
+  const filtros = filtrosSelecionados(ctx, extrasDe([]));
+  if (error)
+    return (
+      <>
+        {filtros}
+        <EstadoErro titulo="Não foi possível montar o relatório." />
+      </>
+    );
+
+  const linhas = normalizarGiro(data);
+  const titulo = TODAS[ctx.aba];
+  const periodoTxt = textoPeriodo(p.de, p.ate);
+  const linhasTopo = topo(ctx, titulo, periodoTxt);
+  const dias = Math.round((Date.parse(p.ate) - Date.parse(p.de)) / 86400000) + 1;
+
+  const porProduto = new Map<string, LinhaGiro[]>();
+  for (const l of linhas) porProduto.set(l.produto_id, [...(porProduto.get(l.produto_id) ?? []), l]);
+  type Grupo = { id: string; nome: string; tamanhos: LinhaGiro[]; vendido: number; medio: number; atual: number; giro: number | null; cobertura: number | null };
+  const grupos: Grupo[] = [...porProduto.values()].map((g) => {
+    const vendido = g.reduce((s, l) => s + l.vendido, 0);
+    const atual = g.reduce((s, l) => s + l.saldo_atual, 0);
+    return {
+      id: g[0].produto_id,
+      nome: nomeProduto(g[0]),
+      tamanhos: g,
+      vendido,
+      medio: g.reduce((s, l) => s + Math.max((l.saldo_ini + l.saldo_fim) / 2, 0), 0),
+      atual,
+      giro: giroDe(g),
+      cobertura: cobertura(atual, vendido, dias),
+    };
+  });
+  // Maior giro: o que vendeu. Menor giro: o que vendeu e ainda tem saldo; sem venda vai para "Sem saída".
+  const lista = (menor ? grupos.filter((g) => g.vendido > 0 && g.atual > 0) : grupos.filter((g) => g.vendido > 0)).sort((a, b) =>
+    menor ? (a.giro ?? 1e9) - (b.giro ?? 1e9) : (b.giro ?? -1) - (a.giro ?? -1),
+  );
+  const comVenda = linhas.filter((l) => l.vendido > 0);
+  const giroLoja = giroDe(linhas.filter((l) => l.custo !== null), true);
+  const vendidoTotal = comVenda.reduce((s, l) => s + l.vendido, 0);
+  const saldoTotal = linhas.reduce((s, l) => s + Math.max(l.saldo_atual, 0), 0);
+  const coberturaLoja = cobertura(saldoTotal, vendidoTotal, dias);
+  const fmtGiro = (g: number | null) => (g === null ? "—" : g.toLocaleString("pt-BR", { maximumFractionDigits: 2 }));
+
+  const colunas: ColunaRelatorio[] = [
+    { chave: "produto", rotulo: "Produto", tipo: "texto" },
+    { chave: "vendido", rotulo: "Vendido", tipo: "inteiro" },
+    { chave: "medio", rotulo: "Estoque médio", tipo: "decimal" },
+    { chave: "atual", rotulo: "Saldo hoje", tipo: "inteiro" },
+    { chave: "giro", rotulo: "Giro", tipo: "decimal", dica: "Vendido ÷ estoque médio do período" },
+    { chave: "cobertura", rotulo: "Dura (dias)", tipo: "inteiro", dica: "Quantos dias o saldo de hoje dura na venda média do período" },
+  ];
+  const tabela: LinhaRelatorio[] = lista.map((g) => ({
+    id: g.id,
+    link: `/produtos/${g.id}`,
+    celulas: { produto: g.nome, vendido: g.vendido, medio: g.medio, atual: g.atual, giro: g.giro, cobertura: g.cobertura },
+    filhos: g.tamanhos.map((t) => ({
+      id: t.variacao_id,
+      celulas: {
+        produto: t.variacao || "Único",
+        vendido: t.vendido,
+        medio: Math.max((t.saldo_ini + t.saldo_fim) / 2, 0),
+        atual: t.saldo_atual,
+        giro: giroDe([t]),
+        cobertura: cobertura(t.saldo_atual, t.vendido, dias),
+      },
+    })),
+  }));
+  const grafico: BarraGrafico[] = lista.slice(0, 10).map((g) => ({
+    rotulo: g.nome,
+    valor: g.giro ?? 0,
+    texto: fmtGiro(g.giro),
+    detalhe: `${g.vendido} vendidos, estoque médio ${g.medio.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}`,
+  }));
+
+  return (
+    <>
+      {filtros}
+      <AvisoDatas p={p} />
+      <CabecalhoImpressao linhas={linhasTopo} />
+      <p className="text-xs text-muted-foreground print:hidden">
+        Giro é quantas vezes o estoque se renovou no período: vendido ÷ estoque médio. Giro 2 em 30 dias quer dizer que o estoque &quot;virou&quot; duas
+        vezes no mês. &quot;Dura&quot; é quantos dias o saldo de hoje aguenta na venda média do período.
+      </p>
+      {!lista.length ? (
+        <EstadoVazio
+          titulo={menor ? "Nenhum produto vendido com saldo neste período" : "Nenhuma venda neste período"}
+          descricao={menor ? "Os que não venderam nada estão em Sem saída." : `Período: ${periodoTxt}.`}
+        />
+      ) : (
+        <>
+          <Numeros
+            itens={[
+              { rotulo: "Giro da loja", valor: fmtGiro(giroLoja), nota: "pelo custo, no período" },
+              { rotulo: "Saldo dura", valor: coberturaLoja === null ? "—" : `${coberturaLoja} dias`, nota: "na venda média do período" },
+              { rotulo: "Produtos vendidos", valor: String(grupos.filter((g) => g.vendido > 0).length) },
+              { rotulo: "Unidades vendidas", valor: vendidoTotal.toLocaleString("pt-BR") },
+            ]}
+          />
+          <GraficoBarras titulo={`${titulo}: os 10 primeiros`} barras={grafico} />
+          <Barra
+            esquerda={`${periodoTxt}: ${lista.length} ${lista.length === 1 ? "produto" : "produtos"}.`}
+            exportar={<Exportar arquivo={nomeArquivo(titulo, p.de, p.ate)} cabecalho={linhasTopo} planilhas={[{ nome: titulo, colunas, linhas: tabela }]} />}
+          />
+          <div className="rounded-lg border bg-card p-2 print:border-0 print:p-0">
+            <TabelaRelatorio key={ctx.aba} colunas={colunas} linhas={tabela} ordemInicial={{ chave: "giro", sentido: menor ? "asc" : "desc" }} />
+          </div>
+        </>
+      )}
+    </>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// 10. Recompra
+// ---------------------------------------------------------------------------
+async function Recompra({ ctx }: { ctx: Contexto }) {
+  const cob = ["15", "30", "45", "60"].includes(primeiro(ctx.busca.cobertura)) ? Number(primeiro(ctx.busca.cobertura)) : 30;
+  const base = ["30", "60", "90"].includes(primeiro(ctx.busca.base)) ? Number(primeiro(ctx.busca.base)) : 60;
+  const supabase = await criarClienteServidor();
+  const { data, error } = await supabase.rpc("sugestao_recompra", { p_cobertura: cob, p_base: base, p: ctx.filtros });
+  const filtros = filtrosSelecionados(
+    ctx,
+    extrasDe([
+      { chave: "cobertura", rotulo: "Cobrir", opcoes: { "15": "15 dias", "30": "30 dias", "45": "45 dias", "60": "60 dias" }, valor: String(cob) },
+      { chave: "base", rotulo: "Pela venda dos últimos", opcoes: { "30": "30 dias", "60": "60 dias", "90": "90 dias" }, valor: String(base) },
+    ]),
+  );
+  if (error)
+    return (
+      <>
+        {filtros}
+        <EstadoErro titulo="Não foi possível montar a recompra." />
+      </>
+    );
+  const itens = normalizarRecompra(data);
+  const titulo = "Recompra";
+  const linhasTopo = topo(ctx, titulo, null, [`cobrir ${cob} dias`, `venda dos últimos ${base} dias`]);
+  const porFornecedor = new Map<string, number>();
+  for (const i of itens) {
+    const f = i.fornecedor?.trim() || "Sem fornecedor";
+    porFornecedor.set(f, (porFornecedor.get(f) ?? 0) + i.comprar * (i.ultimo_custo ?? 0));
+  }
+  const grafico: BarraGrafico[] = [...porFornecedor.entries()]
+    .filter(([, v]) => v > 0)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 10)
+    .map(([rotulo, valor]) => ({ rotulo, valor, texto: formatarMoeda(valor) }));
+
+  return (
+    <>
+      {filtros}
+      <CabecalhoImpressao linhas={linhasTopo} />
+      {!itens.length ? (
+        <EstadoVazio
+          titulo="Nada para comprar"
+          descricao={`O saldo cobre ${cob} dias de venda e o mínimo de todos os produtos. Defina o mínimo de cada produto em Estoque para a recompra avisar.`}
+        />
+      ) : (
+        <>
+          <GraficoBarras titulo="Compra estimada por fornecedor (sugestão inicial, pelo último custo)" barras={grafico} vazio="Sem último custo para estimar." />
+          <ListaRecompra
+            key={`${cob}-${base}-${JSON.stringify(ctx.filtros)}`}
+            itens={itens}
+            loja={ctx.loja}
+            arquivo={nomeArquivo(titulo, ctx.hoje)}
+            cabecalho={linhasTopo}
+            cobertura={cob}
+            base={base}
+          />
         </>
       )}
     </>

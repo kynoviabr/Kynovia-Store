@@ -1587,6 +1587,15 @@ isOneToOne: false
 "registrar_whatsapp":
 { Args: { "p_devolucao"?: string,"p_tipo": string,"p_venda": string }; Returns: undefined
                            },
+"relatorio_comprados_juntos":
+{ Args: { "p_fim": string,"p_inicio": string,"p_produto"?: string }; Returns: Json
+                           },
+"relatorio_sem_saida":
+{ Args: { "p"?: Json,"p_dias": number }; Returns: Json
+                           },
+"relatorio_vendas":
+{ Args: { "p"?: Json,"p_fim": string,"p_inicio": string }; Returns: Json
+                           },
 "remover_usuario":
 { Args: { "p_vinculo_id": string }; Returns: undefined
                            },

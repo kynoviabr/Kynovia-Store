@@ -12,7 +12,7 @@ import { Navegacao } from "./navegacao";
 export default function LayoutApp({ children }: LayoutProps<"/">) {
   return (
     <div className="flex min-h-full flex-1">
-      <aside className="flex w-[220px] shrink-0 flex-col gap-6 bg-sidebar px-3 py-5 text-sidebar-foreground">
+      <aside className="flex w-[220px] shrink-0 flex-col gap-6 bg-sidebar px-3 py-5 text-sidebar-foreground print:hidden">
         <div className="flex items-center gap-2 px-3">
           <Store className="size-5" aria-hidden />
           <span className="font-heading font-semibold">Kynovia Store</span>
@@ -36,7 +36,7 @@ export default function LayoutApp({ children }: LayoutProps<"/">) {
           </form>
         </div>
       </aside>
-      <main className="min-w-0 flex-1 bg-page px-8 py-6">{children}</main>
+      <main className="min-w-0 flex-1 bg-page px-8 py-6 print:bg-transparent print:p-0">{children}</main>
     </div>
   );
 }

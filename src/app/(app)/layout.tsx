@@ -53,8 +53,8 @@ async function Usuario() {
 
 async function NavegacaoComDados() {
   const sessao = await exigirLoja();
-  if (sessao.papel === "caixa") return <Navegacao />;
+  if (sessao.papel === "caixa") return <Navegacao papel="caixa" />;
   const supabase = await criarClienteServidor();
   const { count } = await supabase.from("perdas").select("id", { count: "exact", head: true }).eq("estado", "pendente");
-  return <Navegacao pendentes={count ?? 0} />;
+  return <Navegacao pendentes={count ?? 0} papel={sessao.papel} />;
 }

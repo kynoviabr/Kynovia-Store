@@ -53,14 +53,14 @@ isOneToOne: false
                   ]
                 },"categorias_despesa": {
                   Row: {
-                    "ativa": boolean,"criada_em": string,"id": string,"loja_id": string,"nome": string,"tenant_id": string
+                    "ativa": boolean,"criada_em": string,"grupo": string,"id": string,"loja_id": string,"nome": string,"tenant_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "ativa"?: boolean,"criada_em"?: string,"id"?: string,"loja_id": string,"nome": string,"tenant_id": string
+                    "ativa"?: boolean,"criada_em"?: string,"grupo"?: string,"id"?: string,"loja_id": string,"nome": string,"tenant_id": string
                   }
                   Update: {
-                    "ativa"?: boolean,"criada_em"?: string,"id"?: string,"loja_id"?: string,"nome"?: string,"tenant_id"?: string
+                    "ativa"?: boolean,"criada_em"?: string,"grupo"?: string,"id"?: string,"loja_id"?: string,"nome"?: string,"tenant_id"?: string
                   }
                   Relationships: [
                     {
@@ -233,6 +233,76 @@ isOneToOne: false
       referencedColumns: ["id"]
     },{
       foreignKeyName: "creditos_clientes_loja_id_fkey"
+      columns: ["loja_id"]
+isOneToOne: false
+      referencedRelation: "lojas"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"despesas": {
+                  Row: {
+                    "cancelada_em": string | null,"cancelada_por": string | null,"categoria_id": string,"comprovante_path": string | null,"criada_em": string,"criada_por": string | null,"data_pagamento": string | null,"descricao": string,"estado": string,"forma_id": string | null,"id": string,"loja_id": string,"mes_referencia": string | null,"motivo_cancelamento": string | null,"observacao": string | null,"paga_por": string | null,"recorrente_id": string | null,"sangria_id": number | null,"tenant_id": string,"valor_pago": number | null,"valor_previsto": number,"vencimento": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cancelada_em"?: string | null,"cancelada_por"?: string | null,"categoria_id": string,"comprovante_path"?: string | null,"criada_em"?: string,"criada_por"?: string | null,"data_pagamento"?: string | null,"descricao": string,"estado": string,"forma_id"?: string | null,"id": string,"loja_id": string,"mes_referencia"?: string | null,"motivo_cancelamento"?: string | null,"observacao"?: string | null,"paga_por"?: string | null,"recorrente_id"?: string | null,"sangria_id"?: number | null,"tenant_id": string,"valor_pago"?: number | null,"valor_previsto": number,"vencimento"?: string | null
+                  }
+                  Update: {
+                    "cancelada_em"?: string | null,"cancelada_por"?: string | null,"categoria_id"?: string,"comprovante_path"?: string | null,"criada_em"?: string,"criada_por"?: string | null,"data_pagamento"?: string | null,"descricao"?: string,"estado"?: string,"forma_id"?: string | null,"id"?: string,"loja_id"?: string,"mes_referencia"?: string | null,"motivo_cancelamento"?: string | null,"observacao"?: string | null,"paga_por"?: string | null,"recorrente_id"?: string | null,"sangria_id"?: number | null,"tenant_id"?: string,"valor_pago"?: number | null,"valor_previsto"?: number,"vencimento"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "despesas_categoria_id_fkey"
+      columns: ["categoria_id"]
+isOneToOne: false
+      referencedRelation: "categorias_despesa"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "despesas_forma_id_fkey"
+      columns: ["forma_id"]
+isOneToOne: false
+      referencedRelation: "formas_pagamento"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "despesas_loja_id_fkey"
+      columns: ["loja_id"]
+isOneToOne: false
+      referencedRelation: "lojas"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "despesas_recorrente_id_fkey"
+      columns: ["recorrente_id"]
+isOneToOne: false
+      referencedRelation: "despesas_recorrentes"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "despesas_sangria_id_fkey"
+      columns: ["sangria_id"]
+isOneToOne: false
+      referencedRelation: "caixa_movimentos"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"despesas_recorrentes": {
+                  Row: {
+                    "ativa": boolean,"categoria_id": string,"criada_em": string,"criada_por": string | null,"descricao": string,"dia_vencimento": number,"id": string,"loja_id": string,"tenant_id": string,"ultimo_mes": string | null,"valor_fixo": boolean,"valor_previsto": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "ativa"?: boolean,"categoria_id": string,"criada_em"?: string,"criada_por"?: string | null,"descricao": string,"dia_vencimento": number,"id"?: string,"loja_id": string,"tenant_id": string,"ultimo_mes"?: string | null,"valor_fixo"?: boolean,"valor_previsto": number
+                  }
+                  Update: {
+                    "ativa"?: boolean,"categoria_id"?: string,"criada_em"?: string,"criada_por"?: string | null,"descricao"?: string,"dia_vencimento"?: number,"id"?: string,"loja_id"?: string,"tenant_id"?: string,"ultimo_mes"?: string | null,"valor_fixo"?: boolean,"valor_previsto"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "despesas_recorrentes_categoria_id_fkey"
+      columns: ["categoria_id"]
+isOneToOne: false
+      referencedRelation: "categorias_despesa"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "despesas_recorrentes_loja_id_fkey"
       columns: ["loja_id"]
 isOneToOne: false
       referencedRelation: "lojas"
@@ -1136,6 +1206,9 @@ isOneToOne: false
 "cancelar_convite":
 { Args: { "p_convite_id": string }; Returns: undefined
                            },
+"cancelar_despesa":
+{ Args: { "p_id": string,"p_motivo": string }; Returns: undefined
+                           },
 "cancelar_entrada":
 { Args: { "p_id": string,"p_motivo": string }; Returns: undefined
                            },
@@ -1166,6 +1239,9 @@ isOneToOne: false
 "detalhe_troca":
 { Args: { "p_venda": string }; Returns: Json
                            },
+"dre":
+{ Args: { "p_mes": string }; Returns: Json
+                           },
 "fechar_caixa":
 { Args: { "p_contado": number }; Returns: Json
                            },
@@ -1177,6 +1253,9 @@ isOneToOne: false
                            },
 "finalizar_venda":
 { Args: { "p": Json }; Returns: Json
+                           },
+"gerar_recorrentes":
+{ Args: Record<PropertyKey, never>; Returns: number
                            },
 "importar_catalogo":
 { Args: { "p_arquivo"?: string,"p_confirmar": boolean,"p_linhas": Json }; Returns: Json
@@ -1194,6 +1273,9 @@ isOneToOne: false
                            },
 "pagar_comissao":
 { Args: { "p_data": string,"p_forma": string,"p_mes": string,"p_vendedor": string }; Returns: undefined
+                           },
+"pagar_despesa":
+{ Args: { "p_data": string,"p_forma": string,"p_id": string,"p_saiu_do_caixa"?: boolean,"p_valor": number }; Returns: undefined
                            },
 "pedir_novo_convite":
 { Args: { "p_convite_id"?: string,"p_token"?: string }; Returns: Json
@@ -1232,7 +1314,13 @@ isOneToOne: false
               "abaixo_minimo": number,"contado": boolean,"negativos": number,"perdas_pendentes": number,"sem_custo": number,"unidades": number,"valor": number
             }[]
                            },
+"salvar_categoria":
+{ Args: { "p": Json }; Returns: string
+                           },
 "salvar_cliente":
+{ Args: { "p": Json }; Returns: string
+                           },
+"salvar_despesa":
 { Args: { "p": Json }; Returns: string
                            },
 "salvar_kit":
@@ -1242,6 +1330,9 @@ isOneToOne: false
 { Args: { "p": Json }; Returns: string
                            },
 "salvar_produto":
+{ Args: { "p": Json }; Returns: string
+                           },
+"salvar_recorrente":
 { Args: { "p": Json }; Returns: string
                            },
 "salvar_vendedor":

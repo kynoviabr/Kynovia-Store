@@ -16,7 +16,7 @@ export function EnvioFoto({
   rotulo = "Foto",
   descricao = "Foto",
 }: {
-  bucket: "produtos" | "perdas";
+  bucket: "produtos" | "perdas" | "despesas";
   pasta: string;
   caminho: string;
   urlInicial: string | null;

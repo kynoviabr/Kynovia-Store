@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BadgePercent, Home, Package, Receipt, ShoppingCart, UserRound, Users, Warehouse } from "lucide-react";
+import { BadgePercent, ChartColumn, Home, Package, Receipt, ShoppingCart, UserRound, Users, Wallet, Warehouse } from "lucide-react";
 
 const ITENS = [
   { href: "/inicio", rotulo: "Início", icone: Home },
@@ -10,17 +10,19 @@ const ITENS = [
   { href: "/vendas", rotulo: "Vendas", icone: Receipt },
   { href: "/clientes", rotulo: "Clientes", icone: UserRound },
   { href: "/comissoes", rotulo: "Comissões", icone: BadgePercent },
+  { href: "/despesas", rotulo: "Despesas", icone: Wallet, gestao: true },
+  { href: "/dre", rotulo: "DRE", icone: ChartColumn, gestao: true },
   { href: "/produtos", rotulo: "Produtos", icone: Package },
   { href: "/estoque", rotulo: "Estoque", icone: Warehouse },
   { href: "/equipe", rotulo: "Equipe", icone: Users },
 ];
 
 // pendentes: perdas aguardando aprovação (só para dono e gerente).
-export function Navegacao({ pendentes = 0 }: { pendentes?: number }) {
+export function Navegacao({ pendentes = 0, papel }: { pendentes?: number; papel?: string }) {
   const caminho = usePathname();
   return (
     <nav aria-label="Principal" className="flex flex-col gap-1">
-      {ITENS.map(({ href, rotulo, icone: Icone }) => {
+      {ITENS.filter((i) => !("gestao" in i && i.gestao) || papel !== "caixa").map(({ href, rotulo, icone: Icone }) => {
         const ativo = caminho === href || caminho.startsWith(`${href}/`);
         return (
           <Link

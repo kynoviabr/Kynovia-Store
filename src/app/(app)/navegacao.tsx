@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BadgePercent, ChartColumn, ChartNoAxesCombined, HandCoins, Home, Package, Receipt, ShoppingCart, UserRound, Users, Wallet, Warehouse } from "lucide-react";
+import { BadgePercent, ChartColumn, ChartNoAxesCombined, HandCoins, Home, Package, Receipt, ShoppingCart, Store, UserRound, Users, Wallet, Warehouse } from "lucide-react";
 
 const ITENS = [
   { href: "/inicio", rotulo: "Início", icone: Home },
   { href: "/pdv", rotulo: "PDV", icone: ShoppingCart },
+  { href: "/vitrine", rotulo: "Vitrine", icone: Store },
   { href: "/vendas", rotulo: "Vendas", icone: Receipt },
   { href: "/clientes", rotulo: "Clientes", icone: UserRound },
   { href: "/fiado", rotulo: "Fiado", icone: HandCoins },

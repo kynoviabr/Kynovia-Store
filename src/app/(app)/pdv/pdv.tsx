@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, useTransition } from "react";
 import { createPortal } from "react-dom";
-import { AlertTriangle, CheckCircle2, Gift, Loader2, Minus, Plus, Printer, Trash2, UserRound, WifiOff, X } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Gift, Loader2, Minus, Plus, Printer, Store, Trash2, UserRound, WifiOff, X } from "lucide-react";
 import { Campo, MensagemFormulario } from "@/components/formulario";
 import { Recibo, type DadosRecibo } from "@/components/recibo";
 import { SeletorBusca } from "@/components/seletor-busca";
@@ -27,7 +27,10 @@ import {
   type Membro,
 } from "@/lib/pdv";
 import { AcoesRecibo } from "@/components/acoes-recibo";
+import type { VendaEsperando } from "@/lib/vitrine";
+import { descartarCarrinho, type CarrinhoPdv } from "../vitrine/actions";
 import { buscarClientes, buscarItensVenda, finalizarVenda, salvarCliente, type LinksVenda, type ResultadoVenda } from "./actions";
+import { VendasEsperando } from "./vendas-esperando";
 
 type Item = ItemBusca & { quantidade: number; desconto: string; presente: boolean };
 type Pagamento = { valor: string; parcelas: string; vencimento: string };
@@ -61,6 +64,8 @@ export function Pdv({
   membros,
   loja,
   clienteInicial,
+  carrinhoInicial,
+  esperando = [],
 }: {
   usuarioId: string;
   papel: string;
@@ -70,13 +75,18 @@ export function Pdv({
   loja: DadosRecibo["loja"];
   // Vindo da troca (M9): o cliente já chega escolhido, com o crédito.
   clienteInicial?: ClienteBusca | null;
+  // Vindo da Vitrine: itens e vendedor do carrinho.
+  carrinhoInicial?: CarrinhoPdv | null;
+  esperando?: VendaEsperando[];
 }) {
   const [idVenda, setIdVenda] = useState(() => crypto.randomUUID());
-  const [itens, setItens] = useState<Item[]>([]);
+  const [itens, setItens] = useState<Item[]>(() => (carrinhoInicial?.itens ?? []).map((i) => ({ ...i, desconto: "", presente: false })));
+  const [carrinhoId, setCarrinhoId] = useState<string | null>(carrinhoInicial?.id ?? null);
   const [cliente, setCliente] = useState<ClienteBusca | null>(clienteInicial ?? null);
   // Vendedor padrão: o ligado a quem está no caixa.
   const vendedorPadrao = membros.find((m) => m.usuario_id === usuarioId)?.id ?? membros[0]?.id ?? "";
-  const [vendedor, setVendedor] = useState(vendedorPadrao);
+  const vendedorDoCarrinho = (c?: CarrinhoPdv | null) => (c?.vendedor_id && membros.some((m) => m.id === c.vendedor_id) ? c.vendedor_id : null);
+  const [vendedor, setVendedor] = useState(vendedorDoCarrinho(carrinhoInicial) ?? vendedorPadrao);
   const [descontoVenda, setDescontoVenda] = useState("");
   const [cpfNota, setCpfNota] = useState("");
   const [receberAberto, setReceberAberto] = useState(false);
@@ -109,8 +119,33 @@ export function Pdv({
   }
   const mudar = (id: string, mudanca: Partial<Item>) => setItens((lista) => lista.map((i) => (i.id === id ? { ...i, ...mudanca } : i)));
 
+  // Vindo da Vitrine: tira o ?carrinho= do endereço sem recarregar, para atualizar a página não abrir de novo.
+  useEffect(() => {
+    if (carrinhoInicial && window.location.search.includes("carrinho=")) window.history.replaceState(null, "", "/pdv");
+  }, [carrinhoInicial]);
+
+  // Venda esperando (Vitrine): junta com a venda atual ou troca por ela.
+  function abrirEsperando(c: CarrinhoPdv, modo: "juntar" | "trocar") {
+    setItens((lista) => {
+      const base = modo === "trocar" ? [] : lista;
+      const novos = [...base];
+      for (const i of c.itens) {
+        const existente = novos.find((x) => x.id === i.id);
+        if (existente) existente.quantidade += i.quantidade;
+        else novos.push({ ...i, desconto: "", presente: false });
+      }
+      return novos.map((x) => ({ ...x }));
+    });
+    // O carrinho que já estava na venda deixa de valer: só o último é apagado na finalização.
+    if (carrinhoId && carrinhoId !== c.id) void descartarCarrinho(carrinhoId).catch(() => undefined);
+    setCarrinhoId(c.id);
+    const v = vendedorDoCarrinho(c);
+    if (v) setVendedor(v);
+  }
+
   function novaVenda() {
     setItens([]);
+    setCarrinhoId(null);
     setCliente(null);
     setVendedor(vendedorPadrao);
     setDescontoVenda("");
@@ -148,6 +183,15 @@ export function Pdv({
 
   return (
     <div className="space-y-4">
+      <div className="flex flex-wrap items-center gap-2">
+        <VendasEsperando inicial={esperando} vendaComItens={itens.length > 0} aoAbrir={abrirEsperando} />
+        <Button asChild variant="ghost">
+          <Link href="/vitrine">
+            <Store aria-hidden />
+            Vitrine
+          </Link>
+        </Button>
+      </div>
       {!online && (
         <p role="alert" className="flex items-center gap-2 rounded-md bg-danger-bg px-3 py-2 text-sm text-destructive">
           <WifiOff className="size-4" aria-hidden />
@@ -407,6 +451,7 @@ export function Pdv({
               aceita_email: aceitaEmail,
               desconto_venda: contas.descVenda ? String(contas.descVenda) : "",
               pin,
+              carrinho_id: carrinhoId,
               itens: itens.map((i, n) => ({
                 variacao_id: i.id,
                 quantidade: i.quantidade,

@@ -59,6 +59,8 @@ export type DadosVenda = {
   aceita_email: boolean;
   desconto_venda: string;
   pin: string;
+  // Vitrine: carrinho que deu origem à venda; o banco o apaga ao finalizar.
+  carrinho_id?: string | null;
   itens: { variacao_id: string; quantidade: number; desconto: string; presente: boolean }[];
   pagamentos: { forma_id: string; valor: string; parcelas: number; vencimento: string }[];
 };

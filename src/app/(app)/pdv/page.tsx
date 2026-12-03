@@ -9,6 +9,7 @@ import { exigirLoja } from "@/lib/sessao";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import { AberturaCaixa } from "../caixa/componentes";
 import { carregarClienteVenda, carregarFormas, carregarVendedores, carregarLojaRecibo, carregarResumoCaixa } from "./dados";
+import { abrirCarrinho, vendasEsperando } from "../vitrine/actions";
 import { Pdv } from "./pdv";
 
 export default function PaginaPdv({ searchParams }: PageProps<"/pdv">) {
@@ -25,6 +26,7 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/pdv">["sea
   const sessao = await exigirLoja();
   const busca = await searchParams;
   const clienteId = (Array.isArray(busca.cliente) ? busca.cliente[0] : busca.cliente) ?? "";
+  const carrinhoId = (Array.isArray(busca.carrinho) ? busca.carrinho[0] : busca.carrinho) ?? "";
   const supabase = await criarClienteServidor();
   const [{ resumo, erro }, formas, membros, { loja, limite }, { count: produtos }, clienteInicial] = await Promise.all([
     carregarResumoCaixa(),
@@ -34,6 +36,10 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/pdv">["sea
     supabase.from("variacoes").select("id", { count: "exact", head: true }).eq("ativo", true),
     carregarClienteVenda(clienteId),
   ]);
+  // Vindo da Vitrine: abre o carrinho (marca como em uso por quem está no caixa).
+  const [vindo, esperando] = resumo
+    ? await Promise.all([carrinhoId ? abrirCarrinho(carrinhoId) : Promise.resolve(null), vendasEsperando()])
+    : [null, []];
   if (erro) return <EstadoErro titulo="Não foi possível carregar o caixa." />;
 
   const cabecalho = (
@@ -108,7 +114,23 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/pdv">["sea
   return (
     <>
       {cabecalho}
-      <Pdv key={clienteInicial?.id ?? "sem-cliente"} usuarioId={sessao.usuarioId} papel={sessao.papel} limiteDesconto={limite} formas={formas} membros={membros} loja={loja} clienteInicial={clienteInicial} />
+      {vindo?.erro && (
+        <p role="alert" className="rounded-md bg-danger-bg px-3 py-2 text-sm text-destructive">
+          {vindo.erro}
+        </p>
+      )}
+      <Pdv
+        key={`${clienteInicial?.id ?? "sem-cliente"}:${vindo?.carrinho?.id ?? ""}`}
+        usuarioId={sessao.usuarioId}
+        papel={sessao.papel}
+        limiteDesconto={limite}
+        formas={formas}
+        membros={membros}
+        loja={loja}
+        clienteInicial={clienteInicial}
+        carrinhoInicial={vindo?.carrinho ?? null}
+        esperando={esperando}
+      />
     </>
   );
 }

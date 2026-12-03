@@ -72,9 +72,8 @@ Fora do MVP:
 - `carrinhos`: id, `tenant_id`, `loja_id`, dono do carrinho (usuário), vendedor, estado (montando, enviado, em uso), nome de referência do cliente, enviado em, puxado por, criado em, atualizado em, expira em.
 - `carrinhos_itens`: id, carrinho, variação, quantidade, incluído em.
 - Funções do banco, todas `security definer` com papel conferido:
-  - `vitrine(filtros, pagina)`: os cartões da página, já filtrados e ordenados, com tamanhos, preços, disponibilidade e selo.
-  - `vitrine_produto(produto)`: o detalhe.
-  - `carrinho_incluir(variacao, quantidade)`, `carrinho_alterar(item, quantidade)` e `carrinho_limpar()`.
+  - `vitrine(filtros, pagina)`: os cartões da página, já filtrados e ordenados, com tamanhos, preços, disponibilidade, descrição e selo. O detalhe do produto usa os dados do próprio cartão.
+  - `carrinho_atual()`, `carrinho_incluir(variacao, quantidade)`, `carrinho_alterar(item, quantidade)` e `carrinho_limpar()`.
   - `carrinho_enviar(cliente_referencia)`, `carrinhos_enviados()`, `carrinho_puxar(carrinho)` e `carrinho_descartar(carrinho)`.
 - O app lê `carrinhos` e `carrinhos_itens` por RLS: cada pessoa lê o próprio carrinho; dono, gerente e caixa leem os enviados da loja.
 - A venda finalizada guarda de qual carrinho veio, para apagá-lo na mesma transação.

@@ -51,6 +51,64 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"carrinhos": {
+                  Row: {
+                    "atualizado_em": string,"criado_em": string,"dono_id": string,"enviado_em": string | null,"estado": string,"expira_em": string,"id": string,"loja_id": string,"puxado_por": string | null,"referencia": string | null,"tenant_id": string,"vendedor_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "atualizado_em"?: string,"criado_em"?: string,"dono_id": string,"enviado_em"?: string | null,"estado"?: string,"expira_em": string,"id"?: string,"loja_id": string,"puxado_por"?: string | null,"referencia"?: string | null,"tenant_id": string,"vendedor_id"?: string | null
+                  }
+                  Update: {
+                    "atualizado_em"?: string,"criado_em"?: string,"dono_id"?: string,"enviado_em"?: string | null,"estado"?: string,"expira_em"?: string,"id"?: string,"loja_id"?: string,"puxado_por"?: string | null,"referencia"?: string | null,"tenant_id"?: string,"vendedor_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "carrinhos_loja_id_fkey"
+      columns: ["loja_id"]
+isOneToOne: false
+      referencedRelation: "lojas"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "carrinhos_vendedor_id_fkey"
+      columns: ["vendedor_id"]
+isOneToOne: false
+      referencedRelation: "vendedores"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"carrinhos_itens": {
+                  Row: {
+                    "carrinho_id": string,"id": number,"incluido_em": string,"loja_id": string,"quantidade": number,"tenant_id": string,"variacao_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "carrinho_id": string,"id"?: never,"incluido_em"?: string,"loja_id": string,"quantidade": number,"tenant_id": string,"variacao_id": string
+                  }
+                  Update: {
+                    "carrinho_id"?: string,"id"?: never,"incluido_em"?: string,"loja_id"?: string,"quantidade"?: number,"tenant_id"?: string,"variacao_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "carrinhos_itens_carrinho_id_fkey"
+      columns: ["carrinho_id"]
+isOneToOne: false
+      referencedRelation: "carrinhos"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "carrinhos_itens_loja_id_fkey"
+      columns: ["loja_id"]
+isOneToOne: false
+      referencedRelation: "lojas"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "carrinhos_itens_variacao_id_fkey"
+      columns: ["variacao_id"]
+isOneToOne: false
+      referencedRelation: "variacoes"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"categorias_despesa": {
                   Row: {
                     "ativa": boolean,"criada_em": string,"grupo": string,"id": string,"loja_id": string,"nome": string,"tenant_id": string
@@ -1369,6 +1427,30 @@ isOneToOne: false
 "cancelar_venda":
 { Args: { "p_id": string,"p_motivo": string }; Returns: undefined
                            },
+"carrinho_alterar":
+{ Args: { "p_item": number,"p_quantidade": number }; Returns: Json
+                           },
+"carrinho_atual":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"carrinho_descartar":
+{ Args: { "p_carrinho": string }; Returns: undefined
+                           },
+"carrinho_enviar":
+{ Args: { "p_referencia"?: string }; Returns: string
+                           },
+"carrinho_incluir":
+{ Args: { "p_quantidade"?: number,"p_variacao": string }; Returns: Json
+                           },
+"carrinho_limpar":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
+"carrinho_puxar":
+{ Args: { "p_carrinho": string }; Returns: Json
+                           },
+"carrinhos_enviados":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "checklist_ativacao":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
@@ -1574,6 +1656,9 @@ isOneToOne: false
 { Args: { "p_fim": string,"p_inicio": string,"p_marca"?: string,"p_tipo"?: string }; Returns: {
               "custo": number,"devolvidas": number,"marca": string,"produto": string,"quantidade": number,"quantidade_sem_custo": number,"tipo": string,"valor": number,"valor_com_custo": number,"variacao": string,"variacao_id": string
             }[]
+                           },
+"vitrine":
+{ Args: { "p": Json,"p_pagina"?: number }; Returns: Json
                            },
 "webhook_email":
 { Args: { "p_evento": string,"p_resend_id": string }; Returns: boolean

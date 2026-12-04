@@ -440,6 +440,7 @@ export function Pdv({
           total={contas.total}
           formas={formas}
           cliente={cliente}
+          aoEscolherCliente={() => setClienteAberto(true)}
           papel={papel}
           precisaPinInicial={papel === "caixa" && (contas.pct > limiteDesconto || Boolean(cliente?.fiado_vencido))}
           aoConfirmar={async (pagamentos, pin, aceitaEmail) => {
@@ -504,6 +505,7 @@ function Receber({
   total,
   formas,
   cliente,
+  aoEscolherCliente,
   papel,
   precisaPinInicial,
   aoConfirmar,
@@ -512,6 +514,8 @@ function Receber({
   total: number;
   formas: FormaPagamento[];
   cliente: ClienteBusca | null;
+  // Abre a escolha de cliente por cima, sem perder os valores já digitados.
+  aoEscolherCliente: () => void;
   papel: string;
   precisaPinInicial: boolean;
   aoConfirmar: (
@@ -546,6 +550,12 @@ function Receber({
   const [pin, setPin] = useState("");
   const [pedirPin, setPedirPin] = useState(precisaPinInicial);
   const [aceitaEmail, setAceitaEmail] = useState(Boolean(cliente?.aceita_email));
+  // Cliente escolhido com a janela aberta: o consentimento de e-mail passa a ser o dele.
+  const [clienteVisto, setClienteVisto] = useState(cliente?.id ?? null);
+  if ((cliente?.id ?? null) !== clienteVisto) {
+    setClienteVisto(cliente?.id ?? null);
+    setAceitaEmail(Boolean(cliente?.aceita_email));
+  }
   const [erro, setErro] = useState<string | null>(null);
   const [enviando, iniciar] = useTransition();
 
@@ -672,7 +682,26 @@ function Receber({
             )}
           </dl>
           {trocoInvalido && <p className="text-sm text-destructive">O troco passa do valor em dinheiro. Confira os valores.</p>}
-          {fiadoSemCliente && <p className="text-sm text-destructive">Fiado precisa de cliente com telefone. Escolha o cliente antes.</p>}
+          {fiadoSemCliente && (
+            <div role="alert" className="space-y-2 rounded-md border border-destructive/30 bg-danger-bg px-3 py-2">
+              <p className="text-sm text-destructive">
+                {cliente ? `${cliente.nome} não tem telefone cadastrado. O fiado precisa de um cliente com telefone.` : "Fiado precisa de um cliente com telefone."}
+              </p>
+              <Button type="button" size="sm" variant="outline" className="bg-card" onClick={aoEscolherCliente}>
+                <UserRound aria-hidden />
+                {cliente ? "Trocar o cliente" : "Escolher ou cadastrar cliente"}
+              </Button>
+            </div>
+          )}
+          {cliente && !fiadoSemCliente && temFiado && (
+            <p className="flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
+              <UserRound className="size-4" aria-hidden />
+              Fiado para {cliente.nome}
+              <Button type="button" variant="link" size="sm" className="h-auto p-0" onClick={aoEscolherCliente}>
+                Trocar
+              </Button>
+            </p>
+          )}
           {creditoExcedido && <p className="text-sm text-destructive">O crédito usado passa do saldo de {formatarMoeda(saldoCredito)}.</p>}
           {cliente?.email && (
             <div className="flex items-center gap-2">

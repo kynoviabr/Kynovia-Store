@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { BotaoEnviar, CampoTexto, MensagemFormulario, type EstadoFormulario } from "@/components/formulario";
-import { configurarPdv, definirPin } from "../actions";
+import { configurarPdv, definirPin } from "@/app/(app)/pdv/actions";
 
 export function FormularioConfiguracao({ limite, prazo, formas }: { limite: number; prazo: number; formas: { id: string; nome: string; taxa: number; tipo: string }[] }) {
   const [estado, acao] = useActionState(configurarPdv, {} as EstadoFormulario);
@@ -32,11 +32,14 @@ export function FormularioConfiguracao({ limite, prazo, formas }: { limite: numb
         />
       </div>
       <fieldset className="space-y-3">
-        <legend className="text-sm font-medium">Taxa da maquininha por forma de pagamento (%)</legend>
-        <p className="text-xs text-muted-foreground">Vira despesa no DRE no dia da venda. Deixe 0 em dinheiro e fiado.</p>
+        <legend className="text-sm font-medium">Taxa da maquininha (%)</legend>
+        <p className="text-xs text-muted-foreground">
+          O percentual que a operadora desconta de cada venda. Ex.: venda de R$ 100 no crédito com taxa de 3% deixa R$ 97 na conta; os R$ 3
+          entram como despesa no DRE. Dinheiro e fiado não têm taxa. Se a sua maquininha não cobra Pix, deixe 0.
+        </p>
         <div className="grid gap-3 sm:grid-cols-2">
           {formas
-            .filter((f) => !["fiado", "credito_loja"].includes(f.tipo))
+            .filter((f) => !["dinheiro", "fiado", "credito_loja"].includes(f.tipo))
             .map((f) => (
               <CampoTexto
                 key={f.id}

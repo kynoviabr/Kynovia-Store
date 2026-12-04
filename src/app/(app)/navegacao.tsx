@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BadgePercent, ChartColumn, ChartNoAxesCombined, HandCoins, Home, Package, Receipt, ShoppingCart, Store, UserRound, Users, Wallet, Warehouse } from "lucide-react";
+import { BadgePercent, ChartColumn, ChartNoAxesCombined, HandCoins, Home, Package, Receipt, ShoppingCart, Settings, Store, UserRound, Wallet, Warehouse } from "lucide-react";
 
 const ITENS = [
   { href: "/inicio", rotulo: "Início", icone: Home },
@@ -17,7 +17,6 @@ const ITENS = [
   { href: "/relatorios", rotulo: "Relatórios", icone: ChartNoAxesCombined, gestao: true },
   { href: "/produtos", rotulo: "Produtos", icone: Package },
   { href: "/estoque", rotulo: "Estoque", icone: Warehouse },
-  { href: "/equipe", rotulo: "Equipe", icone: Users },
 ];
 
 // pendentes: perdas aguardando aprovação (só para dono e gerente). vencidos: fiados vencidos.
@@ -55,6 +54,22 @@ export function Navegacao({ pendentes = 0, vencidos = 0, papel }: { pendentes?: 
           </Link>
         );
       })}
+      {papel && papel !== "caixa" && (
+        <div className="mt-3 border-t border-sidebar-border pt-3">
+          <Link
+            href="/configuracoes"
+            aria-current={caminho === "/configuracoes" || caminho.startsWith("/configuracoes/") ? "page" : undefined}
+            className={
+              caminho === "/configuracoes" || caminho.startsWith("/configuracoes/")
+                ? "flex items-center gap-2 rounded-md bg-sidebar-primary px-3 py-2 text-sm font-medium text-sidebar-primary-foreground"
+                : "flex items-center gap-2 rounded-md px-3 py-2 text-sm text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+            }
+          >
+            <Settings className="size-4" aria-hidden />
+            Configurações
+          </Link>
+        </div>
+      )}
     </nav>
   );
 }

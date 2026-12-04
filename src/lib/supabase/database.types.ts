@@ -1379,6 +1379,9 @@ isOneToOne: false
 "ajustar_estoque":
 { Args: { "p_local": string,"p_motivo": string,"p_quantidade": number,"p_variacao": string }; Returns: number
                            },
+"ativar_forma_pagamento":
+{ Args: { "p_ativa": boolean,"p_forma": string }; Returns: undefined
+                           },
 "ativar_loja":
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },

@@ -8,7 +8,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import type { Local } from "@/lib/estoque";
-import { salvarLocal } from "../actions";
+import { salvarLocal } from "@/app/(app)/estoque/actions";
 
 // Criar (sem local) ou editar um local.
 export function FormularioLocal({ local }: { local?: Local }) {

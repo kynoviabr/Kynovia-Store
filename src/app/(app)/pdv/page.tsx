@@ -65,11 +65,11 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/pdv">["sea
             Caixa
           </Link>
         </Button>
-        {sessao.papel !== "caixa" && (
+        {sessao.papel === "dono" && (
           <Button asChild variant="ghost">
-            <Link href="/pdv/configuracao">
+            <Link href="/configuracoes/vendas">
               <Settings aria-hidden />
-              Configuração
+              Configurar
             </Link>
           </Button>
         )}

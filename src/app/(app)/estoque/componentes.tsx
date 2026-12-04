@@ -22,7 +22,7 @@ export function AbasEstoque({ papel, pendentes }: { papel: string; pendentes: nu
     { href: "/estoque/contagens", rotulo: "Contagens" },
     { href: "/estoque/perdas", rotulo: "Perdas", contador: pendentes },
     { href: "/relatorios?aba=recompra", rotulo: "Recompra", gestao: true },
-    { href: "/estoque/locais", rotulo: "Locais", dono: true },
+    { href: "/configuracoes/locais", rotulo: "Locais", dono: true },
   ].filter((a) => (!a.gestao || papel !== "caixa") && (!a.dono || papel === "dono"));
   return (
     <nav aria-label="Estoque" className="flex flex-wrap gap-1 border-b">

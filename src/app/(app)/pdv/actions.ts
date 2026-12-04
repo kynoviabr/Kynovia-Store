@@ -281,3 +281,14 @@ export async function ajustarCredito(_: EstadoFormulario, dados: FormData): Prom
   refresh();
   return { sucesso: "Crédito ajustado." };
 }
+
+// Liga ou desliga uma forma de pagamento da loja (só o dono). O banco confere as regras.
+export async function ativarFormaPagamento(forma: string, ativa: boolean): Promise<{ erro?: string }> {
+  const sessao = await exigirLoja();
+  if (sessao.papel !== "dono") return { erro: "Só o dono escolhe as formas de pagamento." };
+  const supabase = await criarClienteServidor();
+  const { error } = await supabase.rpc("ativar_forma_pagamento", { p_forma: forma, p_ativa: ativa });
+  if (error) return { erro: mensagemDoErro(error) };
+  refresh();
+  return {};
+}

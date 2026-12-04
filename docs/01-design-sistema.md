@@ -87,7 +87,7 @@ Fora do MVP: operação offline. O PDV exige conexão, e o celular serve de rese
 ## 9. Mapa de módulos
 | Módulo | Versão | Conteúdo |
 |---|---|---|
-| M1 Identidade e onboarding | MVP, 12/12 | Login, convites, papéis, assistente de loja |
+| M1 Identidade e onboarding | MVP, 12/12 | Login, convites, papéis, assistente de loja. Configurações da loja em `docs/modulos/m1-configuracoes.md` |
 | M2 Catálogo | MVP, 12/12 | Produtos, variações por volume, EAN, foto, custo, tipo, carga por planilha |
 | M3 Estoque | MVP, 12/12 | Entrada, contagem inicial, saldo por variação e por local, transferência entre locais, movimentos, baixa por perda com aprovação |
 | M4 PDV | MVP, 12/12 | Venda, pagamentos, fiado, kits, combos e itens de presente. Controle de fiado em `docs/modulos/m4-fiado.md`. Vitrine em `docs/modulos/m4-vitrine.md` |

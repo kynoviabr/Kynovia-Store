@@ -145,18 +145,24 @@ export function DialogoMarcas({ marcas }: { marcas: { id: string; nome: string }
             Novas marcas entram pelo cadastro do produto ou pela planilha. Aqui você corrige a escrita.
           </DialogDescription>
         </DialogHeader>
-        {marcas.length ? (
-          <ul className="max-h-96 space-y-3 overflow-y-auto">
-            {marcas.map((m) => (
-              <li key={m.id}>
-                <RenomearMarca marca={m} />
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="text-sm text-muted-foreground">Nenhuma marca cadastrada ainda.</p>
-        )}
+        <div className="max-h-96 overflow-y-auto">
+          <ListaMarcas marcas={marcas} />
+        </div>
       </DialogContent>
     </Dialog>
+  );
+}
+
+// Lista para corrigir a escrita das marcas: na janela de Produtos e em Configurações › Marcas.
+export function ListaMarcas({ marcas }: { marcas: { id: string; nome: string }[] }) {
+  if (!marcas.length) return <p className="text-sm text-muted-foreground">Nenhuma marca cadastrada ainda.</p>;
+  return (
+    <ul className="space-y-3">
+      {marcas.map((m) => (
+        <li key={m.id}>
+          <RenomearMarca marca={m} />
+        </li>
+      ))}
+    </ul>
   );
 }

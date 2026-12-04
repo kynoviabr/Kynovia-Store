@@ -132,6 +132,27 @@ function EnvioLogo({ tenantId, atual }: { tenantId: string; atual: string | null
 
 export function EtapaDados({ loja }: { loja: Tables<"lojas"> }) {
   const [estado, acao] = useActionState(salvarDadosLoja, inicial);
+  return (
+    <FormularioDadosLoja loja={loja} estado={estado} acao={acao}>
+      <Rodape etapa={2}>
+        <BotaoEnviar>Salvar e continuar</BotaoEnviar>
+      </Rodape>
+    </FormularioDadosLoja>
+  );
+}
+
+// Formulário dos dados da loja: no assistente inicial e em Configurações › Dados da loja.
+export function FormularioDadosLoja({
+  loja,
+  estado,
+  acao,
+  children,
+}: {
+  loja: Tables<"lojas">;
+  estado: EstadoFormulario;
+  acao: (dados: FormData) => void;
+  children: ReactNode;
+}) {
   const v = (campo: keyof Tables<"lojas">) => estado.valores?.[campo] ?? (loja[campo] as string | null) ?? "";
   const [tipo, setTipo] = useState(v("tipo_documento") || "cpf");
   // Controlado: o reset do formulário pelo React 19 não apaga a escolha.
@@ -140,7 +161,7 @@ export function EtapaDados({ loja }: { loja: Tables<"lojas"> }) {
 
   return (
     <form action={acao} className="space-y-5" noValidate>
-      <MensagemFormulario estado={estado.erro ? estado : undefined} />
+      <MensagemFormulario estado={estado.erro || estado.sucesso ? estado : undefined} />
       <CampoTexto id="nome" rotulo="Nome da loja" obrigatorio defaultValue={v("nome")} erro={e.nome} />
 
       <fieldset className="space-y-2">
@@ -197,9 +218,7 @@ export function EtapaDados({ loja }: { loja: Tables<"lojas"> }) {
 
       <EnvioLogo tenantId={loja.tenant_id} atual={loja.logo_path} />
 
-      <Rodape etapa={2}>
-        <BotaoEnviar>Salvar e continuar</BotaoEnviar>
-      </Rodape>
+      {children}
     </form>
   );
 }
@@ -245,6 +264,29 @@ export function EtapaEquipe({ convites }: { convites: ConviteLinha[] }) {
 // 5. E-mail de envio
 export function EtapaEmail({ remetente, resposta }: { remetente: string; resposta: string }) {
   const [estado, acao] = useActionState(salvarEmail, inicial);
+  return (
+    <FormularioEmailLoja remetente={remetente} resposta={resposta} estado={estado} acao={acao}>
+      <Rodape etapa={5}>
+        <BotaoEnviar>Salvar e continuar</BotaoEnviar>
+      </Rodape>
+    </FormularioEmailLoja>
+  );
+}
+
+// Formulário do e-mail da loja: no assistente inicial e em Configurações › E-mail.
+export function FormularioEmailLoja({
+  remetente,
+  resposta,
+  estado,
+  acao,
+  children,
+}: {
+  remetente: string;
+  resposta: string;
+  estado: EstadoFormulario;
+  acao: (dados: FormData) => void;
+  children: ReactNode;
+}) {
   const e = estado.campos ?? {};
   return (
     <form action={acao} className="space-y-5" noValidate>
@@ -252,7 +294,7 @@ export function EtapaEmail({ remetente, resposta }: { remetente: string; respost
         Os e-mails de recibo e convite saem pelo domínio da Kynovia, com o nome da sua loja como remetente. As
         respostas dos clientes vão para o e-mail de resposta.
       </Aviso>
-      <MensagemFormulario estado={estado.erro ? estado : undefined} />
+      <MensagemFormulario estado={estado.erro || estado.sucesso ? estado : undefined} />
       <CampoTexto
         id="remetente_nome"
         rotulo="Nome do remetente"
@@ -269,9 +311,7 @@ export function EtapaEmail({ remetente, resposta }: { remetente: string; respost
         defaultValue={estado.valores?.email_resposta ?? resposta}
         erro={e.email_resposta}
       />
-      <Rodape etapa={5}>
-        <BotaoEnviar>Salvar e continuar</BotaoEnviar>
-      </Rodape>
+      {children}
     </form>
   );
 }

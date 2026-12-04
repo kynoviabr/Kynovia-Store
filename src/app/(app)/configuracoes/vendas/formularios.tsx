@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { BotaoEnviar, CampoTexto, MensagemFormulario, type EstadoFormulario } from "@/components/formulario";
-import { configurarPdv, definirPin } from "../actions";
+import { configurarPdv, definirPin } from "@/app/(app)/pdv/actions";
 
 export function FormularioConfiguracao({ limite, prazo, formas }: { limite: number; prazo: number; formas: { id: string; nome: string; taxa: number; tipo: string }[] }) {
   const [estado, acao] = useActionState(configurarPdv, {} as EstadoFormulario);

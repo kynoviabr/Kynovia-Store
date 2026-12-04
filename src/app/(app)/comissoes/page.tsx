@@ -65,7 +65,7 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/comissoes"
           </form>
           {dono && (
             <Button asChild variant="outline" className="h-9">
-              <Link href="/comissoes/vendedores">
+              <Link href="/configuracoes/vendedores">
                 <Users aria-hidden />
                 Vendedores
               </Link>

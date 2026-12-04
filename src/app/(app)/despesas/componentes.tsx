@@ -354,14 +354,21 @@ export function Categorias({ categorias }: { categorias: Categoria[] }) {
           <DialogTitle className="font-heading">Categorias de despesa</DialogTitle>
           <DialogDescription>O grupo decide onde a categoria aparece no DRE.</DialogDescription>
         </DialogHeader>
-        <div className="space-y-3">
-          {categorias.map((c) => (
-            <LinhaCategoria key={`${c.id}-${c.nome}-${c.grupo}-${c.ativa}`} categoria={c} />
-          ))}
-          <LinhaCategoria key={`nova-${categorias.length}`} />
-        </div>
+        <ListaCategorias categorias={categorias} />
       </DialogContent>
     </Dialog>
+  );
+}
+
+// Categorias de despesa com a linha para criar uma nova: na janela de Despesas e em Configurações › Categorias.
+export function ListaCategorias({ categorias }: { categorias: Categoria[] }) {
+  return (
+    <div className="space-y-3">
+      {categorias.map((c) => (
+        <LinhaCategoria key={`${c.id}-${c.nome}-${c.grupo}-${c.ativa}`} categoria={c} />
+      ))}
+      <LinhaCategoria key={`nova-${categorias.length}`} />
+    </div>
   );
 }
 

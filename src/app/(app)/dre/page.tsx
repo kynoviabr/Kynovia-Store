@@ -100,7 +100,7 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/dre">["sea
     { rotulo: "Receita líquida", texto: "Receita líquida", a: a.receita_liquida, b: b.receita_liquida, tipo: "total" },
     { rotulo: "(−) Custo das mercadorias vendidas", texto: "Custo das mercadorias vendidas", a: a.cmv, b: b.cmv, tipo: "menos" },
     { rotulo: "Lucro bruto", texto: "Lucro bruto", a: a.lucro_bruto, b: b.lucro_bruto, tipo: "total" },
-    { rotulo: "(−) Taxas da maquininha", texto: "Taxas da maquininha", a: a.taxas, b: b.taxas, tipo: "menos", link: "/pdv/configuracao" },
+    { rotulo: "(−) Taxas da maquininha", texto: "Taxas da maquininha", a: a.taxas, b: b.taxas, tipo: "menos", link: "/configuracoes/vendas" },
     { rotulo: "(−) Comissões", texto: "Comissões", a: a.comissoes, b: b.comissoes, tipo: "menos", link: `/comissoes?mes=${mes}` },
     { rotulo: "(−) Perdas", texto: "Perdas", a: a.perdas, b: b.perdas, tipo: "menos", link: "/estoque/perdas?aba=aprovada" },
     { rotulo: "(±) Diferença de estoque", texto: "Diferença de estoque", a: a.diferenca_estoque, b: b.diferenca_estoque, tipo: "menos", link: "/estoque/contagens" },

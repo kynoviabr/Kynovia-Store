@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { AlertCircle, Loader2 } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
-import { ativarFormaPagamento } from "../actions";
+import { ativarFormaPagamento } from "@/app/(app)/pdv/actions";
 
 const AJUDA: Record<string, string> = {
   fiado: "O cliente leva agora e paga depois. Exige cliente com telefone na venda.",

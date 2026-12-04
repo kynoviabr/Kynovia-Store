@@ -5,6 +5,7 @@ import { EstadoCarregando, SemPermissao } from "@/components/estados";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { exigirLoja } from "@/lib/sessao";
 import { criarClienteServidor } from "@/lib/supabase/server";
+import { FormasPagamento } from "./formas";
 import { FormularioConfiguracao, FormularioPin } from "./formularios";
 
 export default function PaginaConfiguracaoPdv() {
@@ -16,7 +17,7 @@ export default function PaginaConfiguracaoPdv() {
       </Link>
       <header>
         <h1 className="text-2xl">Configuração do PDV</h1>
-        <p className="text-sm text-muted-foreground">Limite de desconto, taxas da maquininha e PIN de liberação.</p>
+        <p className="text-sm text-muted-foreground">Formas de pagamento, limite de desconto, taxas da maquininha e PIN de liberação.</p>
       </header>
       <Suspense fallback={<EstadoCarregando linhas={4} />}>
         <Conteudo />
@@ -31,11 +32,22 @@ async function Conteudo() {
   const supabase = await criarClienteServidor();
   const [{ data: loja }, { data: formas }, { data: temPin }] = await Promise.all([
     supabase.from("lojas").select("limite_desconto, prazo_troca").maybeSingle(),
-    supabase.from("formas_pagamento").select("id, nome, tipo, taxa").eq("ativa", true).order("criada_em"),
+    supabase.from("formas_pagamento").select("id, nome, tipo, taxa, ativa").order("criada_em"),
     supabase.rpc("tenho_pin"),
   ]);
   return (
     <>
+      {sessao.papel === "dono" && (
+        <Card className="shadow-card">
+          <CardHeader>
+            <CardTitle className="font-heading text-base">Formas de pagamento</CardTitle>
+            <CardDescription>O que o caixa pode receber no PDV. Desligar uma forma não muda as vendas já feitas.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <FormasPagamento formas={(formas ?? []).map((f) => ({ id: f.id, nome: f.nome, tipo: f.tipo, ativa: f.ativa }))} />
+          </CardContent>
+        </Card>
+      )}
       {sessao.papel === "dono" && (
         <Card className="shadow-card">
           <CardHeader>
@@ -45,7 +57,7 @@ async function Conteudo() {
             <FormularioConfiguracao
               limite={Number(loja?.limite_desconto ?? 10)}
               prazo={loja?.prazo_troca ?? 30}
-              formas={(formas ?? []).map((f) => ({ ...f, taxa: Number(f.taxa) }))}
+              formas={(formas ?? []).filter((f) => f.ativa).map((f) => ({ ...f, taxa: Number(f.taxa) }))}
             />
           </CardContent>
         </Card>

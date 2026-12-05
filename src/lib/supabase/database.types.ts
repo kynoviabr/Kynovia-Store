@@ -1396,7 +1396,7 @@ isOneToOne: false
             }[]
                            },
 "buscar_estoque":
-{ Args: { "p_inicio"?: number,"p_limite"?: number,"p_marca"?: string,"p_situacao"?: string,"p_termo"?: string,"p_tipo"?: string }; Returns: {
+{ Args: { "p_genero"?: string,"p_inicio"?: number,"p_limite"?: number,"p_marca"?: string,"p_situacao"?: string,"p_termo"?: string,"p_tipo"?: string }; Returns: {
               "ativo": boolean,"codigo": string,"custo": number,"ean": string,"marca": string,"minimo": number,"produto": string,"produto_id": string,"quantidade": number,"saldos": Json,"total": number,"variacao": string,"variacao_id": string
             }[]
                            },

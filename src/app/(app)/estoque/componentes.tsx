@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { TIPOS } from "@/lib/catalogo";
+import { GENEROS, TIPOS } from "@/lib/catalogo";
 import { descreverVariacao, SITUACOES_ESTOQUE, type VariacaoEncontrada } from "@/lib/estoque";
 import { buscarVariacoes } from "./actions";
 import { FormularioFiltro } from "@/components/formulario-filtro";
@@ -113,16 +113,18 @@ export function FiltrosEstoque({
   termo,
   marca,
   tipo,
+  genero,
   situacao,
   marcas,
 }: {
   termo: string;
   marca: string;
   tipo: string;
+  genero: string;
   situacao: string;
   marcas: { id: string; nome: string }[];
 }) {
-  const [valores, setValores] = useState({ marca: marca || TODOS, tipo: tipo || TODOS, situacao: situacao || TODOS });
+  const [valores, setValores] = useState({ marca: marca || TODOS, tipo: tipo || TODOS, genero: genero || TODOS, situacao: situacao || TODOS });
   return (
     <FormularioFiltro action="/estoque" className="grid grid-cols-2 items-end gap-3 rounded-xl border bg-card px-4 py-3 shadow-card sm:flex sm:flex-wrap" role="search">
       <div className="col-span-2 space-y-1.5 sm:min-w-60 sm:flex-1">
@@ -167,6 +169,23 @@ export function FiltrosEstoque({
         </Select>
       </div>
       <div className="space-y-1.5">
+        <Label htmlFor="filtro-genero">Gênero</Label>
+        <input type="hidden" name="genero" value={valores.genero === TODOS ? "" : valores.genero} />
+        <Select value={valores.genero} onValueChange={(v) => setValores((s) => ({ ...s, genero: v }))}>
+          <SelectTrigger id="filtro-genero" className="h-9 w-40 max-sm:w-full">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value={TODOS}>Todos</SelectItem>
+            {Object.entries(GENEROS).map(([codigo, nome]) => (
+              <SelectItem key={codigo} value={codigo}>
+                {nome}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+      <div className="space-y-1.5">
         <Label htmlFor="filtro-situacao">Situação</Label>
         <input type="hidden" name="situacao" value={valores.situacao === TODOS ? "" : valores.situacao} />
         <Select value={valores.situacao} onValueChange={(v) => setValores((s) => ({ ...s, situacao: v }))}>
@@ -185,7 +204,7 @@ export function FiltrosEstoque({
       <Button type="submit" variant="outline" className="h-9">
         Buscar
       </Button>
-      {(termo || marca || tipo || situacao) && (
+      {(termo || marca || tipo || genero || situacao) && (
         <Button asChild variant="ghost" className="h-9">
           <Link href="/estoque">Limpar</Link>
         </Button>

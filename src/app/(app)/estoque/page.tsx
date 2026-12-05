@@ -6,7 +6,7 @@ import { EstadoCarregando, EstadoErro, EstadoVazio } from "@/components/estados"
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { TIPOS } from "@/lib/catalogo";
+import { GENEROS, TIPOS } from "@/lib/catalogo";
 import { SITUACOES_ESTOQUE } from "@/lib/estoque";
 import { formatarMoeda } from "@/lib/formatos";
 import { exigirLoja } from "@/lib/sessao";
@@ -50,6 +50,7 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Busca> }) {
   const termo = primeiro(busca.q).slice(0, 100);
   const marca = primeiro(busca.marca);
   const tipo = primeiro(busca.tipo);
+  const genero = primeiro(busca.genero) in GENEROS ? primeiro(busca.genero) : "";
   const situacao = primeiro(busca.situacao);
   const pagina = Math.max(1, Number(primeiro(busca.pagina)) || 1);
 
@@ -59,6 +60,7 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Busca> }) {
       p_termo: termo || undefined,
       p_marca: /^[0-9a-f-]{36}$/i.test(marca) ? marca : undefined,
       p_tipo: tipo in TIPOS ? tipo : undefined,
+      p_genero: genero || undefined,
       p_situacao: situacao in SITUACOES_ESTOQUE ? situacao : "todos",
       p_limite: POR_PAGINA,
       p_inicio: (pagina - 1) * POR_PAGINA,
@@ -73,12 +75,13 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Busca> }) {
   // O caixa vê só a coluna do local que vende.
   const colunas = locais.filter((l) => l.ativo && (gestao || l.vende));
   const r = resumo.data;
-  const filtrando = Boolean(termo || marca || tipo || situacao);
+  const filtrando = Boolean(termo || marca || tipo || genero || situacao);
   const parametros = (n: number) => {
     const p = new URLSearchParams();
     if (termo) p.set("q", termo);
     if (marca) p.set("marca", marca);
     if (tipo) p.set("tipo", tipo);
+    if (genero) p.set("genero", genero);
     if (situacao) p.set("situacao", situacao);
     p.set("pagina", String(n));
     return `/estoque?${p}`;
@@ -175,7 +178,7 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Busca> }) {
         </div>
       )}
 
-      <FiltrosEstoque termo={termo} marca={marca} tipo={tipo} situacao={situacao} marcas={marcas.map((m) => ({ id: m.id, nome: m.nome }))} />
+      <FiltrosEstoque termo={termo} marca={marca} tipo={tipo} genero={genero} situacao={situacao} marcas={marcas.map((m) => ({ id: m.id, nome: m.nome }))} />
 
       {lista.error || erroLocais ? (
         <EstadoErro titulo="Não foi possível carregar o estoque." />

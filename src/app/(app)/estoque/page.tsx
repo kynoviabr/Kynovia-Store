@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { AlertTriangle, ArrowRight, Boxes, ClipboardList, Info, MapPin, PackagePlus, PackageX, TrendingDown, Wallet } from "lucide-react";
+import { Paginacao } from "@/components/paginacao";
 import { Indicador } from "@/components/indicador";
 import { EstadoCarregando, EstadoErro, EstadoVazio } from "@/components/estados";
 import { Badge } from "@/components/ui/badge";
@@ -185,7 +186,7 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Busca> }) {
       ) : (
         <div className="overflow-hidden rounded-xl border bg-card shadow-card">
           <div className="px-2 py-1">
-            <Table>
+            <Table fixo>
               <TableHeader>
                 <TableRow>
                   <TableHead>Produto</TableHead>
@@ -258,31 +259,22 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Busca> }) {
               </TableBody>
             </Table>
           </div>
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t bg-subtle/40 px-4 py-3 text-sm text-muted-foreground">
-            <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <span className="tabular-nums">
-                {total} {total === 1 ? "produto" : "produtos"}
-              </span>
-              {sessao.papel === "dono" && (
-                <Link href="/configuracoes/locais" className="inline-flex items-center gap-1 hover:text-foreground">
-                  <MapPin className="size-3.5" aria-hidden />
-                  Gerenciar locais
-                </Link>
-              )}
-            </span>
-              {total > POR_PAGINA && (
-                <div className="flex items-center gap-2">
-                  <Button asChild variant="outline" size="sm">
-                    {pagina > 1 ? <Link href={parametros(pagina - 1)}>Anterior</Link> : <span>Anterior</span>}
-                  </Button>
-                  <span>
-                    Página {pagina} de {Math.ceil(total / POR_PAGINA)}
-                  </span>
-                  <Button asChild variant="outline" size="sm">
-                    {pagina * POR_PAGINA < total ? <Link href={parametros(pagina + 1)}>Próxima</Link> : <span>Próxima</span>}
-                  </Button>
-                </div>
-              )}
+          <div className="border-t bg-subtle/40 px-4 py-3">
+            <Paginacao
+              pagina={pagina}
+              porPagina={POR_PAGINA}
+              total={total}
+              href={parametros}
+              nome={["produto", "produtos"]}
+              extra={
+                sessao.papel === "dono" && (
+                  <Link href="/configuracoes/locais" className="inline-flex items-center gap-1 hover:text-foreground">
+                    <MapPin className="size-3.5" aria-hidden />
+                    Gerenciar locais
+                  </Link>
+                )
+              }
+            />
           </div>
         </div>
       )}

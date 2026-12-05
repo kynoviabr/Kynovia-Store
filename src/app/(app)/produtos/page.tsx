@@ -1,6 +1,8 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { FileSpreadsheet, Gift, ImageOff, Info, Plus } from "lucide-react";
+import { FileSpreadsheet, Gift, Plus } from "lucide-react";
+import { Paginacao } from "@/components/paginacao";
+import { SemFoto } from "@/components/sem-foto";
 import { EstadoCarregando, EstadoErro, EstadoVazio } from "@/components/estados";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -39,7 +41,7 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Busca> }) {
   const pagina = Math.max(1, Number(primeiro(busca.pagina)) || 1);
 
   const supabase = await criarClienteServidor();
-  const [lista, { marcas }, { data: loja }] = await Promise.all([
+  const [lista, { marcas }] = await Promise.all([
     supabase.rpc("buscar_catalogo", {
       p_termo: termo || undefined,
       p_marca: /^[0-9a-f-]{36}$/i.test(marca) ? marca : undefined,
@@ -49,7 +51,6 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Busca> }) {
       p_inicio: (pagina - 1) * POR_PAGINA,
     }),
     carregarMarcas(),
-    supabase.from("lojas").select("estado").maybeSingle(),
   ]);
 
   const produtos = lista.data ?? [];
@@ -100,18 +101,6 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Busca> }) {
         )}
       </header>
 
-      {loja?.estado === "configurando" && sessao.papel === "dono" && (
-        <div className="flex items-start gap-2 rounded-xl border border-info/20 bg-info-bg px-4 py-3 text-sm">
-          <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
-          <p>
-            A loja ainda está em configuração.{" "}
-            <Link href="/onboarding?etapa=6" className="font-medium underline">
-              Voltar para o assistente
-            </Link>
-          </p>
-        </div>
-      )}
-
       <FiltrosProdutos
         termo={termo}
         marca={marca}
@@ -157,7 +146,7 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Busca> }) {
       ) : (
         <Card className="shadow-card">
           <CardContent>
-            <Table>
+            <Table fixo>
               <TableHeader>
                 <TableRow>
                   <TableHead className="w-14">
@@ -176,12 +165,12 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Busca> }) {
                   return (
                     <TableRow key={p.id}>
                       <TableCell>
-                        <div className="flex size-10 items-center justify-center overflow-hidden rounded-md border bg-subtle">
+                        <div className="flex size-10 items-center justify-center overflow-hidden rounded-lg border">
                           {foto ? (
                             // eslint-disable-next-line @next/next/no-img-element
                             <img src={foto} alt="" className="size-full object-cover" />
                           ) : (
-                            <ImageOff className="size-4 text-texto-suave" aria-hidden />
+                            <SemFoto tipo={p.tipo} />
                           )}
                         </div>
                       </TableCell>
@@ -235,23 +224,8 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Busca> }) {
                 })}
               </TableBody>
             </Table>
-            <div className="mt-4 flex items-center justify-between text-sm text-muted-foreground">
-              <span>
-                {total} {total === 1 ? "produto" : "produtos"}
-              </span>
-              {total > POR_PAGINA && (
-                <div className="flex items-center gap-2">
-                  <Button asChild variant="outline" size="sm" disabled={pagina <= 1}>
-                    {pagina > 1 ? <Link href={parametros(pagina - 1)}>Anterior</Link> : <span>Anterior</span>}
-                  </Button>
-                  <span>
-                    Página {pagina} de {Math.ceil(total / POR_PAGINA)}
-                  </span>
-                  <Button asChild variant="outline" size="sm">
-                    {pagina * POR_PAGINA < total ? <Link href={parametros(pagina + 1)}>Próxima</Link> : <span>Próxima</span>}
-                  </Button>
-                </div>
-              )}
+            <div className="mt-4">
+              <Paginacao pagina={pagina} porPagina={POR_PAGINA} total={total} href={parametros} nome={["produto", "produtos"]} />
             </div>
           </CardContent>
         </Card>

@@ -1454,6 +1454,9 @@ isOneToOne: false
 "carrinhos_enviados":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"central_atencao":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "checklist_ativacao":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },

@@ -184,6 +184,21 @@ select is((select (j -> 'atencao' -> 'fiados_vencidos' ->> 'valor')::numeric fro
 select is((select (j -> 'atencao' ->> 'abaixo_minimo')::int from p), 0, 'R tem 2 na loja e 4 no depósito: 6, acima do mínimo 5');
 select is((select j -> 'top_produtos' -> 0 ->> 'variacao_id' from p), testes.t('vM1'), 'mais vendido do mês por valor');
 
+-- Central de atenção da barra superior: as mesmas contagens do painel, em versão leve.
+select is((public.central_atencao() ->> 'perdas_pendentes')::int, 1, 'central: perda pendente');
+select is((public.central_atencao() -> 'contas_vencidas' ->> 'valor')::numeric, 150.00, 'central: conta vencida');
+select is((public.central_atencao() -> 'fiados_vencidos' ->> 'quantidade')::int, 1, 'central: fiado vencido');
+select is((public.central_atencao() ->> 'abaixo_minimo')::int, 0, 'central: nada abaixo do mínimo');
+select ok(public.central_atencao() -> 'caixa_esquecido' = 'null'::jsonb, 'central: caixa aberto hoje não está esquecido');
+select testes.entrar(testes.v('caixa1'), testes.v('t1'));
+select is((public.central_atencao() -> 'fiados_vencidos' ->> 'quantidade')::int, 1, 'central do caixa: fiado vencido');
+select ok(not (public.central_atencao() ? 'perdas_pendentes'), 'central do caixa: sem perdas pendentes');
+select ok(not (public.central_atencao() ? 'contas_vencidas'), 'central do caixa: sem contas da loja');
+select testes.entrar(testes.v('dono2'), testes.v('t2'));
+select is((public.central_atencao() -> 'fiados_vencidos' ->> 'quantidade')::int, 0, 'central do outro tenant: sem fiados da loja 1');
+select is((public.central_atencao() ->> 'perdas_pendentes')::int, 0, 'central do outro tenant: sem perdas da loja 1');
+select testes.entrar(testes.v('dono1'), testes.v('t1'));
+
 -- Resolver: aprovar a perda, pagar a conta vencida e receber o fiado. Os itens somem.
 select public.decidir_perda((select id from public.perdas where variacao_id = testes.v('vX1')), true);
 select public.pagar_despesa('00000000-0000-0000-0000-00000000d001', 150, testes.hoje(), testes.v('pix'));
@@ -256,6 +271,7 @@ select is((select count(*)::int from public.sugestao_reposicao(30)), 0, 'reposi�
 select testes.sair();
 set local role anon;
 select throws_ok($$ select public.painel() $$, '42501', NULL, 'anon não vê o painel');
+select throws_ok($$ select public.central_atencao() $$, '42501', NULL, 'anon não vê a central de atenção');
 select throws_ok($$ select * from public.sugestao_reposicao(30) $$, '42501', NULL, 'anon não vê a reposição');
 reset role;
 

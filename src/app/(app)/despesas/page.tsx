@@ -1,5 +1,7 @@
 import { Suspense } from "react";
 import { AlertTriangle, CalendarClock, CheckCircle2, Repeat } from "lucide-react";
+import { CabecalhoOrdenavel } from "@/components/cabecalho-ordenavel";
+import { lerOrdem, ordenar } from "@/lib/ordenacao";
 import { Abas } from "@/components/abas";
 import { EstadoCarregando, EstadoErro, EstadoVazio, SemPermissao } from "@/components/estados";
 import { Badge } from "@/components/ui/badge";
@@ -30,6 +32,8 @@ export default function PaginaDespesas({ searchParams }: PageProps<"/despesas">)
     </div>
   );
 }
+
+const COLUNAS = ["data", "descricao", "categoria", "valor"] as const;
 
 async function Conteudo({ searchParams }: { searchParams: PageProps<"/despesas">["searchParams"] }) {
   const sessao = await exigirLoja();
@@ -70,7 +74,14 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/despesas">
   const grupoCat = Object.fromEntries(cats.map((c) => [c.id, c.grupo]));
   const nomeForma = Object.fromEntries((formas ?? []).map((f) => [f.id, f.nome]));
   type Linha = { id: string; categoria_id: string; descricao: string; valor_previsto: number; valor_pago?: number | null; vencimento?: string | null; data_pagamento?: string | null; forma_id?: string | null; sangria_id?: number | null };
-  const despesas = (aba === "recorrentes" ? [] : (lista.data ?? [])) as Linha[];
+  const ordem = lerOrdem(busca, COLUNAS, { coluna: "data", dir: aba === "pagas" ? "desc" : "asc" });
+  const despesas = ordenar((aba === "recorrentes" ? [] : (lista.data ?? [])) as Linha[], ordem, {
+    data: (d) => (aba === "pagas" ? d.data_pagamento : d.vencimento),
+    descricao: (d) => d.descricao,
+    categoria: (d) => nomeCat[d.categoria_id],
+    valor: (d) => Number(aba === "pagas" ? d.valor_pago : d.valor_previsto),
+  });
+  const cab = { ordem, caminho: "/despesas", busca };
   const total = despesas.reduce((s, d) => s + Number(aba === "pagas" ? d.valor_pago : d.valor_previsto), 0);
   const vencidas = aba === "a_pagar" ? despesas.filter((d) => (d.vencimento ?? "") < hoje).length : 0;
 
@@ -165,14 +176,14 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/despesas">
       ) : (
         <Card className="shadow-card">
           <CardContent>
-            <Table>
+            <Table fixo>
               <TableHeader>
                 <TableRow>
-                  <TableHead>{aba === "pagas" ? "Pago em" : "Vencimento"}</TableHead>
-                  <TableHead>Descrição</TableHead>
-                  <TableHead>Categoria</TableHead>
+                  <CabecalhoOrdenavel coluna="data" rotulo={aba === "pagas" ? "Pago em" : "Vencimento"} {...cab} />
+                  <CabecalhoOrdenavel coluna="descricao" rotulo="Descrição" {...cab} />
+                  <CabecalhoOrdenavel coluna="categoria" rotulo="Categoria" {...cab} />
                   {aba === "pagas" && <TableHead>Forma</TableHead>}
-                  <TableHead className="text-right">Valor</TableHead>
+                  <CabecalhoOrdenavel coluna="valor" rotulo="Valor" inicio="desc" direita {...cab} />
                   <TableHead className="text-right">
                     <span className="sr-only">Ações</span>
                   </TableHead>

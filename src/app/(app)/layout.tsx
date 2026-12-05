@@ -3,7 +3,10 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { NOMES_PAPEL } from "@/lib/formatos";
 import { exigirLoja } from "@/lib/sessao";
 import { criarClienteServidor } from "@/lib/supabase/server";
+import { carregarAtencao, itensAtencao } from "@/lib/atencao";
+import { BuscaGlobal } from "./busca/busca-global";
 import { Casca } from "./casca";
+import { CentralAtencao } from "./central-atencao";
 import { MenuConta } from "./menu-conta";
 import { Navegacao } from "./navegacao";
 
@@ -31,19 +34,18 @@ export default function LayoutApp({ children }: LayoutProps<"/">) {
 async function Conta() {
   const sessao = await exigirLoja();
   const supabase = await criarClienteServidor();
-  const { data: loja } = await supabase.from("lojas").select("nome").maybeSingle();
-  return <MenuConta email={sessao.email ?? ""} papel={NOMES_PAPEL[sessao.papel]} loja={loja?.nome ?? "Minha loja"} gestao={sessao.papel !== "caixa"} />;
+  const [{ data: loja }, atencao] = await Promise.all([supabase.from("lojas").select("nome").maybeSingle(), carregarAtencao()]);
+  return (
+    <>
+      <BuscaGlobal gestao={sessao.papel !== "caixa"} />
+      <CentralAtencao itens={atencao ? itensAtencao(atencao) : null} />
+      <MenuConta email={sessao.email ?? ""} papel={NOMES_PAPEL[sessao.papel]} loja={loja?.nome ?? "Minha loja"} gestao={sessao.papel !== "caixa"} />
+    </>
+  );
 }
 
+// Contadores do menu vêm da mesma consulta do sino de avisos (carregarAtencao usa cache por acesso).
 async function NavegacaoComDados() {
-  const sessao = await exigirLoja();
-  const supabase = await criarClienteServidor();
-  const hoje = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
-  const vencidos = supabase.from("fiados").select("id", { count: "exact", head: true }).eq("estado", "aberto").lt("vencimento", hoje);
-  if (sessao.papel === "caixa") return <Navegacao papel="caixa" vencidos={(await vencidos).count ?? 0} />;
-  const [{ count }, { count: fiados }] = await Promise.all([
-    supabase.from("perdas").select("id", { count: "exact", head: true }).eq("estado", "pendente"),
-    vencidos,
-  ]);
-  return <Navegacao pendentes={count ?? 0} vencidos={fiados ?? 0} papel={sessao.papel} />;
+  const [sessao, a] = await Promise.all([exigirLoja(), carregarAtencao()]);
+  return <Navegacao pendentes={a?.perdas_pendentes ?? 0} vencidos={a?.fiados_vencidos.quantidade ?? 0} papel={sessao.papel} />;
 }

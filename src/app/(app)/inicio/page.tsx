@@ -5,7 +5,6 @@ import {
   AlertTriangle,
   ArrowRight,
   CheckCircle2,
-  Clock,
   PackageMinus,
   PackageSearch,
   Receipt,
@@ -18,6 +17,11 @@ import {
   CalendarDays,
   Coins,
   Landmark,
+  CreditCard,
+  Package,
+  Store,
+  Users,
+  Warehouse,
   type LucideIcon,
 } from "lucide-react";
 import { EstadoCarregando, EstadoErro, EstadoVazio } from "@/components/estados";
@@ -25,6 +29,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { itensAtencao, type ItemAtencao as ItemBase } from "@/lib/atencao";
 import { MOTIVOS_PERDA } from "@/lib/estoque";
 import { formatarDataHora, formatarMoeda } from "@/lib/formatos";
 import { formatarPct, hojeSP, somarDias, variacaoPct, type Painel, type PainelCaixa } from "@/lib/painel";
@@ -70,14 +75,22 @@ async function Conteudo() {
 
   // Ao abrir o painel no mês novo, as recorrentes geram a conta do mês (regra do M7).
   await supabase.rpc("gerar_recorrentes");
-  const [{ data, error }, { data: uso }] = await Promise.all([supabase.rpc("painel"), supabase.rpc("uso_email")]);
+  const [{ data, error }, { data: uso }, { data: checklist }, { count: vendas }] = await Promise.all([
+    supabase.rpc("painel"),
+    supabase.rpc("uso_email"),
+    supabase.rpc("checklist_ativacao"),
+    supabase.from("vendas").select("id", { count: "exact", head: true }).limit(1),
+  ]);
   if (error || !data) return <EstadoErro titulo="Não foi possível montar o painel." />;
+  const c = checklist as Checklist | null;
+  const passos = c
+    ? montarPassos({ c, ativa: loja.estado === "ativo", vendeu: (vendas ?? 0) > 0, dono: sessao.papel === "dono" })
+    : null;
   return (
     <PainelDono
       nome={loja.nome}
-      configurando={loja.estado !== "ativo"}
-      dono={sessao.papel === "dono"}
       p={data as unknown as Painel}
+      passos={passos}
       email={(uso as { usados: number; limite: number } | null) ?? null}
     />
   );
@@ -119,19 +132,24 @@ function Numero({ rotulo, valor, detalhe, icone, children }: { rotulo: string; v
   );
 }
 
-type ItemAtencao = { chave: string; icone: typeof Clock; texto: ReactNode; href: string; acao: string; grave?: boolean };
+type ItemAtencao = { chave: string; icone: LucideIcon; texto: ReactNode; href: string; acao: string; grave?: boolean };
+const ICONES_ATENCAO: Record<ItemBase["chave"], LucideIcon> = {
+  caixa: Wallet,
+  contas: Receipt,
+  fiados: UserRound,
+  perdas: PackageMinus,
+  minimo: PackageSearch,
+};
 
 function PainelDono({
   nome,
-  configurando,
-  dono,
   p,
+  passos,
   email,
 }: {
   nome: string;
-  configurando: boolean;
-  dono: boolean;
   p: Painel;
+  passos: Passo[] | null;
   email: { usados: number; limite: number } | null;
 }) {
   const hoje = hojeSP();
@@ -139,40 +157,23 @@ function PainelDono({
   const a = p.atencao;
   const n = (x: number, um: string, varios: string) => `${x} ${x === 1 ? um : varios}`;
 
-  const itens: ItemAtencao[] = [];
-  if (p.checklist && !p.checklist.completo)
-    itens.push({ chave: "config", icone: Clock, texto: "A configuração da loja não terminou.", href: "/onboarding", acao: dono ? "Continuar" : "Ver" });
-  if (p.caixa?.esquecido)
-    itens.push({ chave: "caixa", icone: Wallet, texto: `Caixa aberto desde ${formatarDataHora(p.caixa.aberto_em)}, sem fechamento.`, href: "/caixa", acao: "Fechar caixa", grave: true });
-  if (a.perdas_pendentes > 0)
-    itens.push({ chave: "perdas", icone: PackageMinus, texto: `${n(a.perdas_pendentes, "perda aguardando", "perdas aguardando")} aprovação.`, href: "/estoque/perdas", acao: "Decidir" });
-  if (a.contas_vencidas.quantidade > 0)
-    itens.push({
-      chave: "vencidas",
-      icone: Receipt,
-      texto: `${n(a.contas_vencidas.quantidade, "conta vencida", "contas vencidas")}: ${formatarMoeda(Number(a.contas_vencidas.valor))}.`,
-      href: "/despesas",
-      acao: "Pagar",
-      grave: true,
-    });
+  // Mesmas regras do sino da barra superior (lib/atencao), mais os avisos que só o painel tem.
+  const itens: ItemAtencao[] = itensAtencao({
+    caixa_esquecido: p.caixa?.esquecido ? p.caixa.aberto_em : null,
+    fiados_vencidos: a.fiados_vencidos,
+    perdas_pendentes: a.perdas_pendentes,
+    contas_vencidas: a.contas_vencidas,
+    abaixo_minimo: a.abaixo_minimo,
+  }).map((i) => ({ ...i, icone: ICONES_ATENCAO[i.chave] }));
   if (a.contas_semana.quantidade > 0)
-    itens.push({
+    // Logo depois dos graves (caixa e contas vencidas), que vêm primeiro.
+    itens.splice(itens.filter((i) => i.grave).length, 0, {
       chave: "semana",
       icone: Receipt,
       texto: `${n(a.contas_semana.quantidade, "conta vence", "contas vencem")} nos próximos 7 dias: ${formatarMoeda(Number(a.contas_semana.valor))}.`,
       href: "/despesas",
       acao: "Ver contas",
     });
-  if (a.fiados_vencidos.quantidade > 0)
-    itens.push({
-      chave: "fiados",
-      icone: UserRound,
-      texto: `${n(a.fiados_vencidos.quantidade, "fiado vencido", "fiados vencidos")}: ${formatarMoeda(Number(a.fiados_vencidos.valor))} em aberto.`,
-      href: "/fiado?situacao=vencidos",
-      acao: "Ver clientes",
-    });
-  if (a.abaixo_minimo > 0)
-    itens.push({ chave: "minimo", icone: PackageSearch, texto: `${n(a.abaixo_minimo, "produto abaixo", "produtos abaixo")} do mínimo.`, href: "/relatorios?aba=recompra", acao: "Ver recompra" });
   if (a.sem_custo_mes > 0)
     itens.push({
       chave: "custo",
@@ -212,6 +213,8 @@ function PainelDono({
           </Button>
         </div>
       </header>
+
+      {passos && <PrimeirosPassos passos={passos} />}
 
       <dl className="grid grid-cols-2 gap-3 lg:grid-cols-5 [&>*:last-child]:col-span-2 lg:[&>*:last-child]:col-span-1">
         <Numero rotulo="Vendido hoje" icone={Wallet} valor={formatarMoeda(Number(p.hoje.total))}>
@@ -378,16 +381,82 @@ function PainelDono({
           </div>
         </>
       )}
-
-      {configurando && dono && (
-        <p className="text-sm text-muted-foreground">
-          A loja ainda está em configuração.{" "}
-          <Link href="/onboarding" className="font-medium underline">
-            Continuar configuração
-          </Link>
-        </p>
-      )}
     </>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Primeiros passos (docs/ux/modernizacao-ux-cx.md, Fase 2, item 10): substitui os avisos
+// repetidos de "loja em configuração" e some quando tudo estiver feito.
+// ---------------------------------------------------------------------------
+
+type Checklist = { caixa: boolean; forma_pagamento: boolean; produto: boolean; estoque_contado: boolean; completo: boolean };
+type Passo = { chave: string; texto: string; feito: boolean; href?: string; acao: string; icone: LucideIcon };
+
+function montarPassos({ c, ativa, vendeu, dono }: { c: Checklist; ativa: boolean; vendeu: boolean; dono: boolean }): Passo[] | null {
+  const passos: Passo[] = [
+    { chave: "produto", texto: "Cadastrar um produto com preço", feito: c.produto, href: "/produtos/novo", acao: "Cadastrar", icone: Package },
+    { chave: "estoque", texto: "Contar o estoque inicial", feito: c.estoque_contado, href: "/estoque/contagens", acao: "Contar", icone: Warehouse },
+    { chave: "pagamento", texto: "Ativar uma forma de pagamento", feito: c.forma_pagamento, href: dono ? "/configuracoes/vendas" : undefined, acao: "Ativar", icone: CreditCard },
+    { chave: "caixa", texto: "Convidar alguém para o caixa", feito: c.caixa, href: dono ? "/configuracoes/equipe" : undefined, acao: "Convidar", icone: Users },
+    { chave: "ativar", texto: "Ativar a loja", feito: ativa, href: dono ? "/onboarding?etapa=8" : undefined, acao: "Ativar", icone: Store },
+    { chave: "venda", texto: "Fazer a primeira venda", feito: vendeu, href: "/pdv", acao: "Abrir o PDV", icone: ShoppingCart },
+  ];
+  return passos.every((x) => x.feito) ? null : passos;
+}
+
+function PrimeirosPassos({ passos }: { passos: Passo[] }) {
+  const feitos = passos.filter((x) => x.feito).length;
+  const proximo = passos.find((x) => !x.feito)?.chave;
+  return (
+    <section aria-labelledby="primeiros-passos" className="rounded-xl border bg-card px-4 py-4 shadow-card sm:px-5">
+      <div className="flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <h2 id="primeiros-passos" className="font-heading text-base font-semibold tracking-tight">
+            Primeiros passos
+          </h2>
+          <p className="text-sm text-muted-foreground">O que falta para a loja vender com tudo certo.</p>
+        </div>
+        <p className="text-sm text-muted-foreground tabular-nums">
+          {feitos} de {passos.length} feitos
+        </p>
+      </div>
+      <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-subtle" role="progressbar" aria-valuemin={0} aria-valuemax={passos.length} aria-valuenow={feitos} aria-label="Progresso dos primeiros passos">
+        <div className="h-full rounded-full bg-primary transition-[width] duration-300" style={{ width: `${(feitos / passos.length) * 100}%` }} />
+      </div>
+      <ol className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+        {passos.map(({ chave, texto, feito, href, acao, icone: Icone }) => (
+          <li
+            key={chave}
+            className={[
+              "flex items-center gap-3 rounded-lg border px-3 py-2.5 text-sm",
+              feito ? "border-transparent bg-subtle/50 text-muted-foreground" : chave === proximo ? "border-primary/30 bg-primary/5" : "",
+            ].join(" ")}
+          >
+            <span
+              className={[
+                "flex size-7 shrink-0 items-center justify-center rounded-lg",
+                feito ? "bg-success-bg text-success" : chave === proximo ? "bg-primary text-primary-foreground" : "bg-subtle text-muted-foreground",
+              ].join(" ")}
+            >
+              {feito ? <CheckCircle2 className="size-[15px]" aria-hidden /> : <Icone className="size-[15px]" strokeWidth={1.75} aria-hidden />}
+            </span>
+            <span className={`min-w-0 flex-1 ${feito ? "line-through decoration-muted-foreground/40" : ""}`}>
+              {texto}
+              <span className="sr-only">{feito ? " (feito)" : " (pendente)"}</span>
+            </span>
+            {!feito &&
+              (href ? (
+                <Link href={href} className="shrink-0 text-xs font-medium text-primary hover:underline">
+                  {acao}
+                </Link>
+              ) : (
+                <span className="shrink-0 text-xs text-muted-foreground">Com o dono</span>
+              ))}
+          </li>
+        ))}
+      </ol>
+    </section>
   );
 }
 

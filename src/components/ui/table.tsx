@@ -3,11 +3,17 @@
 import * as React from "react"
 import { cn } from "cn"
 
-function Table({ className, ...props }: React.ComponentProps<"table">) {
+// fixo: o cabeçalho fica parado enquanto a lista rola (Fase 2, item 11). No desktop a tabela
+// ganha altura máxima e rola por dentro; no celular a página rola normalmente.
+function Table({ className, fixo, ...props }: React.ComponentProps<"table"> & { fixo?: boolean }) {
   return (
     <div
       data-slot="table-container"
-      className="relative w-full overflow-x-auto"
+      data-fixo={fixo ? "" : undefined}
+      className={cn(
+        "relative w-full overflow-x-auto",
+        fixo && "lg:max-h-[calc(100dvh-15rem)] lg:overflow-y-auto [&_thead]:sticky [&_thead]:top-0 [&_thead]:z-10 [&_thead]:bg-card [&_thead]:shadow-[inset_0_-1px_0_var(--color-border)] print:max-h-none print:overflow-visible"
+      )}
     >
       <table
         data-slot="table"

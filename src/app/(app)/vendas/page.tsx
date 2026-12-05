@@ -1,6 +1,8 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { Ban, Receipt, ShoppingBag, Wallet } from "lucide-react";
+import { CabecalhoOrdenavel } from "@/components/cabecalho-ordenavel";
+import { lerOrdem, ordenar } from "@/lib/ordenacao";
 import { Indicador } from "@/components/indicador";
 import { EstadoCarregando, EstadoErro, EstadoVazio } from "@/components/estados";
 import { Badge } from "@/components/ui/badge";
@@ -28,6 +30,8 @@ export default function PaginaVendas({ searchParams }: PageProps<"/vendas">) {
 
 const hoje = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
 
+const COLUNAS = ["numero", "cliente", "vendedor", "total"] as const;
+
 async function Conteudo({ searchParams }: { searchParams: PageProps<"/vendas">["searchParams"] }) {
   const sessao = await exigirLoja();
   const gestao = sessao.papel !== "caixa";
@@ -45,6 +49,14 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/vendas">["
   if (gestao) consulta = consulta.gte("criada_em", `${dia}T00:00:00-03:00`).lte("criada_em", `${dia}T23:59:59.999-03:00`);
   const [{ data: vendas, error }, nomes] = await Promise.all([consulta, carregarNomesVendedores()]);
   const concluidas = (vendas ?? []).filter((v) => v.estado === "concluida");
+  const ordem = lerOrdem(busca, COLUNAS, { coluna: "numero", dir: "desc" });
+  const linhas = ordenar(vendas ?? [], ordem, {
+    numero: (v) => v.numero,
+    cliente: (v) => v.clientes?.nome,
+    vendedor: (v) => (v.vendedor_id ? nomes[v.vendedor_id] : null),
+    total: (v) => Number(v.total),
+  });
+  const cab = { ordem, caminho: "/vendas", busca };
   const total = concluidas.reduce((s, v) => s + Number(v.total), 0);
 
   return (
@@ -93,21 +105,21 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/vendas">["
             nota={vendas.length - concluidas.length ? formatarMoeda(vendas.filter((v) => v.estado === "cancelada").reduce((s, v) => s + Number(v.total), 0)) : undefined}
           />
         </dl>
-        <Card>
+        <Card className="shadow-card">
           <CardContent>
-            <Table>
+            <Table fixo>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Venda</TableHead>
+                  <CabecalhoOrdenavel coluna="numero" rotulo="Venda" inicio="desc" {...cab} />
                   <TableHead>Hora</TableHead>
-                  <TableHead>Cliente</TableHead>
-                  <TableHead>Vendedor</TableHead>
+                  <CabecalhoOrdenavel coluna="cliente" rotulo="Cliente" {...cab} />
+                  <CabecalhoOrdenavel coluna="vendedor" rotulo="Vendedor" {...cab} />
                   <TableHead>Pagamento</TableHead>
-                  <TableHead className="text-right">Total</TableHead>
+                  <CabecalhoOrdenavel coluna="total" rotulo="Total" inicio="desc" direita {...cab} />
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {vendas.map((v) => (
+                {linhas.map((v) => (
                   <TableRow key={v.id}>
                     <TableCell>
                       <Link href={`/vendas/${v.id}`} className="font-mono font-medium hover:underline">

@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import { Ban, Download, Plus, Repeat, Tags } from "lucide-react";
 import { EnvioFoto } from "@/components/envio-foto";
 import { BotaoEnviar, Campo, CampoTexto, MensagemFormulario, useDialogoComAcao, type EstadoFormulario } from "@/components/formulario";
+import { MenuAcoesLinha } from "@/components/menu-acoes-linha";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -194,30 +195,29 @@ export function PagarDespesa({ id, descricao, valor, formas, hoje, caixaAberto }
 export function CancelarDespesa({ id, descricao }: { id: string; descricao: string }) {
   const [estado, acao] = useActionState(cancelarDespesa, inicial);
   const dialogo = useDialogoComAcao(estado);
+  // Cancelar é ação secundária: fica no menu "⋯" da linha e abre a confirmação.
   return (
-    <Dialog {...dialogo}>
-      <DialogTrigger asChild>
-        <Button size="sm" variant="ghost" aria-label={`Cancelar ${descricao}`}>
-          <Ban aria-hidden />
-        </Button>
-      </DialogTrigger>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle className="font-heading">Cancelar {descricao}</DialogTitle>
-          <DialogDescription>A despesa sai do DRE e das contas a pagar. Se ela gerou sangria, o caixa não muda.</DialogDescription>
-        </DialogHeader>
-        <form action={acao} className="space-y-4" noValidate>
-          <input type="hidden" name="id" value={id} />
-          <Campo id="motivo" rotulo="Motivo" obrigatorio erro={estado.campos?.motivo}>
-            <Textarea id="motivo" name="motivo" maxLength={300} defaultValue={estado.valores?.motivo} />
-          </Campo>
-          <MensagemFormulario estado={estado.erro ? estado : undefined} />
-          <BotaoEnviar variant="destructive" className="w-full">
-            Cancelar despesa
-          </BotaoEnviar>
-        </form>
-      </DialogContent>
-    </Dialog>
+    <>
+      <MenuAcoesLinha rotulo={descricao} acoes={[{ rotulo: "Cancelar despesa", icone: Ban, destrutiva: true, aoEscolher: () => dialogo.onOpenChange(true) }]} />
+      <Dialog {...dialogo}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle className="font-heading">Cancelar {descricao}</DialogTitle>
+            <DialogDescription>A despesa sai do DRE e das contas a pagar. Se ela gerou sangria, o caixa não muda.</DialogDescription>
+          </DialogHeader>
+          <form action={acao} className="space-y-4" noValidate>
+            <input type="hidden" name="id" value={id} />
+            <Campo id="motivo" rotulo="Motivo" obrigatorio erro={estado.campos?.motivo}>
+              <Textarea id="motivo" name="motivo" maxLength={300} defaultValue={estado.valores?.motivo} />
+            </Campo>
+            <MensagemFormulario estado={estado.erro ? estado : undefined} />
+            <BotaoEnviar variant="destructive" className="w-full">
+              Cancelar despesa
+            </BotaoEnviar>
+          </form>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }
 

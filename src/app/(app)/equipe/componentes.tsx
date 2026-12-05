@@ -1,9 +1,10 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useState, useTransition } from "react";
 import { Check, Clock, Copy, Send, Trash2, UserMinus, XCircle } from "lucide-react";
 import { BotaoEnviar, Campo, CampoTexto, MensagemFormulario, type EstadoFormulario } from "@/components/formulario";
 import { EstadoVazio } from "@/components/estados";
+import { MenuAcoesLinha } from "@/components/menu-acoes-linha";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -14,7 +15,6 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -127,26 +127,27 @@ function EstadoDoConvite({ convite }: { convite: ConviteLinha }) {
   );
 }
 
+// Ações do convite no menu "⋯" da linha (Fase 2, item 11).
 function AcoesConvite({ convite }: { convite: ConviteLinha }) {
-  const [estadoReenvio, reenviar] = useActionState(reenviarConvite, {} as EstadoConvite);
-  const [estadoCancelar, cancelar] = useActionState(cancelarConvite, {} as EstadoFormulario);
+  const [estadoReenvio, reenviar, reenviando] = useActionState(reenviarConvite, {} as EstadoConvite);
+  const [estadoCancelar, cancelar, cancelando] = useActionState(cancelarConvite, {} as EstadoFormulario);
+  const [, iniciar] = useTransition();
+  const enviar = (acao: (f: FormData) => void) => () => {
+    const f = new FormData();
+    f.set("convite_id", convite.id);
+    iniciar(() => acao(f));
+  };
   return (
     <div className="space-y-2">
-      <div className="flex justify-end gap-2">
-        <form action={reenviar}>
-          <input type="hidden" name="convite_id" value={convite.id} />
-          <BotaoEnviar size="sm" variant="outline">
-            <Send aria-hidden />
-            Reenviar
-          </BotaoEnviar>
-        </form>
-        <form action={cancelar}>
-          <input type="hidden" name="convite_id" value={convite.id} />
-          <BotaoEnviar size="sm" variant="ghost">
-            <XCircle aria-hidden />
-            Cancelar
-          </BotaoEnviar>
-        </form>
+      <div className="flex justify-end">
+        <MenuAcoesLinha
+          rotulo={`convite de ${convite.email}`}
+          carregando={reenviando || cancelando}
+          acoes={[
+            { rotulo: "Reenviar convite", icone: Send, aoEscolher: enviar(reenviar) },
+            { rotulo: "Cancelar convite", icone: XCircle, destrutiva: true, aoEscolher: enviar(cancelar) },
+          ]}
+        />
       </div>
       <MensagemFormulario estado={estadoReenvio.erro ? estadoReenvio : estadoCancelar.erro ? estadoCancelar : undefined} />
       {estadoReenvio.link && <LinkCopiavel link={estadoReenvio.link} />}
@@ -165,7 +166,7 @@ export function TabelaConvites({ convites }: { convites: ConviteLinha[] }) {
           <TableHead>E-mail</TableHead>
           <TableHead>Papel</TableHead>
           <TableHead>Situação</TableHead>
-          <TableHead className="text-right">Ações</TableHead>
+          <TableHead className="text-right"><span className="sr-only">Ações</span></TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -221,38 +222,39 @@ function TrocarPapel({ membro }: { membro: MembroLinha }) {
 
 function RemoverMembro({ membro }: { membro: MembroLinha }) {
   const [estado, acao] = useActionState(removerUsuario, {} as EstadoFormulario);
+  const [aberto, setAberto] = useState(false);
   return (
-    <Dialog>
-      <DialogTrigger asChild>
-        <Button size="sm" variant="destructive">
-          <UserMinus aria-hidden />
-          Remover
-        </Button>
-      </DialogTrigger>
-      <DialogContent className="rounded-[var(--radius-modal)]">
-        <DialogHeader>
-          <DialogTitle>Remover {membro.nome ?? membro.email}?</DialogTitle>
-          <DialogDescription>
-            A pessoa perde o acesso à loja agora e é desconectada. Para voltar, ela precisa de um novo convite.
-          </DialogDescription>
-        </DialogHeader>
-        <form action={acao} className="space-y-3">
-          <input type="hidden" name="vinculo_id" value={membro.id} />
-          <MensagemFormulario estado={estado.erro ? estado : undefined} />
-          <DialogFooter>
-            <DialogClose asChild>
-              <Button type="button" variant="outline">
-                Manter na equipe
-              </Button>
-            </DialogClose>
-            <BotaoEnviar variant="destructive">
-              <Trash2 aria-hidden />
-              Remover da equipe
-            </BotaoEnviar>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
+    <>
+      <MenuAcoesLinha
+        rotulo={membro.nome ?? membro.email}
+        acoes={[{ rotulo: "Remover da equipe", icone: UserMinus, destrutiva: true, aoEscolher: () => setAberto(true) }]}
+      />
+      <Dialog open={aberto} onOpenChange={setAberto}>
+        <DialogContent className="rounded-[var(--radius-modal)]">
+          <DialogHeader>
+            <DialogTitle>Remover {membro.nome ?? membro.email}?</DialogTitle>
+            <DialogDescription>
+              A pessoa perde o acesso à loja agora e é desconectada. Para voltar, ela precisa de um novo convite.
+            </DialogDescription>
+          </DialogHeader>
+          <form action={acao} className="space-y-3">
+            <input type="hidden" name="vinculo_id" value={membro.id} />
+            <MensagemFormulario estado={estado.erro ? estado : undefined} />
+            <DialogFooter>
+              <DialogClose asChild>
+                <Button type="button" variant="outline">
+                  Manter na equipe
+                </Button>
+              </DialogClose>
+              <BotaoEnviar variant="destructive">
+                <Trash2 aria-hidden />
+                Remover da equipe
+              </BotaoEnviar>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }
 
@@ -263,7 +265,7 @@ export function TabelaEquipe({ membros, usuarioAtual }: { membros: MembroLinha[]
         <TableRow>
           <TableHead>Pessoa</TableHead>
           <TableHead className="text-right">Papel</TableHead>
-          <TableHead className="text-right">Ações</TableHead>
+          <TableHead className="text-right"><span className="sr-only">Ações</span></TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>

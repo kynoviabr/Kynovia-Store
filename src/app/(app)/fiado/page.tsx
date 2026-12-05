@@ -3,6 +3,8 @@ import { Suspense, type ReactNode } from "react";
 import { BaixarPlanilha } from "@/components/baixar-planilha";
 import { EstadoCarregando, EstadoErro, EstadoVazio, SemPermissao } from "@/components/estados";
 import { AlertTriangle, CalendarClock, CheckCircle2, HandCoins } from "lucide-react";
+import { CabecalhoOrdenavel } from "@/components/cabecalho-ordenavel";
+import { lerOrdem } from "@/lib/ordenacao";
 import { Abas } from "@/components/abas";
 import { Indicador } from "@/components/indicador";
 import { Badge } from "@/components/ui/badge";
@@ -44,6 +46,8 @@ const semAcento = (t: string) =>
     .normalize("NFD")
     .replace(/[̀-ͯ]/g, "")
     .toLowerCase();
+
+const COLUNAS_FIADO = ["atraso", "valor", "cliente"] as const;
 
 export default function PaginaFiado({ searchParams }: PageProps<"/fiado">) {
   return (
@@ -101,7 +105,9 @@ async function EmAberto({ busca, papel }: { busca: Busca; papel: string }) {
   const de = dataValida(primeiro(busca.de)) ? primeiro(busca.de) : "";
   const ate = dataValida(primeiro(busca.ate)) ? primeiro(busca.ate) : "";
   const agrupar = primeiro(busca.agrupar) === "1";
-  const ordem = ["valor", "cliente"].includes(primeiro(busca.ordem)) ? primeiro(busca.ordem) : "atraso";
+  // Mesmo parâmetro para o seletor "Ordenar por" e para os cabeçalhos da tabela.
+  const ordenacao = lerOrdem(busca, COLUNAS_FIADO, { coluna: "atraso", dir: "desc" }, { atraso: "desc", valor: "desc", cliente: "asc" });
+  const ordem = ordenacao.coluna;
 
   const supabase = await criarClienteServidor();
   const [{ data, error }, resumoRpc, formas, { resumo: caixa }, { loja }] = await Promise.all([
@@ -136,9 +142,11 @@ async function EmAberto({ busca, papel }: { busca: Busca; papel: string }) {
     .filter((f) => !faixa || faixaDoAtraso(f.dias) === faixa)
     .filter((f) => !termo || semAcento(f.cliente).includes(termo) || (digitos.length >= 4 && (f.telefone ?? "").includes(digitos)))
     .filter((f) => (!de || f.venda_em.slice(0, 10) >= de) && (!ate || f.venda_em.slice(0, 10) <= ate))
-    .sort((a, b) =>
-      ordem === "valor" ? b.aberto - a.aberto : ordem === "cliente" ? a.cliente.localeCompare(b.cliente, "pt-BR") : b.dias - a.dias,
-    );
+    .sort((a, b) => {
+      const sinal = ordenacao.dir === "desc" ? -1 : 1;
+      return sinal * (ordem === "valor" ? a.aberto - b.aberto : ordem === "cliente" ? a.cliente.localeCompare(b.cliente, "pt-BR") : a.dias - b.dias);
+    });
+  const cab = { ordem: ordenacao, caminho: "/fiado", busca };
 
   const formasRecebimento = formas.filter((f) => !["fiado", "credito_loja"].includes(f.tipo));
   const podeReceber = Boolean(caixa);
@@ -215,14 +223,14 @@ async function EmAberto({ busca, papel }: { busca: Busca; papel: string }) {
                   acoesLinha={acoesLinha}
                 />
               ) : (
-                <Table>
+                <Table fixo>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>Cliente</TableHead>
+                      <CabecalhoOrdenavel coluna="cliente" rotulo="Cliente" {...cab} />
                       <TableHead>Venda</TableHead>
-                      <TableHead>Vencimento</TableHead>
+                      <CabecalhoOrdenavel coluna="atraso" rotulo="Vencimento" inicio="desc" {...cab} />
                       <TableHead className="text-right">Valor</TableHead>
-                      <TableHead className="text-right">Em aberto</TableHead>
+                      <CabecalhoOrdenavel coluna="valor" rotulo="Em aberto" inicio="desc" direita {...cab} />
                       <TableHead>Cobrança</TableHead>
                       <TableHead className="text-right">
                         <span className="sr-only">Ações</span>

@@ -82,6 +82,12 @@ Só mudanças de casca e componentes compartilhados, sem mexer em regra de negó
 12. **Foto ausente com cara de produto**: ícone do tipo (frasco, creme) em fundo suave, em vez da letra.
 13. **Abas de Estoque** só com o que é de Estoque.
 
+Situação em 05/12/2026: itens 8 a 13 feitos em homologação.
+- Busca global no topo e com ⌘K / Ctrl+K: telas, produtos, clientes e venda pelo número.
+- Sino de avisos no topo (`central_atencao()`), com as mesmas regras do "Precisa da sua atenção" do Início.
+- Tabelas: cabeçalho fixo, ordenação por coluna no endereço (Clientes, Vendas, Despesas e Fiado), ações secundárias no menu "⋯" (Despesas e Equipe) e paginação única (Produtos e Estoque).
+- Falta na ordenação: Produtos e Estoque são paginados no banco e só ordenam quando `buscar_catalogo` e `buscar_estoque` aceitarem ordem.
+
 ### Fase 3: evolução
 14. Ajuda dentro do app e aviso de novidades.
 15. Início por papel: o caixa vê a meta do dia e ações rápidas; o dono vê o painel.

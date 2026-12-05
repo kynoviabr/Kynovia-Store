@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState, useTransition, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { SemFoto } from "@/components/sem-foto";
 import { AlertCircle, Check, Info, Loader2, Minus, Plus, RotateCw, Search, Send, ShoppingBag, Trash2 } from "lucide-react";
 import { EstadoVazio } from "@/components/estados";
 import { Campo } from "@/components/formulario";
@@ -345,11 +346,7 @@ function Foto({ cartao, className }: { cartao: CartaoVitrine; className?: string
     // Foto do bucket privado, por link assinado: o otimizador de imagem do Next não alcança.
     // eslint-disable-next-line @next/next/no-img-element
     return <img src={cartao.foto} alt={cartao.nome} loading="lazy" className={`size-full object-cover ${className ?? ""}`} />;
-  return (
-    <div className={`flex size-full items-center justify-center bg-muted font-heading text-4xl text-texto-suave ${className ?? ""}`} aria-hidden>
-      {(cartao.marca ?? cartao.nome).trim().charAt(0).toUpperCase()}
-    </div>
-  );
+  return <SemFoto tipo={cartao.tipo} grande className={className} />;
 }
 
 function Selos({ cartao }: { cartao: CartaoVitrine }) {

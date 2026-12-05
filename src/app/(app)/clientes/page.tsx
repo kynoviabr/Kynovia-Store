@@ -2,6 +2,8 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { Search } from "lucide-react";
 import { EstadoCarregando, EstadoErro, EstadoVazio } from "@/components/estados";
+import { CabecalhoOrdenavel } from "@/components/cabecalho-ordenavel";
+import { lerOrdem, ordenar } from "@/lib/ordenacao";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -24,6 +26,7 @@ export default function PaginaClientes({ searchParams }: PageProps<"/clientes">)
   );
 }
 
+const COLUNAS = ["nome", "fiado"] as const;
 const telefone = (t: string | null) => (t ? t.replace(/^(\d{2})(\d{4,5})(\d{4})$/, "($1) $2-$3") : "");
 
 async function Conteudo({ searchParams }: { searchParams: PageProps<"/clientes">["searchParams"] }) {
@@ -33,7 +36,13 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/clientes">
   const fiado = (Array.isArray(busca.fiado) ? busca.fiado[0] : busca.fiado) === "1";
   const supabase = await criarClienteServidor();
   const { data, error } = await supabase.rpc("buscar_clientes", { p_termo: termo, p_limite: 100 });
-  const clientes = (data ?? []).filter((c) => !fiado || Number(c.fiado_aberto) > 0);
+  const ordem = lerOrdem(busca, COLUNAS, { coluna: "nome", dir: "asc" });
+  const clientes = ordenar(
+    (data ?? []).filter((c) => !fiado || Number(c.fiado_aberto) > 0),
+    ordem,
+    { nome: (c) => c.nome, fiado: (c) => Number(c.fiado_aberto) || null },
+  );
+  const cab = { ordem, caminho: "/clientes", busca };
 
   return (
     <>
@@ -70,13 +79,13 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/clientes">
       ) : (
         <Card className="shadow-card">
           <CardContent>
-            <Table>
+            <Table fixo>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Cliente</TableHead>
+                  <CabecalhoOrdenavel coluna="nome" rotulo="Cliente" {...cab} />
                   <TableHead>Telefone</TableHead>
                   <TableHead>E-mail</TableHead>
-                  <TableHead className="text-right">Fiado em aberto</TableHead>
+                  <CabecalhoOrdenavel coluna="fiado" rotulo="Fiado em aberto" inicio="desc" direita {...cab} />
                 </TableRow>
               </TableHeader>
               <TableBody>

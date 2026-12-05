@@ -89,8 +89,13 @@ const diaDaSemana = (data: string) =>
 function Comparacao({ atual, anterior, referencia }: { atual: number; anterior: number; referencia: string }) {
   const texto = `contra ${referencia}`;
   const v = variacaoPct(atual, anterior);
-  if (v === null) return <span className="text-xs text-muted-foreground">Sem vendas em {referencia} para comparar</span>;
-  if (v === 0) return <span className="text-xs text-muted-foreground">Igual a {referencia}</span>;
+  if (v === null)
+    return (
+      <span className="text-xs text-muted-foreground" title={`Sem vendas em ${referencia.replace(/^o /, "")}`}>
+        Ainda sem base para comparar
+      </span>
+    );
+  if (v === 0) return <span className="text-xs text-muted-foreground">Igual {referencia.startsWith("o ") ? `ao ${referencia.slice(2)}` : `a ${referencia}`}</span>;
   const Icone = v > 0 ? TrendingUp : TrendingDown;
   return (
     <span className={v > 0 ? "inline-flex items-center gap-1 text-xs text-success" : "inline-flex items-center gap-1 text-xs text-destructive"}>
@@ -103,13 +108,11 @@ function Comparacao({ atual, anterior, referencia }: { atual: number; anterior: 
 
 function Numero({ rotulo, valor, detalhe, children }: { rotulo: string; valor: string; detalhe?: string; children?: ReactNode }) {
   return (
-    <div className="rounded-md border bg-card px-3 py-2">
-      <dt className="text-xs text-muted-foreground">{rotulo}</dt>
-      <dd className="font-heading text-xl font-semibold tabular-nums">
-        {valor}
-        {detalhe && <span className="ml-1 text-sm font-normal text-muted-foreground">{detalhe}</span>}
-      </dd>
-      <dd>{children}</dd>
+    <div className="cartao-elevavel flex flex-col gap-1 rounded-xl border bg-card px-4 py-3.5 shadow-card">
+      <dt className="text-xs font-medium text-muted-foreground">{rotulo}</dt>
+      <dd className="font-heading text-[22px] leading-tight sm:text-[26px] font-medium tracking-tight tabular-nums">{valor}</dd>
+      {detalhe && <dd className="-mt-0.5 text-xs text-muted-foreground tabular-nums">{detalhe}</dd>}
+      <dd className="mt-auto pt-1">{children}</dd>
     </div>
   );
 }
@@ -208,7 +211,7 @@ function PainelDono({
         </div>
       </header>
 
-      <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+      <dl className="grid grid-cols-2 gap-3 lg:grid-cols-5 [&>*:last-child]:col-span-2 lg:[&>*:last-child]:col-span-1">
         <Numero rotulo="Vendido hoje" valor={formatarMoeda(Number(p.hoje.total))}>
           <Comparacao atual={Number(p.hoje.total)} anterior={Number(p.hoje_anterior.total)} referencia={`${semanaPassada} passada`} />
         </Numero>

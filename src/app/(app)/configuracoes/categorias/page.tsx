@@ -8,7 +8,7 @@ import { ListaCategorias } from "../../despesas/componentes";
 // Configurações › Categorias de despesa. O grupo decide onde a categoria aparece no DRE.
 export default function PaginaCategorias() {
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
+    <div className="mx-auto max-w-4xl space-y-6">
       <header>
         <h1 className="text-2xl">Categorias de despesa</h1>
         <p className="text-sm text-muted-foreground">O grupo decide onde a categoria aparece no DRE. Desligue as que a loja não usa.</p>

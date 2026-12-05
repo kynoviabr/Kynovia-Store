@@ -198,7 +198,21 @@ export function Pdv({
           Sem internet. A venda continua na tela; receba quando a conexão voltar.
         </p>
       )}
-      <div className="grid gap-4 lg:grid-cols-[1fr_340px]">
+      {/* Celular e tablet: total e Receber sempre à mão, numa barra flutuante de vidro. */}
+      {itens.length > 0 && (
+        <div className="vidro-flutuante fixed inset-x-3 bottom-3 z-30 flex items-center gap-3 rounded-panel p-3 lg:hidden print:hidden">
+          <div className="min-w-0 flex-1">
+            <p className="text-xs text-muted-foreground">
+              Total · {contas.unidades} {contas.unidades === 1 ? "item" : "itens"}
+            </p>
+            <p className="font-heading text-2xl leading-tight font-medium tracking-tight tabular-nums">{formatarMoeda(contas.total)}</p>
+          </div>
+          <Button size="lg" className="h-12 px-6 text-base" disabled={!podeReceber} onClick={() => setReceberAberto(true)}>
+            Receber
+          </Button>
+        </div>
+      )}
+      <div className={`grid gap-4 lg:grid-cols-[1fr_340px] ${itens.length > 0 ? "pb-24 lg:pb-0" : ""}`}>
         <Card className="shadow-card">
           <CardContent className="space-y-4">
             <SeletorBusca

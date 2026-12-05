@@ -8,7 +8,7 @@ import { EditarEmailLoja } from "../formularios-loja";
 // Configurações › E-mail: como a loja aparece nos e-mails de recibo e para onde vão as respostas. Só o dono.
 export default function PaginaEmailLoja() {
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
+    <div className="mx-auto max-w-4xl space-y-6">
       <header>
         <h1 className="text-2xl">E-mail da loja</h1>
         <p className="text-sm text-muted-foreground">Como a loja aparece nos e-mails de recibo e convite, e para onde vão as respostas dos clientes.</p>

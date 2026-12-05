@@ -1,54 +1,38 @@
 import { Suspense } from "react";
-import { LogOut, Store } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { NOMES_PAPEL } from "@/lib/formatos";
 import { exigirLoja } from "@/lib/sessao";
 import { criarClienteServidor } from "@/lib/supabase/server";
-import { sair } from "@/app/(auth)/actions";
+import { Casca } from "./casca";
+import { MenuConta } from "./menu-conta";
 import { Navegacao } from "./navegacao";
 
-// Casca da área logada: barra lateral navy de 220 px e conteúdo no fundo da página.
+// Casca da área logada (docs/ux/modernizacao-ux-cx.md): barra lateral flutuante, barra superior e gaveta no celular.
 // A sessão é lida dentro de Suspense para não travar o layout inteiro.
 export default function LayoutApp({ children }: LayoutProps<"/">) {
   return (
-    <div className="flex min-h-full flex-1">
-      <aside className="flex w-[220px] shrink-0 flex-col gap-6 bg-sidebar px-3 py-5 text-sidebar-foreground print:hidden">
-        <div className="flex items-center gap-2 px-3">
-          <Store className="size-5" aria-hidden />
-          <span className="font-heading font-semibold">Kynovia Store</span>
-        </div>
-        {/* usePathname só existe na hora do acesso: em rota dinâmica ele precisa de Suspense. */}
-        <Suspense fallback={<Skeleton className="h-28 w-full bg-sidebar-accent" />}>
+    <Casca
+      menu={
+        <Suspense fallback={<Skeleton className="h-64 w-full bg-white/8" />}>
           <NavegacaoComDados />
         </Suspense>
-        <div className="mt-auto space-y-2 border-t border-sidebar-border px-3 pt-4">
-          <Suspense fallback={<Skeleton className="h-8 w-full bg-sidebar-accent" />}>
-            <Usuario />
-          </Suspense>
-          <form action={sair}>
-            <button
-              type="submit"
-              className="flex items-center gap-2 text-sm text-sidebar-foreground/80 hover:text-sidebar-foreground"
-            >
-              <LogOut className="size-4" aria-hidden />
-              Sair
-            </button>
-          </form>
-        </div>
-      </aside>
-      <main className="min-w-0 flex-1 bg-page px-8 py-6 print:bg-transparent print:p-0">{children}</main>
-    </div>
+      }
+      conta={
+        <Suspense fallback={<Skeleton className="size-8 rounded-full" />}>
+          <Conta />
+        </Suspense>
+      }
+    >
+      {children}
+    </Casca>
   );
 }
 
-async function Usuario() {
+async function Conta() {
   const sessao = await exigirLoja();
-  return (
-    <div className="min-w-0 text-sm">
-      <p className="truncate">{sessao.email}</p>
-      <p className="text-xs text-sidebar-foreground/70">{NOMES_PAPEL[sessao.papel]}</p>
-    </div>
-  );
+  const supabase = await criarClienteServidor();
+  const { data: loja } = await supabase.from("lojas").select("nome").maybeSingle();
+  return <MenuConta email={sessao.email ?? ""} papel={NOMES_PAPEL[sessao.papel]} loja={loja?.nome ?? "Minha loja"} gestao={sessao.papel !== "caixa"} />;
 }
 
 async function NavegacaoComDados() {

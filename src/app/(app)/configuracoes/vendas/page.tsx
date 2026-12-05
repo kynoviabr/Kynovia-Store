@@ -9,7 +9,7 @@ import { FormularioConfiguracao } from "./formularios";
 // Configurações › Vendas e PDV: formas de pagamento, desconto, prazo de troca e taxas. Só o dono.
 export default function PaginaVendasPdv() {
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
+    <div className="mx-auto max-w-4xl space-y-6">
       <header>
         <h1 className="text-2xl">Vendas e PDV</h1>
         <p className="text-sm text-muted-foreground">Formas de pagamento, desconto máximo do caixa, prazo de troca e taxas da maquininha.</p>

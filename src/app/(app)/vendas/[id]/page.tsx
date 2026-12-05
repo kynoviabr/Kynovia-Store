@@ -20,7 +20,7 @@ import type { LinkRecibo } from "@/lib/recibos";
 
 export default function PaginaVenda({ params }: PageProps<"/vendas/[id]">) {
   return (
-    <div className="mx-auto max-w-5xl space-y-6">
+    <div className="mx-auto max-w-4xl space-y-6">
       <Suspense fallback={<EstadoCarregando linhas={5} />}>
         <Conteudo params={params} />
       </Suspense>

@@ -70,7 +70,7 @@ Só mudanças de casca e componentes compartilhados, sem mexer em regra de negó
    - O caixa vê só o que usa.
 3. **Avisos de retorno (toast)** padronizados: sucesso, erro com "Tentar de novo" e desfazer onde fizer sentido.
 4. **Filtros instantâneos**: a busca aplica enquanto a pessoa digita (com pausa curta), e os selects aplicam na hora. O filtro continua no endereço da página, para poder compartilhar o link.
-5. **Três larguras de página**: formulário (3xl), lista (6xl) e painel/PDV (largura total).
+5. **Três larguras de página**: formulário e detalhe (4xl), lista (6xl) e painel/PDV (2xl de tela).
 6. **PDV e Início legíveis no celular**: o carrinho embaixo e o total fixo no rodapé.
 7. **Correções de texto e do gráfico do Início**: o gráfico mostra só até hoje.
 

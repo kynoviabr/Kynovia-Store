@@ -8,7 +8,7 @@ import { carregarMarcas } from "../../produtos/dados";
 // Configurações › Marcas: corrigir a escrita. Novas marcas entram pelo cadastro do produto ou pela planilha.
 export default function PaginaMarcas() {
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
+    <div className="mx-auto max-w-4xl space-y-6">
       <header>
         <h1 className="text-2xl">Marcas</h1>
         <p className="text-sm text-muted-foreground">Novas marcas entram pelo cadastro do produto ou pela planilha. Aqui você corrige a escrita.</p>

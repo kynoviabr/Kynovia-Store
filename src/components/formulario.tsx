@@ -1,7 +1,8 @@
 "use client";
 
 import { useFormStatus } from "react-dom";
-import { useState, type ComponentProps, type ReactNode } from "react";
+import { useEffect, useState, type ComponentProps, type ReactNode } from "react";
+import { toast } from "sonner";
 import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -92,7 +93,20 @@ export function BotaoEnviar({ children, ...props }: ComponentProps<typeof Button
   );
 }
 
-export function MensagemFormulario({ estado }: { estado?: EstadoFormulario }) {
+// Aviso rápido (toast) de sucesso, uma vez por resultado de ação.
+const avisados = new WeakSet<EstadoFormulario>();
+function avisarSucesso(estado?: EstadoFormulario) {
+  if (!estado?.sucesso || avisados.has(estado)) return;
+  avisados.add(estado);
+  toast.success(estado.sucesso);
+}
+
+// Erro fica perto do formulário. Sucesso vira aviso rápido no canto da tela;
+// fixo = mostra o sucesso na própria tela (quando ele substitui o formulário, como no cadastro).
+export function MensagemFormulario({ estado, fixo }: { estado?: EstadoFormulario; fixo?: boolean }) {
+  useEffect(() => {
+    if (!fixo) avisarSucesso(estado);
+  }, [estado, fixo]);
   if (estado?.erro) {
     return (
       <p role="alert" className="flex items-start gap-2 rounded-md bg-danger-bg px-3 py-2 text-sm text-destructive">
@@ -101,7 +115,7 @@ export function MensagemFormulario({ estado }: { estado?: EstadoFormulario }) {
       </p>
     );
   }
-  if (estado?.sucesso) {
+  if (estado?.sucesso && fixo) {
     return (
       <p role="status" className="flex items-start gap-2 rounded-md bg-success-bg px-3 py-2 text-sm text-success">
         <CheckCircle2 className="mt-0.5 size-4 shrink-0" aria-hidden />
@@ -118,6 +132,9 @@ export function useDialogoComAcao(estado: EstadoFormulario) {
   const [aberto, setAberto] = useState(false);
   const [base, setBase] = useState(estado);
   const concluido = estado !== base && Boolean(estado.sucesso);
+  useEffect(() => {
+    if (concluido) avisarSucesso(estado);
+  }, [concluido, estado]);
   return {
     open: aberto && !concluido,
     onOpenChange: (abrir: boolean) => {

@@ -74,7 +74,7 @@ const SECOES: Secao[] = [
 
 export default function PaginaConfiguracoes() {
   return (
-    <div className="mx-auto max-w-5xl space-y-6">
+    <div className="mx-auto max-w-4xl space-y-6">
       <header>
         <h1 className="text-2xl">Configurações</h1>
         <p className="text-sm text-muted-foreground">O que se ajusta uma vez e muda pouco: a loja, as vendas, as pessoas e o catálogo.</p>

@@ -10,7 +10,7 @@ import { FormularioPin } from "../vendas/formularios";
 // Configurações › Minha conta: o PIN de liberação é de cada pessoa (dono e gerente).
 export default function PaginaMinhaConta() {
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
+    <div className="mx-auto max-w-4xl space-y-6">
       <header>
         <h1 className="text-2xl">Minha conta</h1>
         <p className="text-sm text-muted-foreground">O que é só seu, e não da loja.</p>

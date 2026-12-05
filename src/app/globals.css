@@ -77,15 +77,21 @@
   --radius-2xl: var(--radius-modal);
   --radius-3xl: var(--radius-modal);
   --radius-4xl: var(--radius-modal);
-  --radius-chip: 4px;
-  --radius-btn: 6px;
-  --radius-card: 10px;
+  --radius-chip: 6px;
+  --radius-btn: 8px;
+  --radius-card: 14px;
+  --radius-panel: 16px;
   --radius-modal: 20px;
 
-  /* Sombras: só as leves nas telas operacionais */
-  --shadow-card: 0 2px 5px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.08);
-  --shadow-card-hover: 0 8px 24px rgba(149, 157, 165, 0.15);
+  /* Sombras em camadas (contato curto + difusa longa), nunca uma sombra única pesada.
+     Cartões operacionais usam só card; o resto é das camadas flutuantes. */
+  --shadow-card: 0 1px 2px rgba(10, 37, 64, 0.05), 0 2px 8px -2px rgba(10, 37, 64, 0.06);
+  --shadow-card-hover: 0 1px 2px rgba(10, 37, 64, 0.06), 0 12px 28px -10px rgba(10, 37, 64, 0.18);
+  --shadow-flutuante: 0 1px 2px rgba(10, 37, 64, 0.08), 0 16px 40px -12px rgba(10, 37, 64, 0.28);
   --shadow-focus: 0 0 0 3px rgba(99, 91, 255, 0.18);
+
+  /* Movimento: curto e com saída suave */
+  --ease-saida: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 :root {
@@ -148,6 +154,14 @@
   --sidebar-accent-foreground: hsl(0 0% 100%);
   --sidebar-border: hsl(210 40% 25%);
   --sidebar-ring: hsl(243 100% 68%);
+
+  /* Vidro: só nas camadas flutuantes e nas telas de entrada (docs/ux/modernizacao-ux-cx.md, 5A). */
+  --glass-claro: hsl(0 0% 100% / 0.72);
+  --glass-navy: hsl(210 72% 13% / 0.93);
+  --glass-borda: hsl(214 32% 91% / 0.9);
+  --glass-borda-escura: hsl(0 0% 100% / 0.08);
+  --glass-brilho: inset 0 1px 0 hsl(0 0% 100% / 0.65);
+  --glass-brilho-escuro: inset 0 1px 0 hsl(0 0% 100% / 0.08);
 }
 
 @layer base {
@@ -173,11 +187,76 @@
     letter-spacing: -0.015em;
   }
 
+  /* Números alinhados em coluna em tabelas e valores. */
+  table,
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
   code,
   kbd,
   samp {
     @apply font-mono;
     font-size: 0.875em;
+  }
+}
+
+@layer components {
+  /* Camada flutuante em vidro claro: menus, janelas, avisos, barra superior. */
+  .vidro-flutuante {
+    background: var(--glass-claro);
+    border: 1px solid var(--glass-borda);
+    box-shadow: var(--glass-brilho), var(--shadow-flutuante);
+    -webkit-backdrop-filter: blur(18px) saturate(180%);
+    backdrop-filter: blur(18px) saturate(180%);
+  }
+  /* Barra superior: vidro sem sombra, só a linha de baixo. */
+  .vidro-topo {
+    background: hsl(210 38% 97% / 0.75);
+    border-bottom: 1px solid var(--glass-borda);
+    -webkit-backdrop-filter: blur(18px) saturate(180%);
+    backdrop-filter: blur(18px) saturate(180%);
+  }
+  /* Barra lateral flutuante em navy translúcido. */
+  .vidro-navy {
+    background: var(--glass-navy);
+    border: 1px solid var(--glass-borda-escura);
+    box-shadow: var(--glass-brilho-escuro), var(--shadow-flutuante);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    backdrop-filter: blur(20px) saturate(160%);
+  }
+  /* Sem suporte a desfoque: a camada fica sólida. */
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .vidro-flutuante { background: hsl(0 0% 100% / 0.96); }
+    .vidro-topo { background: hsl(210 38% 97% / 0.96); }
+    .vidro-navy { background: hsl(210 72% 13% / 0.98); }
+  }
+  /* Luz de fundo da marca, só nas telas de entrada. */
+  .luz-marca {
+    background-color: var(--bg-page);
+    background-image:
+      radial-gradient(60rem 40rem at 10% -10%, hsl(243 100% 68% / 0.16), transparent 60%),
+      radial-gradient(50rem 36rem at 110% 10%, hsl(190 90% 55% / 0.10), transparent 60%),
+      radial-gradient(48rem 40rem at 50% 120%, hsl(210 72% 15% / 0.10), transparent 60%);
+  }
+  /* Cartão que sobe 1 px ao passar o mouse (só em itens clicáveis). */
+  .cartao-elevavel {
+    transition: transform 180ms var(--ease-saida), box-shadow 180ms var(--ease-saida), border-color 180ms var(--ease-saida);
+  }
+  .cartao-elevavel:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-card-hover);
+  }
+  /* Esqueleto com brilho suave. */
+  .brilho-carregando {
+    background-image: linear-gradient(90deg, transparent 0%, hsl(0 0% 100% / 0.6) 50%, transparent 100%);
+    background-size: 200% 100%;
+    background-repeat: no-repeat;
+    animation: brilho 1.4s ease-in-out infinite;
+  }
+  @keyframes brilho {
+    from { background-position: 150% 0; }
+    to { background-position: -50% 0; }
   }
 }
 

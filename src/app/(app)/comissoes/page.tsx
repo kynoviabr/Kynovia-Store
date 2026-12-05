@@ -12,6 +12,7 @@ import { formatarData, formatarMoeda } from "@/lib/formatos";
 import { exigirLoja } from "@/lib/sessao";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import { FecharMes, PagarComissao } from "./componentes";
+import { FormularioFiltro } from "@/components/formulario-filtro";
 
 export default function PaginaComissoes({ searchParams }: PageProps<"/comissoes">) {
   return (
@@ -54,7 +55,7 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/comissoes"
           </p>
         </div>
         <div className="flex flex-wrap items-end gap-2">
-          <form action="/comissoes" className="flex items-end gap-2">
+          <FormularioFiltro action="/comissoes" className="flex items-end gap-2">
             <div className="space-y-1.5">
               <Label htmlFor="mes">Mês</Label>
               <Input id="mes" name="mes" type="month" defaultValue={mes} max={atual} className="h-9" />
@@ -62,7 +63,7 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/comissoes"
             <Button type="submit" variant="outline" className="h-9">
               Ver
             </Button>
-          </form>
+          </FormularioFiltro>
           {dono && (
             <Button asChild variant="outline" className="h-9">
               <Link href="/configuracoes/vendedores">

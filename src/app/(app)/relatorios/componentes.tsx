@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { GENEROS, TIPOS } from "@/lib/catalogo";
+import { FormularioFiltro } from "@/components/formulario-filtro";
 
 const TODOS = "todos";
 
@@ -104,7 +105,7 @@ export function FiltrosRelatorio({
   );
 
   return (
-    <form action="/relatorios" className="flex flex-wrap items-end gap-3 print:hidden" role="search">
+    <FormularioFiltro action="/relatorios" className="flex flex-wrap items-end gap-3 print:hidden" role="search">
       <input type="hidden" name="aba" value={valores.aba} />
       {valores.produto && <input type="hidden" name="produto" value={valores.produto} />}
       {usaPeriodo && lista("periodo", "Período", PERIODOS, undefined, "w-44")}
@@ -140,6 +141,6 @@ export function FiltrosRelatorio({
           </Link>
         </Button>
       )}
-    </form>
+    </FormularioFiltro>
   );
 }

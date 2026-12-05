@@ -15,7 +15,7 @@ const valorValido = (v: string) => (/^\d{1,6}([.,]\d{1,2})?$/.test(v) ? v : "");
 
 export default function PaginaVitrine({ searchParams }: PageProps<"/vitrine">) {
   return (
-    <div className="mx-auto max-w-7xl space-y-4">
+    <div className="mx-auto max-w-screen-2xl space-y-4">
       <Suspense fallback={<EstadoCarregando linhas={6} />}>
         <Conteudo searchParams={searchParams} />
       </Suspense>

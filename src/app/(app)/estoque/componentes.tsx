@@ -12,6 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { TIPOS } from "@/lib/catalogo";
 import { descreverVariacao, SITUACOES_ESTOQUE, type VariacaoEncontrada } from "@/lib/estoque";
 import { buscarVariacoes } from "./actions";
+import { FormularioFiltro } from "@/components/formulario-filtro";
 
 // Abas do estoque. O caixa vê só Estoque e Perdas.
 export function AbasEstoque({ papel, pendentes }: { papel: string; pendentes: number }) {
@@ -116,7 +117,7 @@ export function FiltrosEstoque({
 }) {
   const [valores, setValores] = useState({ marca: marca || TODOS, tipo: tipo || TODOS, situacao: situacao || TODOS });
   return (
-    <form action="/estoque" className="flex flex-wrap items-end gap-3" role="search">
+    <FormularioFiltro action="/estoque" className="flex flex-wrap items-end gap-3" role="search">
       <div className="min-w-60 flex-1 space-y-1.5">
         <Label htmlFor="q">Buscar</Label>
         <div className="relative">
@@ -182,6 +183,6 @@ export function FiltrosEstoque({
           <Link href="/estoque">Limpar</Link>
         </Button>
       )}
-    </form>
+    </FormularioFiltro>
   );
 }

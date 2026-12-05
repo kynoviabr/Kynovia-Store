@@ -30,6 +30,7 @@ import { ReceberFiado } from "../clientes/componentes";
 import { carregarNomesEquipe } from "../estoque/dados";
 import { carregarFormas, carregarLojaRecibo, carregarResumoCaixa } from "../pdv/dados";
 import { BotaoCobrar, DarBaixa, FiltrosFiado, MudarVencimento, ReceberTudo } from "./componentes";
+import { FormularioFiltro } from "@/components/formulario-filtro";
 
 type Busca = Awaited<PageProps<"/fiado">["searchParams"]>;
 const primeiro = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
@@ -477,7 +478,7 @@ async function Recebidos({ busca }: { busca: Busca }) {
   const [{ data, error }, nomes] = await Promise.all([supabase.rpc("fiados_recebidos", { p_ini: de, p_fim: ate }), carregarNomesEquipe()]);
 
   const filtro = (
-    <form action="/fiado" className="flex flex-wrap items-end gap-3">
+    <FormularioFiltro action="/fiado" className="flex flex-wrap items-end gap-3">
       <input type="hidden" name="aba" value="recebidos" />
       <div className="space-y-1.5">
         <Label htmlFor="rec-de">De</Label>
@@ -490,7 +491,7 @@ async function Recebidos({ busca }: { busca: Busca }) {
       <Button type="submit" variant="outline" className="h-9">
         Filtrar
       </Button>
-    </form>
+    </FormularioFiltro>
   );
   const aviso = (deBruto || ateBruto) && !valido && (
     <p role="alert" className="text-sm text-destructive">

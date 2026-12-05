@@ -11,6 +11,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { TIPOS } from "@/lib/catalogo";
 import { renomearMarca } from "./actions";
+import { FormularioFiltro } from "@/components/formulario-filtro";
 
 const TODOS = "todos";
 
@@ -33,7 +34,7 @@ export function FiltrosProdutos({
 }) {
   const [valores, setValores] = useState({ marca: marca || TODOS, tipo: tipo || TODOS, situacao });
   return (
-    <form action="/produtos" className="flex flex-wrap items-end gap-3" role="search">
+    <FormularioFiltro action="/produtos" className="flex flex-wrap items-end gap-3" role="search">
       <div className="min-w-60 flex-1 space-y-1.5">
         <Label htmlFor="q">Buscar</Label>
         <div className="relative">
@@ -99,7 +100,7 @@ export function FiltrosProdutos({
           <Link href="/produtos">Limpar</Link>
         </Button>
       )}
-    </form>
+    </FormularioFiltro>
   );
 }
 

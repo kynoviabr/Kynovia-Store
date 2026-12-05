@@ -15,7 +15,7 @@ import { AberturaCaixa, FechamentoCaixa, MovimentoCaixa } from "./componentes";
 
 export default function PaginaCaixa() {
   return (
-    <div className="mx-auto max-w-5xl space-y-6">
+    <div className="mx-auto max-w-4xl space-y-6">
       <Suspense fallback={<EstadoCarregando linhas={4} />}>
         <Conteudo />
       </Suspense>

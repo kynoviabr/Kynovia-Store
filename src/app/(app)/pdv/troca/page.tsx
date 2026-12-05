@@ -11,7 +11,7 @@ import { Troca } from "./troca";
 
 export default function PaginaTroca({ searchParams }: PageProps<"/pdv/troca">) {
   return (
-    <div className="mx-auto max-w-5xl space-y-6">
+    <div className="mx-auto max-w-4xl space-y-6">
       <Link href="/pdv" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
         <ArrowLeft className="size-4" aria-hidden />
         PDV

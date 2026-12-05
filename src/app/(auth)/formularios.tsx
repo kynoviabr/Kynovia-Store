@@ -42,7 +42,7 @@ export function FormEntrar({ proximo }: { proximo: string }) {
 
 export function FormCriarConta({ proximo }: { proximo: string }) {
   const [estado, acao] = useActionState(criarConta, inicial);
-  if (estado.sucesso) return <MensagemFormulario estado={estado} />;
+  if (estado.sucesso) return <MensagemFormulario estado={estado} fixo />;
   return (
     <form action={acao} className="space-y-4" noValidate>
       <input type="hidden" name="proximo" value={proximo} />
@@ -75,7 +75,7 @@ export function FormCriarConta({ proximo }: { proximo: string }) {
 
 export function FormRecuperarSenha() {
   const [estado, acao] = useActionState(recuperarSenha, inicial);
-  if (estado.sucesso) return <MensagemFormulario estado={estado} />;
+  if (estado.sucesso) return <MensagemFormulario estado={estado} fixo />;
   return (
     <form action={acao} className="space-y-4" noValidate>
       <MensagemFormulario estado={estado} />

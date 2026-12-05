@@ -8,7 +8,7 @@ import { EditarDadosLoja } from "../formularios-loja";
 // Configurações › Dados da loja: o que aparece no recibo e no cadastro. Só o dono.
 export default function PaginaDadosLoja() {
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
+    <div className="mx-auto max-w-4xl space-y-6">
       <header>
         <h1 className="text-2xl">Dados da loja</h1>
         <p className="text-sm text-muted-foreground">Nome, documento, telefone, endereço e logo. Aparecem no recibo e no recibo digital.</p>

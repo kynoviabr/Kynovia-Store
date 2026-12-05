@@ -12,6 +12,7 @@ import { NOMES_FORMA } from "@/lib/pdv";
 import { exigirLoja } from "@/lib/sessao";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import { carregarNomesVendedores } from "../pdv/dados";
+import { FormularioFiltro } from "@/components/formulario-filtro";
 
 export default function PaginaVendas({ searchParams }: PageProps<"/vendas">) {
   return (
@@ -54,7 +55,7 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/vendas">["
           </p>
         </div>
         {gestao && (
-          <form action="/vendas" className="flex items-end gap-2">
+          <FormularioFiltro action="/vendas" className="flex items-end gap-2">
             <div className="space-y-1.5">
               <Label htmlFor="dia">Dia</Label>
               <Input id="dia" name="dia" type="date" defaultValue={dia} max={hoje()} className="h-9" />
@@ -62,7 +63,7 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/vendas">["
             <Button type="submit" variant="outline" className="h-9">
               Ver
             </Button>
-          </form>
+          </FormularioFiltro>
         )}
       </header>
       {error ? (

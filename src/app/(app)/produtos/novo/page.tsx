@@ -6,7 +6,7 @@ import { FormularioProduto } from "../formulario-produto";
 
 export default function PaginaNovoProduto() {
   return (
-    <div className="mx-auto max-w-5xl space-y-6">
+    <div className="mx-auto max-w-4xl space-y-6">
       <header>
         <h1 className="text-2xl">Novo produto</h1>
         <p className="text-sm text-muted-foreground">Cadastre o produto e cada volume que a loja vende.</p>

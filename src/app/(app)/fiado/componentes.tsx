@@ -16,6 +16,7 @@ import { formatarMoeda } from "@/lib/formatos";
 import { valorParaCampo, type FormaPagamento } from "@/lib/pdv";
 import { lerCelular, linkWhatsapp } from "@/lib/recibos";
 import { mudarVencimento, perdoarFiado, receberTudo, registrarCobranca } from "./actions";
+import { FormularioFiltro } from "@/components/formulario-filtro";
 
 const TODAS = "todas";
 
@@ -42,7 +43,7 @@ export function FiltrosFiado({
   const [v, setV] = useState({ situacao, faixa: faixa || TODAS, ordem, agrupar });
   const filtrado = situacao !== "todos" || Boolean(faixa || q || de || ate);
   return (
-    <form action="/fiado" className="flex flex-wrap items-end gap-3" role="search">
+    <FormularioFiltro action="/fiado" className="flex flex-wrap items-end gap-3" role="search">
       <div className="min-w-52 flex-1 space-y-1.5">
         <Label htmlFor="q">Cliente</Label>
         <div className="relative">
@@ -120,7 +121,7 @@ export function FiltrosFiado({
           <Link href={agrupar ? "/fiado?agrupar=1" : "/fiado"}>Limpar filtros</Link>
         </Button>
       )}
-    </form>
+    </FormularioFiltro>
   );
 }
 

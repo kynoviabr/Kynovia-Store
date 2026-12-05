@@ -28,6 +28,7 @@ import {
   type TamanhoVitrine,
 } from "@/lib/vitrine";
 import { alterarItem, carregarPagina, incluirNaVenda, limparCarrinho, mandarParaCaixa } from "./actions";
+import { FormularioFiltro } from "@/components/formulario-filtro";
 
 const TODOS = "todos";
 const TIPOS_VITRINE = { ...TIPOS, kit: "Kit" };
@@ -220,7 +221,7 @@ function Filtros({ filtros, marcas, filtrado }: { filtros: FiltrosVitrine; marca
     </div>
   );
   return (
-    <form action="/vitrine" className="flex flex-wrap items-end gap-3" role="search">
+    <FormularioFiltro action="/vitrine" className="flex flex-wrap items-end gap-3" role="search">
       <div className="min-w-56 flex-1 space-y-1.5">
         <Label htmlFor="q">Buscar</Label>
         <div className="relative">
@@ -257,7 +258,7 @@ function Filtros({ filtros, marcas, filtrado }: { filtros: FiltrosVitrine; marca
           <Link href="/vitrine">Limpar filtros</Link>
         </Button>
       )}
-    </form>
+    </FormularioFiltro>
   );
 }
 

@@ -12,10 +12,11 @@ import { formatarMoeda } from "@/lib/formatos";
 import { exigirLoja } from "@/lib/sessao";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import { FormularioCliente } from "./componentes";
+import { FormularioFiltro } from "@/components/formulario-filtro";
 
 export default function PaginaClientes({ searchParams }: PageProps<"/clientes">) {
   return (
-    <div className="mx-auto max-w-5xl space-y-6">
+    <div className="mx-auto max-w-6xl space-y-6">
       <Suspense fallback={<EstadoCarregando linhas={5} />}>
         <Conteudo searchParams={searchParams} />
       </Suspense>
@@ -43,7 +44,7 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/clientes">
         </div>
         <FormularioCliente />
       </header>
-      <form action="/clientes" className="flex flex-wrap items-end gap-3" role="search">
+      <FormularioFiltro action="/clientes" className="flex flex-wrap items-end gap-3" role="search">
         <div className="min-w-60 flex-1 space-y-1.5">
           <Label htmlFor="q">Buscar</Label>
           <div className="relative">
@@ -58,7 +59,7 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/clientes">
         <Button asChild variant={fiado ? "secondary" : "ghost"} className="h-9">
           <Link href={fiado ? "/clientes" : "/clientes?fiado=1"}>Só com fiado</Link>
         </Button>
-      </form>
+      </FormularioFiltro>
       {error ? (
         <EstadoErro titulo="Não foi possível carregar os clientes." />
       ) : !clientes.length ? (

@@ -13,6 +13,7 @@ import { exigirLoja } from "@/lib/sessao";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import { carregarResumoCaixa } from "../pdv/dados";
 import { BaixarDespesas, CancelarDespesa, Categorias, FormularioRecorrente, GRUPOS, NovaDespesa, PagarDespesa } from "./componentes";
+import { FormularioFiltro } from "@/components/formulario-filtro";
 
 const ABAS = { a_pagar: "A pagar", pagas: "Pagas no mês", recorrentes: "Recorrentes" } as const;
 type Aba = keyof typeof ABAS;
@@ -94,7 +95,7 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/despesas">
           </Button>
         ))}
         {aba === "pagas" && (
-          <form action="/despesas" className="ml-auto flex items-end gap-2">
+          <FormularioFiltro action="/despesas" className="ml-auto flex items-end gap-2">
             <input type="hidden" name="aba" value="pagas" />
             <Label htmlFor="mes" className="sr-only">
               Mês
@@ -103,7 +104,7 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/despesas">
             <Button type="submit" size="sm" variant="outline">
               Ver
             </Button>
-          </form>
+          </FormularioFiltro>
         )}
       </nav>
       {vencidas > 0 && (

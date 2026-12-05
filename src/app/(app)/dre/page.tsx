@@ -11,6 +11,7 @@ import { formatarMoeda } from "@/lib/formatos";
 import { exigirLoja } from "@/lib/sessao";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import { BaixarDre } from "./baixar";
+import { FormularioFiltro } from "@/components/formulario-filtro";
 
 type Dre = {
   mes: string;
@@ -43,7 +44,7 @@ const pct = (a: number, b: number) => (b ? Math.round((a / b) * 1000) / 10 : nul
 
 export default function PaginaDre({ searchParams }: PageProps<"/dre">) {
   return (
-    <div className="mx-auto max-w-5xl space-y-6">
+    <div className="mx-auto max-w-6xl space-y-6">
       <Suspense fallback={<EstadoCarregando linhas={6} />}>
         <Conteudo searchParams={searchParams} />
       </Suspense>
@@ -130,7 +131,7 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/dre">["sea
           <p className="text-sm text-muted-foreground">Resultado de {nomeMes(mes)}, pelo que entrou e saiu no mês.</p>
         </div>
         <div className="flex flex-wrap items-end gap-2">
-          <form action="/dre" className="flex items-end gap-2">
+          <FormularioFiltro action="/dre" className="flex items-end gap-2">
             <div className="space-y-1.5">
               <Label htmlFor="mes">Mês</Label>
               <Input id="mes" name="mes" type="month" defaultValue={mes} max={atual} className="h-9" />
@@ -138,7 +139,7 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/dre">["sea
             <Button type="submit" variant="outline" className="h-9">
               Ver
             </Button>
-          </form>
+          </FormularioFiltro>
           <BaixarDre
             nome={`dre-${mes}.csv`}
             linhas={linhas.map((l) => [l.texto, sinal(l, l.a).toFixed(2).replace(".", ","), sinal(l, l.b).toFixed(2).replace(".", ",")])}

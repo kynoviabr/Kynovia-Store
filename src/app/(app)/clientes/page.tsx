@@ -44,8 +44,8 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/clientes">
         </div>
         <FormularioCliente />
       </header>
-      <FormularioFiltro action="/clientes" className="flex flex-wrap items-end gap-3" role="search">
-        <div className="min-w-60 flex-1 space-y-1.5">
+      <FormularioFiltro action="/clientes" cartao role="search">
+        <div className="col-span-2 space-y-1.5 sm:min-w-60 sm:flex-1">
           <Label htmlFor="q">Buscar</Label>
           <div className="relative">
             <Search className="absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-texto-suave" aria-hidden />

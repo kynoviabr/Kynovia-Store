@@ -1,6 +1,6 @@
 import { Suspense } from "react";
-import Link from "next/link";
-import { AlertTriangle } from "lucide-react";
+import { AlertTriangle, CalendarClock, CheckCircle2, Repeat } from "lucide-react";
+import { Abas } from "@/components/abas";
 import { EstadoCarregando, EstadoErro, EstadoVazio, SemPermissao } from "@/components/estados";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -16,6 +16,7 @@ import { BaixarDespesas, CancelarDespesa, Categorias, FormularioRecorrente, GRUP
 import { FormularioFiltro } from "@/components/formulario-filtro";
 
 const ABAS = { a_pagar: "A pagar", pagas: "Pagas no mês", recorrentes: "Recorrentes" } as const;
+const ICONES = { a_pagar: CalendarClock, pagas: CheckCircle2, recorrentes: Repeat };
 type Aba = keyof typeof ABAS;
 const hojeSP = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
 const dataCurta = (d: string | null) => (d ? formatarData(`${d}T12:00:00`) : "");
@@ -86,29 +87,31 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/despesas">
           <NovaDespesa categorias={cats} formas={formas ?? []} tenantId={sessao.tenantId} hoje={hoje} caixaAberto={Boolean(resumo)} />
         </div>
       </header>
-      <nav aria-label="Situação" className="flex flex-wrap items-center gap-2">
-        {(Object.keys(ABAS) as Aba[]).map((a) => (
-          <Button key={a} asChild size="sm" variant={a === aba ? "secondary" : "ghost"}>
-            <Link href={`/despesas?aba=${a}${a === "pagas" ? `&mes=${mes}` : ""}`} aria-current={a === aba ? "page" : undefined}>
-              {ABAS[a]}
-            </Link>
-          </Button>
-        ))}
+      <div className="flex flex-wrap items-center gap-3">
+        <Abas
+          rotulo="Situação"
+          itens={(Object.keys(ABAS) as Aba[]).map((a) => ({
+            href: `/despesas?aba=${a}${a === "pagas" ? `&mes=${mes}` : ""}`,
+            rotulo: ABAS[a],
+            ativa: a === aba,
+            icone: ICONES[a],
+          }))}
+        />
         {aba === "pagas" && (
           <FormularioFiltro action="/despesas" className="ml-auto flex items-end gap-2">
             <input type="hidden" name="aba" value="pagas" />
             <Label htmlFor="mes" className="sr-only">
               Mês
             </Label>
-            <Input id="mes" name="mes" type="month" defaultValue={mes} max={hoje.slice(0, 7)} className="h-8" />
+            <Input id="mes" name="mes" type="month" defaultValue={mes} max={hoje.slice(0, 7)} className="h-9 bg-card" />
             <Button type="submit" size="sm" variant="outline">
               Ver
             </Button>
           </FormularioFiltro>
         )}
-      </nav>
+      </div>
       {vencidas > 0 && (
-        <p className="flex items-center gap-2 rounded-md bg-warning-bg px-3 py-2 text-sm">
+        <p className="flex items-center gap-2 rounded-xl border border-warning/20 bg-warning-bg px-4 py-3 text-sm">
           <AlertTriangle className="size-4 text-warning" aria-hidden />
           {vencidas} {vencidas === 1 ? "conta vencida" : "contas vencidas"}.
         </p>

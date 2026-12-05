@@ -922,7 +922,7 @@ function Conclusao({ concluida, aoNovaVenda }: { concluida: Concluida; aoNovaVen
             </div>
           )}
           {concluida.venda.avisos.length > 0 && (
-            <div className="rounded-md bg-warning-bg px-3 py-2 text-sm">
+            <div className="rounded-xl border border-warning/20 bg-warning-bg px-4 py-3 text-sm">
               <p className="flex items-center gap-1 font-medium">
                 <AlertTriangle className="size-4 text-warning" aria-hidden />
                 Estoque ficou negativo

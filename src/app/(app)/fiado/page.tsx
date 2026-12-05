@@ -2,6 +2,9 @@ import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 import { BaixarPlanilha } from "@/components/baixar-planilha";
 import { EstadoCarregando, EstadoErro, EstadoVazio, SemPermissao } from "@/components/estados";
+import { AlertTriangle, CalendarClock, CheckCircle2, HandCoins } from "lucide-react";
+import { Abas } from "@/components/abas";
+import { Indicador } from "@/components/indicador";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -65,27 +68,13 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Busca> }) {
         <p className="text-sm text-muted-foreground">Quem deve, há quanto tempo, e receber ou cobrar daqui mesmo.</p>
       </header>
       {gestao && (
-        <nav aria-label="Fiado" className="flex flex-wrap gap-1 border-b">
-          {(
-            [
-              ["aberto", "Em aberto"],
-              ["recebidos", "Recebidos"],
-            ] as const
-          ).map(([a, nome]) => (
-            <Link
-              key={a}
-              href={a === "aberto" ? "/fiado" : "/fiado?aba=recebidos"}
-              aria-current={a === aba ? "page" : undefined}
-              className={
-                a === aba
-                  ? "-mb-px border-b-2 border-primary px-3 py-2 text-sm font-medium"
-                  : "-mb-px border-b-2 border-transparent px-3 py-2 text-sm text-muted-foreground hover:text-foreground"
-              }
-            >
-              {nome}
-            </Link>
-          ))}
-        </nav>
+        <Abas
+          rotulo="Fiado"
+          itens={[
+            { href: "/fiado", rotulo: "Em aberto", ativa: aba === "aberto", icone: HandCoins },
+            { href: "/fiado?aba=recebidos", rotulo: "Recebidos", ativa: aba === "recebidos", icone: CheckCircle2 },
+          ]}
+        />
       )}
       {aba === "recebidos" ? (
         gestao ? (
@@ -171,7 +160,7 @@ async function EmAberto({ busca, papel }: { busca: Busca; papel: string }) {
       {resumo && <Totais resumo={resumo} />}
       {filtros}
       {!podeReceber && todos.length > 0 && (
-        <p role="status" className="rounded-md bg-info-bg px-3 py-2 text-sm">
+        <p role="status" className="rounded-xl border border-info/20 bg-info-bg px-4 py-3 text-sm">
           Abra o caixa para receber.{" "}
           <Link href="/caixa" className="font-medium underline">
             Ir para o Caixa
@@ -407,28 +396,25 @@ function Totais({ resumo }: { resumo: ResumoFiados }) {
   };
   const faixas = (Object.keys(FAIXAS) as Faixa[]).map((k) => ({ k, valor: Number(resumo.faixas[k]) }));
   const cartoes = [
-    { rotulo: "A receber", valor: r.a_receber, nota: `${resumo.fiados} ${Number(resumo.fiados) === 1 ? "fiado" : "fiados"}`, href: "/fiado" },
+    { rotulo: "A receber", valor: r.a_receber, nota: `${resumo.fiados} ${Number(resumo.fiados) === 1 ? "fiado" : "fiados"}`, href: "/fiado", icone: HandCoins },
     {
       rotulo: "Vencido",
       valor: r.vencido,
       nota: `${resumo.clientes_vencidos} ${Number(resumo.clientes_vencidos) === 1 ? "cliente" : "clientes"}`,
       href: "/fiado?situacao=vencidos",
       alerta: r.vencido > 0,
+      icone: AlertTriangle,
     },
-    { rotulo: "Vence em 7 dias", valor: r.vence_7, nota: `${resumo.vence_7_qtd} ${Number(resumo.vence_7_qtd) === 1 ? "fiado" : "fiados"}`, href: "/fiado?situacao=semana" },
-    { rotulo: "Recebido no mês", valor: r.recebido_mes, nota: "entra no DRE do mês", href: "/fiado?aba=recebidos" },
+    { rotulo: "Vence em 7 dias", valor: r.vence_7, nota: `${resumo.vence_7_qtd} ${Number(resumo.vence_7_qtd) === 1 ? "fiado" : "fiados"}`, href: "/fiado?situacao=semana", icone: CalendarClock },
+    { rotulo: "Recebido no mês", valor: r.recebido_mes, nota: "entra no DRE do mês", href: "/fiado?aba=recebidos", icone: CheckCircle2 },
   ];
   return (
     <section aria-label="Totais do fiado" className="space-y-4">
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {cartoes.map((c) => (
-          <Link key={c.rotulo} href={c.href} className="rounded-md border bg-card px-3 py-2 hover:border-primary/40">
-            <p className="text-xs text-muted-foreground">{c.rotulo}</p>
-            <p className={c.alerta ? "font-heading text-xl text-warning tabular-nums" : "font-heading text-xl tabular-nums"}>{formatarMoeda(c.valor)}</p>
-            <p className="text-xs text-muted-foreground">{c.nota}</p>
-          </Link>
+          <Indicador key={c.rotulo} rotulo={c.rotulo} valor={formatarMoeda(c.valor)} nota={c.nota} href={c.href} alerta={c.alerta} icone={c.icone} />
         ))}
-      </div>
+      </dl>
       {r.a_receber > 0 && (
         <div className="space-y-2">
           <p className="text-sm font-medium">Em aberto por tempo de atraso</p>
@@ -478,7 +464,7 @@ async function Recebidos({ busca }: { busca: Busca }) {
   const [{ data, error }, nomes] = await Promise.all([supabase.rpc("fiados_recebidos", { p_ini: de, p_fim: ate }), carregarNomesEquipe()]);
 
   const filtro = (
-    <FormularioFiltro action="/fiado" className="flex flex-wrap items-end gap-3">
+    <FormularioFiltro action="/fiado" cartao>
       <input type="hidden" name="aba" value="recebidos" />
       <div className="space-y-1.5">
         <Label htmlFor="rec-de">De</Label>

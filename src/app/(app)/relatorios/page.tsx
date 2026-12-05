@@ -604,7 +604,7 @@ async function Margem({ ctx }: { ctx: Contexto }) {
             ]}
           />
           {semCusto.length > 0 && (
-            <div role="status" className="space-y-1 rounded-md bg-warning-bg px-3 py-2 text-sm print:hidden">
+            <div role="status" className="space-y-1 rounded-xl border border-warning/20 bg-warning-bg px-4 py-3 text-sm print:hidden">
               <p className="flex items-center gap-2 font-medium text-warning">
                 <AlertTriangle className="size-4 shrink-0" aria-hidden />
                 Vendidos sem custo cadastrado: ficam fora da margem e do markup.

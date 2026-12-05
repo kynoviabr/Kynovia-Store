@@ -76,14 +76,14 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/comissoes"
       </header>
 
       {fechado ? (
-        <p className="flex items-center gap-2 rounded-md bg-success-bg px-3 py-2 text-sm text-success">
+        <p className="flex items-center gap-2 rounded-xl border border-success/20 bg-success-bg px-4 py-3 text-sm text-success">
           <CheckCircle2 className="size-4" aria-hidden />
           Comissões de {nomeMes(mes)} fechadas. Os números não mudam mais.
         </p>
       ) : (
         dono &&
         (linhas ?? []).some((l) => l.vendas > 0) && (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-md bg-info-bg px-3 py-2 text-sm">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-info/20 bg-info-bg px-4 py-3 text-sm">
             <p>Mês aberto: os números mudam com novas vendas, cancelamentos e trocas de vendedor.</p>
             <FecharMes mes={mes} rotulo={nomeMes(mes)} atual={mes === atual} />
           </div>

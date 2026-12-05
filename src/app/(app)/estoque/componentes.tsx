@@ -126,7 +126,7 @@ export function FiltrosEstoque({
 }) {
   const [valores, setValores] = useState({ marca: marca || TODOS, tipo: tipo || TODOS, genero: genero || TODOS, situacao: situacao || TODOS });
   return (
-    <FormularioFiltro action="/estoque" className="grid grid-cols-2 items-end gap-3 rounded-xl border bg-card px-4 py-3 shadow-card sm:flex sm:flex-wrap" role="search">
+    <FormularioFiltro action="/estoque" cartao role="search">
       <div className="col-span-2 space-y-1.5 sm:min-w-60 sm:flex-1">
         <Label htmlFor="q">Buscar</Label>
         <div className="relative">

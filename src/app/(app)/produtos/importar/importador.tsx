@@ -85,9 +85,9 @@ function Resumo({ r, gravado }: { r: ResultadoImportacao; gravado: boolean }) {
   return (
     <dl className="grid gap-3 sm:grid-cols-4">
       {itens.map((i) => (
-        <div key={i.rotulo} className="rounded-md border px-3 py-2">
-          <dt className="text-xs text-muted-foreground">{i.rotulo}</dt>
-          <dd className="font-heading text-xl font-semibold">{i.valor}</dd>
+        <div key={i.rotulo} className="rounded-lg border bg-subtle/40 px-3.5 py-2.5">
+          <dt className="text-xs font-medium text-muted-foreground">{i.rotulo}</dt>
+          <dd className="font-heading text-xl font-medium tracking-tight tabular-nums">{i.valor}</dd>
         </div>
       ))}
     </dl>

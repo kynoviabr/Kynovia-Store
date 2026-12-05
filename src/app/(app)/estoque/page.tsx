@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import type { ReactNode } from "react";
-import { AlertTriangle, ArrowRight, Boxes, ClipboardList, Info, MapPin, PackagePlus, PackageX, TrendingDown, Wallet, type LucideIcon } from "lucide-react";
+import { AlertTriangle, ArrowRight, Boxes, ClipboardList, Info, MapPin, PackagePlus, PackageX, TrendingDown, Wallet } from "lucide-react";
+import { Indicador } from "@/components/indicador";
 import { EstadoCarregando, EstadoErro, EstadoVazio } from "@/components/estados";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -24,22 +24,6 @@ export default function PaginaEstoque({ searchParams }: PageProps<"/estoque">) {
     <Suspense fallback={<EstadoCarregando linhas={5} />}>
       <Conteudo searchParams={searchParams} />
     </Suspense>
-  );
-}
-
-// Indicador no padrão do Início: rótulo com ícone, número grande e leve, atalho opcional.
-function Numero({ rotulo, valor, icone: Icone, alerta, acao }: { rotulo: string; valor: string; icone: LucideIcon; alerta?: boolean; acao?: ReactNode }) {
-  return (
-    <div className="cartao-elevavel flex flex-col gap-1 rounded-xl border bg-card px-4 py-3.5 shadow-card">
-      <dt className="flex items-center justify-between gap-2 text-xs font-medium text-muted-foreground">
-        {rotulo}
-        <span className={`flex size-7 items-center justify-center rounded-lg ${alerta ? "bg-warning-bg text-warning" : "bg-subtle text-muted-foreground"}`}>
-          <Icone className="size-[15px]" strokeWidth={1.75} aria-hidden />
-        </span>
-      </dt>
-      <dd className={`font-heading text-[22px] leading-tight font-medium tracking-tight tabular-nums sm:text-[26px] ${alerta ? "text-warning" : ""}`}>{valor}</dd>
-      {acao && <dd className="mt-auto pt-0.5 text-xs">{acao}</dd>}
-    </div>
   );
 }
 
@@ -124,8 +108,8 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Busca> }) {
 
       {gestao && r && (
         <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <Numero rotulo="Unidades em estoque" valor={Number(r.unidades).toLocaleString("pt-BR")} icone={Boxes} />
-          <Numero
+          <Indicador rotulo="Unidades em estoque" valor={Number(r.unidades).toLocaleString("pt-BR")} icone={Boxes} />
+          <Indicador
             rotulo="Valor ao custo"
             valor={formatarMoeda(Number(r.valor))}
             icone={Wallet}
@@ -135,7 +119,7 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Busca> }) {
               </Link>
             }
           />
-          <Numero
+          <Indicador
             rotulo="Abaixo do mínimo"
             valor={String(r.abaixo_minimo)}
             icone={TrendingDown}
@@ -146,7 +130,7 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Busca> }) {
               </Link>
             }
           />
-          <Numero
+          <Indicador
             rotulo="Saldos negativos"
             valor={String(r.negativos)}
             icone={AlertTriangle}

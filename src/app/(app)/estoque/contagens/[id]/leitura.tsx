@@ -94,7 +94,7 @@ export function LeituraContagem({ contagem, iniciais }: { contagem: string; inic
           </div>
         </div>
         {ultima && (
-          <div role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-md bg-success-bg px-3 py-2 text-sm">
+          <div role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-success/20 bg-success-bg px-4 py-3 text-sm">
             <span className="flex items-center gap-2">
               <CheckCircle2 className="size-4 text-success" aria-hidden />
               {descreverVariacao(ultima.leitura)}: {ultima.leitura.contado} {ultima.leitura.contado === 1 ? "contada" : "contadas"}

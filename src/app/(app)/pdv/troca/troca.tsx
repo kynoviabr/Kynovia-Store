@@ -258,7 +258,7 @@ function Devolucao({
         </CardHeader>
         <CardContent className="space-y-4">
           {venda.fora_prazo && (
-            <p className="flex items-start gap-2 rounded-md bg-warning-bg px-3 py-2 text-sm">
+            <p className="flex items-start gap-2 rounded-xl border border-warning/20 bg-warning-bg px-4 py-3 text-sm">
               <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden />
               Passou do prazo de troca de {venda.prazo} dias. Precisa da liberação de dono ou gerente.
             </p>
@@ -459,7 +459,7 @@ function Concluida({ resultado, troca }: { resultado: ResultadoTela; troca: bool
   return (
     <Card className="shadow-card">
       <CardContent className="space-y-4">
-        <p role="status" className="flex items-center gap-2 rounded-md bg-success-bg px-3 py-2 text-sm text-success">
+        <p role="status" className="flex items-center gap-2 rounded-xl border border-success/20 bg-success-bg px-4 py-3 text-sm text-success">
           <CheckCircle2 className="size-4" aria-hidden />
           Devolução registrada: {formatarMoeda(r.valor)}.
         </p>

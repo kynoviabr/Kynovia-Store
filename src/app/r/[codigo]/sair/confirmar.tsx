@@ -11,7 +11,7 @@ export function ConfirmarSaida({ codigo, loja }: { codigo: string; loja: string 
 
   if (resultado?.ok) {
     return (
-      <p className="flex items-center gap-2 rounded-md bg-success-bg px-3 py-2 text-sm font-medium text-success" role="status">
+      <p className="flex items-center gap-2 rounded-xl border border-success/20 bg-success-bg px-4 py-3 text-sm font-medium text-success" role="status">
         <CheckCircle2 className="size-4 shrink-0" aria-hidden />
         Pronto. Você não vai mais receber e-mails da {loja}.
       </p>

@@ -90,19 +90,19 @@ async function Conteudo({ params }: { params: PageProps<"/estoque/[variacao]">["
           <CardContent>
             <dl className="grid gap-3 sm:grid-cols-3">
               {ativos.map((l) => (
-                <div key={l.id} className="rounded-md border px-3 py-2">
-                  <dt className="text-xs text-muted-foreground">
+                <div key={l.id} className="rounded-lg border bg-subtle/40 px-3.5 py-2.5">
+                  <dt className="text-xs font-medium text-muted-foreground">
                     {l.nome}
                     {l.vende && " · vende"}
                   </dt>
-                  <dd className={(porLocal[l.id] ?? 0) < 0 ? "font-heading text-xl font-semibold text-destructive" : "font-heading text-xl font-semibold"}>
+                  <dd className={(porLocal[l.id] ?? 0) < 0 ? "font-heading text-xl font-medium tracking-tight tabular-nums text-destructive" : "font-heading text-xl font-medium tracking-tight tabular-nums"}>
                     {porLocal[l.id] ?? 0}
                   </dd>
                 </div>
               ))}
-              <div className="rounded-md border bg-subtle px-3 py-2">
-                <dt className="text-xs text-muted-foreground">Total</dt>
-                <dd className="font-heading text-xl font-semibold">{total}</dd>
+              <div className="rounded-lg border bg-subtle px-3.5 py-2.5">
+                <dt className="text-xs font-medium text-muted-foreground">Total</dt>
+                <dd className="font-heading text-xl font-medium tracking-tight tabular-nums">{total}</dd>
               </div>
             </dl>
             <p className="mt-3 text-sm text-muted-foreground">

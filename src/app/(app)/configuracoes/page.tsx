@@ -105,13 +105,15 @@ async function Conteudo() {
           <ul className="grid gap-3 sm:grid-cols-2">
             {s.itens.map(({ href, titulo, descricao, icone: Icone }) => (
               <li key={href}>
-                <Link href={href} className="group flex h-full items-start gap-3 rounded-lg border bg-card p-4 hover:border-primary/40">
-                  <Icone className="mt-0.5 size-5 shrink-0 text-muted-foreground" aria-hidden />
+                <Link href={href} className="group cartao-elevavel flex h-full items-start gap-3 rounded-xl border bg-card p-4 shadow-card hover:border-primary/40">
+                  <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-subtle text-muted-foreground transition-colors group-hover:bg-primary/10 group-hover:text-primary">
+                    <Icone className="size-[18px]" strokeWidth={1.75} aria-hidden />
+                  </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block font-medium group-hover:underline">{titulo}</span>
+                    <span className="block font-medium">{titulo}</span>
                     <span className="block text-sm text-muted-foreground">{descricao}</span>
                   </span>
-                  <ChevronRight className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
+                  <ChevronRight className="mt-0.5 size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" aria-hidden />
                 </Link>
               </li>
             ))}

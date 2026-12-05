@@ -68,7 +68,7 @@ async function Conteudo({ params, searchParams }: PageProps<"/estoque/entradas/[
         </div>
       </header>
       {primeiroValor(busca.salva) === "1" && e.estado === "confirmada" && (
-        <p role="status" className="flex items-center gap-2 rounded-md bg-success-bg px-3 py-2 text-sm text-success">
+        <p role="status" className="flex items-center gap-2 rounded-xl border border-success/20 bg-success-bg px-4 py-3 text-sm text-success">
           <CheckCircle2 className="size-4" aria-hidden />
           Entrada registrada. O estoque e o custo médio foram atualizados.
         </p>

@@ -1,5 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { Ban, Receipt, ShoppingBag, Wallet } from "lucide-react";
+import { Indicador } from "@/components/indicador";
 import { EstadoCarregando, EstadoErro, EstadoVazio } from "@/components/estados";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -7,7 +9,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { formatarDataHora, formatarMoeda } from "@/lib/formatos";
+import { formatarData, formatarDataHora, formatarMoeda } from "@/lib/formatos";
 import { NOMES_FORMA } from "@/lib/pdv";
 import { exigirLoja } from "@/lib/sessao";
 import { criarClienteServidor } from "@/lib/supabase/server";
@@ -49,7 +51,7 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/vendas">["
     <>
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl">Vendas</h1>
+          <h1 className="text-2xl tracking-tight">Vendas</h1>
           <p className="text-sm text-muted-foreground">
             {gestao ? "Vendas do dia. Dono e gerente cancelam no mesmo dia." : "Vendas do caixa aberto."}
           </p>
@@ -79,7 +81,19 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/vendas">["
           }
         />
       ) : (
-        <Card className="shadow-card">
+        <>
+        <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <Indicador rotulo="Vendido" valor={formatarMoeda(total)} icone={Wallet} nota={gestao ? (dia === hoje() ? "hoje" : formatarData(`${dia}T12:00:00-03:00`)) : "neste caixa"} />
+          <Indicador rotulo="Vendas concluídas" valor={String(concluidas.length)} icone={Receipt} />
+          <Indicador rotulo="Ticket médio" valor={concluidas.length ? formatarMoeda(total / concluidas.length) : "—"} icone={ShoppingBag} />
+          <Indicador
+            rotulo="Canceladas"
+            valor={String(vendas.length - concluidas.length)}
+            icone={Ban}
+            nota={vendas.length - concluidas.length ? formatarMoeda(vendas.filter((v) => v.estado === "cancelada").reduce((s, v) => s + Number(v.total), 0)) : undefined}
+          />
+        </dl>
+        <Card>
           <CardContent>
             <Table>
               <TableHeader>
@@ -122,6 +136,7 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/vendas">["
             </p>
           </CardContent>
         </Card>
+        </>
       )}
     </>
   );

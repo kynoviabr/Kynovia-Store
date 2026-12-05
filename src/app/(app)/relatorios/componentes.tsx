@@ -105,7 +105,7 @@ export function FiltrosRelatorio({
   );
 
   return (
-    <FormularioFiltro action="/relatorios" className="grid grid-cols-2 items-end gap-3 rounded-xl sm:flex sm:flex-wrap border bg-card px-4 py-3 shadow-card print:hidden" role="search">
+    <FormularioFiltro action="/relatorios" cartao className="print:hidden" role="search">
       <input type="hidden" name="aba" value={valores.aba} />
       {valores.produto && <input type="hidden" name="produto" value={valores.produto} />}
       {usaPeriodo && lista("periodo", "Período", PERIODOS, undefined, "w-44")}

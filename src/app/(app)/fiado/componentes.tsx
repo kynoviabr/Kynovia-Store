@@ -43,8 +43,8 @@ export function FiltrosFiado({
   const [v, setV] = useState({ situacao, faixa: faixa || TODAS, ordem, agrupar });
   const filtrado = situacao !== "todos" || Boolean(faixa || q || de || ate);
   return (
-    <FormularioFiltro action="/fiado" className="flex flex-wrap items-end gap-3" role="search">
-      <div className="min-w-52 flex-1 space-y-1.5">
+    <FormularioFiltro action="/fiado" cartao role="search">
+      <div className="col-span-2 space-y-1.5 sm:min-w-52 sm:flex-1">
         <Label htmlFor="q">Cliente</Label>
         <div className="relative">
           <Search className="absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-texto-suave" aria-hidden />

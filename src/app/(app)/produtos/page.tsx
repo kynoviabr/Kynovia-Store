@@ -101,7 +101,7 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Busca> }) {
       </header>
 
       {loja?.estado === "configurando" && sessao.papel === "dono" && (
-        <div className="flex items-start gap-2 rounded-md bg-info-bg px-3 py-2 text-sm">
+        <div className="flex items-start gap-2 rounded-xl border border-info/20 bg-info-bg px-4 py-3 text-sm">
           <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
           <p>
             A loja ainda está em configuração.{" "}

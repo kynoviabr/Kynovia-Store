@@ -95,7 +95,7 @@ export function FechamentoCaixa({ esperado }: { esperado: number }) {
           Fechar caixa
         </Button>
       ) : (
-        <div className="space-y-2 rounded-md bg-warning-bg px-3 py-2 text-sm">
+        <div className="space-y-2 rounded-xl border border-warning/20 bg-warning-bg px-4 py-3 text-sm">
           <p>Depois de fechado, o caixa não reabre. Confirma?</p>
           <div className="flex gap-2">
             <BotaoEnviar size="sm">Confirmar fechamento</BotaoEnviar>

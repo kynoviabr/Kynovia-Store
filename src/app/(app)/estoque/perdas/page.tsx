@@ -64,7 +64,7 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/estoque/pe
         </Button>
       </header>
       {valor(busca.registrada) === "1" && (
-        <p role="status" className="flex items-center gap-2 rounded-md bg-success-bg px-3 py-2 text-sm text-success">
+        <p role="status" className="flex items-center gap-2 rounded-xl border border-success/20 bg-success-bg px-4 py-3 text-sm text-success">
           <CheckCircle2 className="size-4" aria-hidden />
           Perda registrada. Ela aguarda aprovação do dono ou do gerente.
         </p>

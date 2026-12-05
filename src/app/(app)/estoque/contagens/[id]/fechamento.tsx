@@ -56,29 +56,29 @@ export function FechamentoContagem({ contagem, inicial }: { contagem: string; in
         ) : (
           <>
             {previa.nao_lidos > 0 && !inicial && (
-              <p className="flex items-start gap-2 rounded-md bg-warning-bg px-3 py-2 text-sm">
+              <p className="flex items-start gap-2 rounded-xl border border-warning/20 bg-warning-bg px-4 py-3 text-sm">
                 <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden />
                 {previa.nao_lidos} {previa.nao_lidos === 1 ? "produto não foi bipado e vai" : "produtos não foram bipados e vão"} ficar com zero.
               </p>
             )}
             <dl className="grid gap-3 sm:grid-cols-4">
-              <div className="rounded-md border px-3 py-2">
-                <dt className="text-xs text-muted-foreground">Produtos bipados</dt>
-                <dd className="font-heading text-xl font-semibold">{previa.lidos}</dd>
+              <div className="rounded-lg border bg-subtle/40 px-3.5 py-2.5">
+                <dt className="text-xs font-medium text-muted-foreground">Produtos bipados</dt>
+                <dd className="font-heading text-xl font-medium tracking-tight tabular-nums">{previa.lidos}</dd>
               </div>
-              <div className="rounded-md border px-3 py-2">
-                <dt className="text-xs text-muted-foreground">{inicial ? "Produtos a gravar" : "Com diferença"}</dt>
-                <dd className="font-heading text-xl font-semibold">{previa.itens.length}</dd>
+              <div className="rounded-lg border bg-subtle/40 px-3.5 py-2.5">
+                <dt className="text-xs font-medium text-muted-foreground">{inicial ? "Produtos a gravar" : "Com diferença"}</dt>
+                <dd className="font-heading text-xl font-medium tracking-tight tabular-nums">{previa.itens.length}</dd>
               </div>
               {!inicial && (
                 <>
-                  <div className="rounded-md border px-3 py-2">
-                    <dt className="text-xs text-muted-foreground">Faltas ao custo</dt>
-                    <dd className="font-heading text-xl font-semibold">{formatarMoeda(previa.valor_falta)}</dd>
+                  <div className="rounded-lg border bg-subtle/40 px-3.5 py-2.5">
+                    <dt className="text-xs font-medium text-muted-foreground">Faltas ao custo</dt>
+                    <dd className="font-heading text-xl font-medium tracking-tight tabular-nums">{formatarMoeda(previa.valor_falta)}</dd>
                   </div>
-                  <div className="rounded-md border px-3 py-2">
-                    <dt className="text-xs text-muted-foreground">Sobras ao custo</dt>
-                    <dd className="font-heading text-xl font-semibold">{formatarMoeda(previa.valor_sobra)}</dd>
+                  <div className="rounded-lg border bg-subtle/40 px-3.5 py-2.5">
+                    <dt className="text-xs font-medium text-muted-foreground">Sobras ao custo</dt>
+                    <dd className="font-heading text-xl font-medium tracking-tight tabular-nums">{formatarMoeda(previa.valor_sobra)}</dd>
                   </div>
                 </>
               )}

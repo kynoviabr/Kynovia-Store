@@ -221,8 +221,8 @@ function Filtros({ filtros, marcas, filtrado }: { filtros: FiltrosVitrine; marca
     </div>
   );
   return (
-    <FormularioFiltro action="/vitrine" className="flex flex-wrap items-end gap-3" role="search">
-      <div className="min-w-56 flex-1 space-y-1.5">
+    <FormularioFiltro action="/vitrine" cartao role="search">
+      <div className="col-span-2 space-y-1.5 sm:min-w-56 sm:flex-1">
         <Label htmlFor="q">Buscar</Label>
         <div className="relative">
           <Search className="absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-texto-suave" aria-hidden />
@@ -280,7 +280,7 @@ function BarraVenda({
 }) {
   if (!caixaAberto)
     return (
-      <p role="status" className="flex items-center gap-2 rounded-md bg-info-bg px-3 py-2 text-sm">
+      <p role="status" className="flex items-center gap-2 rounded-xl border border-info/20 bg-info-bg px-4 py-3 text-sm">
         <Info className="size-4 shrink-0 text-info" aria-hidden />
         Caixa fechado: a vitrine serve para consulta. Abra o caixa para vender.
         <Link href="/caixa" className="font-medium underline">
@@ -289,8 +289,9 @@ function BarraVenda({
       </p>
     );
   return (
-    <div className="sticky top-0 z-20 -mx-2 space-y-2 bg-page px-2 py-2">
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border bg-card px-3 py-2">
+    // Barra fixa ao rolar: camada flutuante, em vidro, logo abaixo da barra superior.
+    <div className="sticky top-[4.25rem] z-20 space-y-2">
+      <div className="vidro-flutuante flex flex-wrap items-center justify-between gap-2 rounded-xl bg-(--glass-claro) px-4 py-2.5">
         <p className="flex items-center gap-2 text-sm" aria-live="polite">
           <ShoppingBag className="size-4 text-muted-foreground" aria-hidden />
           {carrinho?.unidades ? (
@@ -371,7 +372,7 @@ function subtitulo(c: CartaoVitrine) {
 
 function Cartao({ cartao, aoAbrir, ...acoes }: { cartao: CartaoVitrine; aoAbrir: () => void } & AcoesTamanho) {
   return (
-    <article className="flex h-full flex-col overflow-hidden rounded-lg border bg-card">
+    <article className="cartao-elevavel flex h-full flex-col overflow-hidden rounded-xl border bg-card shadow-card">
       <button type="button" onClick={aoAbrir} className="group text-left focus-visible:outline-none" aria-label={`Ver ${cartao.nome}`}>
         <div className={`relative aspect-square overflow-hidden ${cartao.esgotado ? "opacity-60" : ""}`}>
           <Foto cartao={cartao} />
@@ -585,7 +586,7 @@ function PainelMandar({ aberto, aoFechar, aoEnviar }: { aberto: boolean; aoFecha
         </DialogHeader>
         {enviado ? (
           <div className="space-y-3">
-            <p role="status" className="flex items-center gap-2 rounded-md bg-success-bg px-3 py-2 text-sm text-success">
+            <p role="status" className="flex items-center gap-2 rounded-xl border border-success/20 bg-success-bg px-4 py-3 text-sm text-success">
               <Check className="size-4 shrink-0" aria-hidden />
               Venda mandada para o caixa.
             </p>

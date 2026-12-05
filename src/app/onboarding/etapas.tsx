@@ -48,7 +48,7 @@ function Avancar({ etapa, rotulo = "Continuar", pular }: { etapa: number; rotulo
 
 function Aviso({ children, icone = <Info className="mt-0.5 size-4 shrink-0" aria-hidden /> }: { children: ReactNode; icone?: ReactNode }) {
   return (
-    <div className="flex items-start gap-2 rounded-md bg-info-bg px-3 py-2 text-sm text-foreground">
+    <div className="flex items-start gap-2 rounded-xl border border-info/20 bg-info-bg px-4 py-3 text-sm text-foreground">
       {icone}
       <div>{children}</div>
     </div>
@@ -472,7 +472,7 @@ export function EtapaAtivacao({ checklist }: { checklist: Checklist }) {
         <ItemChecklist ok={checklist.forma_pagamento} texto="Pelo menos uma forma de pagamento ativa" />
       </ul>
       {!checklist.estoque_contado && (
-        <p className="flex items-start gap-2 rounded-md bg-info-bg px-3 py-2 text-sm">
+        <p className="flex items-start gap-2 rounded-xl border border-info/20 bg-info-bg px-4 py-3 text-sm">
           <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
           <span>
             Estoque ainda não contado. Não impede a ativação, mas sem a contagem o saldo começa em zero.{" "}

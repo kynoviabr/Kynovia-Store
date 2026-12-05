@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Indicador } from "@/components/indicador";
 import { Suspense, type ReactNode } from "react";
 import {
   AlertTriangle,
@@ -14,6 +15,10 @@ import {
   UserRound,
   Wallet,
   Mail,
+  CalendarDays,
+  Coins,
+  Landmark,
+  type LucideIcon,
 } from "lucide-react";
 import { EstadoCarregando, EstadoErro, EstadoVazio } from "@/components/estados";
 import { Badge } from "@/components/ui/badge";
@@ -106,14 +111,11 @@ function Comparacao({ atual, anterior, referencia }: { atual: number; anterior: 
   );
 }
 
-function Numero({ rotulo, valor, detalhe, children }: { rotulo: string; valor: string; detalhe?: string; children?: ReactNode }) {
+function Numero({ rotulo, valor, detalhe, icone, children }: { rotulo: string; valor: string; detalhe?: string; icone: LucideIcon; children?: ReactNode }) {
   return (
-    <div className="cartao-elevavel flex flex-col gap-1 rounded-xl border bg-card px-4 py-3.5 shadow-card">
-      <dt className="text-xs font-medium text-muted-foreground">{rotulo}</dt>
-      <dd className="font-heading text-[22px] leading-tight sm:text-[26px] font-medium tracking-tight tabular-nums">{valor}</dd>
-      {detalhe && <dd className="-mt-0.5 text-xs text-muted-foreground tabular-nums">{detalhe}</dd>}
-      <dd className="mt-auto pt-1">{children}</dd>
-    </div>
+    <Indicador rotulo={rotulo} valor={valor} nota={detalhe} icone={icone}>
+      {children}
+    </Indicador>
   );
 }
 
@@ -212,19 +214,19 @@ function PainelDono({
       </header>
 
       <dl className="grid grid-cols-2 gap-3 lg:grid-cols-5 [&>*:last-child]:col-span-2 lg:[&>*:last-child]:col-span-1">
-        <Numero rotulo="Vendido hoje" valor={formatarMoeda(Number(p.hoje.total))}>
+        <Numero rotulo="Vendido hoje" icone={Wallet} valor={formatarMoeda(Number(p.hoje.total))}>
           <Comparacao atual={Number(p.hoje.total)} anterior={Number(p.hoje_anterior.total)} referencia={`${semanaPassada} passada`} />
         </Numero>
-        <Numero rotulo="Ticket médio de hoje" valor={formatarMoeda(Number(p.hoje.ticket))} detalhe={n(p.hoje.vendas, "venda", "vendas")}>
+        <Numero rotulo="Ticket médio de hoje" icone={Receipt} valor={formatarMoeda(Number(p.hoje.ticket))} detalhe={n(p.hoje.vendas, "venda", "vendas")}>
           <Comparacao atual={Number(p.hoje.ticket)} anterior={Number(p.hoje_anterior.ticket)} referencia={`${semanaPassada} passada`} />
         </Numero>
-        <Numero rotulo="Vendido no mês" valor={formatarMoeda(Number(p.mes.total))} detalhe={n(p.mes.vendas, "venda", "vendas")}>
+        <Numero rotulo="Vendido no mês" icone={CalendarDays} valor={formatarMoeda(Number(p.mes.total))} detalhe={n(p.mes.vendas, "venda", "vendas")}>
           <Comparacao atual={Number(p.mes.total)} anterior={Number(p.mes_anterior.total)} referencia="o mês anterior até hoje" />
         </Numero>
-        <Numero rotulo="Lucro bruto do mês" valor={formatarMoeda(Number(p.mes.lucro_bruto))}>
+        <Numero rotulo="Lucro bruto do mês" icone={Coins} valor={formatarMoeda(Number(p.mes.lucro_bruto))}>
           <Comparacao atual={Number(p.mes.lucro_bruto)} anterior={Number(p.mes_anterior.lucro_bruto)} referencia="o mês anterior até hoje" />
         </Numero>
-        <Numero rotulo="Caixa" valor={p.caixa ? "Aberto" : "Fechado"}>
+        <Numero rotulo="Caixa" icone={Landmark} valor={p.caixa ? "Aberto" : "Fechado"}>
           <span className="text-xs text-muted-foreground">
             {p.caixa ? (
               `${formatarMoeda(Number(p.caixa.dinheiro))} esperados na gaveta`

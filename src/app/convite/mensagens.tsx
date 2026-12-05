@@ -57,7 +57,7 @@ export function PedirNovo({ token, conviteId }: { token?: string; conviteId?: st
   const [estado, acao] = useActionState(pedirNovoConvite, {} as ResultadoConvite);
   if (estado.pedidoEnviado) {
     return (
-      <p role="status" className="flex items-start gap-2 rounded-md bg-success-bg px-3 py-2 text-sm text-success">
+      <p role="status" className="flex items-start gap-2 rounded-xl border border-success/20 bg-success-bg px-4 py-3 text-sm text-success">
         <CheckCircle2 className="mt-0.5 size-4 shrink-0" aria-hidden />
         Pedido enviado. O dono da loja vai ver seu pedido e mandar um novo convite.
       </p>

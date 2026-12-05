@@ -1,6 +1,7 @@
 import { Suspense, type ReactNode } from "react";
 import Link from "next/link";
-import { AlertTriangle, TrendingDown, TrendingUp } from "lucide-react";
+import { Indicador } from "@/components/indicador";
+import { AlertTriangle, Coins, Receipt, Scale, TrendingDown, TrendingUp, Wallet, type LucideIcon } from "lucide-react";
 import { EstadoCarregando, EstadoErro, SemPermissao } from "@/components/estados";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -67,16 +68,20 @@ function Variacao({ atual, anterior, inverso }: { atual: number; anterior: numbe
   );
 }
 
-function Numero({ rotulo, valor, anterior, moeda = true, extra }: { rotulo: string; valor: number; anterior: number; moeda?: boolean; extra?: string }) {
+function Numero({ rotulo, valor, anterior, moeda = true, extra, icone }: { rotulo: string; valor: number; anterior: number; moeda?: boolean; extra?: string; icone?: LucideIcon }) {
   return (
-    <div className="rounded-md border bg-card px-3 py-2">
-      <dt className="text-xs text-muted-foreground">{rotulo}</dt>
-      <dd className={valor < 0 ? "font-heading text-xl font-semibold text-destructive" : "font-heading text-xl font-semibold"}>
-        {moeda ? formatarMoeda(valor) : valor}
-        {extra && <span className="ml-1 text-sm font-normal text-muted-foreground">{extra}</span>}
-      </dd>
+    <Indicador
+      rotulo={rotulo}
+      icone={icone}
+      valor={
+        <span className={valor < 0 ? "text-destructive" : ""}>
+          {moeda ? formatarMoeda(valor) : valor}
+          {extra && <span className="ml-1 font-sans text-sm font-normal text-muted-foreground">{extra}</span>}
+        </span>
+      }
+    >
       <Variacao atual={valor} anterior={anterior} />
-    </div>
+    </Indicador>
   );
 }
 
@@ -148,14 +153,14 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/dre">["sea
       </header>
 
       <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Numero rotulo="Receita líquida" valor={a.receita_liquida} anterior={b.receita_liquida} />
-        <Numero rotulo="Lucro bruto" valor={a.lucro_bruto} anterior={b.lucro_bruto} />
-        <Numero rotulo="Resultado" valor={a.resultado} anterior={b.resultado} extra={margem === null ? undefined : `${String(margem).replace(".", ",")}%`} />
-        <Numero rotulo={`${a.vendas} ${a.vendas === 1 ? "venda" : "vendas"} · ticket médio`} valor={a.ticket_medio} anterior={b.ticket_medio} />
+        <Numero rotulo="Receita líquida" valor={a.receita_liquida} anterior={b.receita_liquida} icone={Wallet} />
+        <Numero rotulo="Lucro bruto" valor={a.lucro_bruto} anterior={b.lucro_bruto} icone={Coins} />
+        <Numero rotulo="Resultado" valor={a.resultado} anterior={b.resultado} icone={Scale} extra={margem === null ? undefined : `${String(margem).replace(".", ",")}%`} />
+        <Numero rotulo={`${a.vendas} ${a.vendas === 1 ? "venda" : "vendas"} · ticket médio`} valor={a.ticket_medio} anterior={b.ticket_medio} icone={Receipt} />
       </dl>
 
       {a.itens_sem_custo > 0 && (
-        <p className="flex items-start gap-2 rounded-md bg-warning-bg px-3 py-2 text-sm">
+        <p className="flex items-start gap-2 rounded-xl border border-warning/20 bg-warning-bg px-4 py-3 text-sm">
           <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden />
           <span>
             {a.itens_sem_custo} {a.itens_sem_custo === 1 ? "item vendido estava" : "itens vendidos estavam"} sem custo e entraram com custo zero. O lucro está maior do que o real.{" "}

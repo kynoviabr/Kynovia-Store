@@ -77,7 +77,7 @@ async function Conteudo({ params }: { params: PageProps<"/r/[codigo]">["params"]
           </div>
 
           {r.estado === "cancelada" && (
-            <p className="flex items-center gap-2 rounded-md bg-warning-bg px-3 py-2 font-medium text-warning">
+            <p className="flex items-center gap-2 rounded-xl border border-warning/20 bg-warning-bg px-4 py-3 font-medium text-warning">
               <AlertTriangle className="size-4 shrink-0" aria-hidden />
               Venda cancelada em {formatarData(r.cancelada_em)}
             </p>

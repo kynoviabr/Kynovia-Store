@@ -7,7 +7,15 @@ import { useEffect, useRef, type ComponentProps } from "react";
 // texto e data aplicam após uma pausa curta na digitação; listas e caixas de marcar aplicam na hora.
 // O filtro continua no endereço da página, para compartilhar o link. O botão de envio fica
 // só para leitor de tela e teclado (Enter), sem aparecer na tela.
-export function FormularioFiltro({ className, children, ...props }: Omit<ComponentProps<typeof Form>, "action"> & { action: string }) {
+// cartao: filtro de lista dentro de um cartão sólido (padrão de Estoque e Relatórios); no celular, duas colunas.
+const CARTAO = "grid grid-cols-2 items-end gap-3 rounded-xl border bg-card px-4 py-3 shadow-card sm:flex sm:flex-wrap [&_[data-slot=select-trigger]]:max-sm:w-full [&_input]:max-sm:w-full";
+
+export function FormularioFiltro({
+  className,
+  children,
+  cartao,
+  ...props
+}: Omit<ComponentProps<typeof Form>, "action"> & { action: string; cartao?: boolean }) {
   const ref = useRef<HTMLFormElement>(null);
   const ultimo = useRef<string | null>(null);
   const espera = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -58,7 +66,7 @@ export function FormularioFiltro({ className, children, ...props }: Omit<Compone
       onSubmit={() => {
         ultimo.current = serializar();
       }}
-      className={`${className ?? ""} [&_button[type=submit]]:sr-only`}
+      className={[cartao && CARTAO, className, "[&_button[type=submit]]:sr-only"].filter(Boolean).join(" ")}
       {...props}
     >
       {children}

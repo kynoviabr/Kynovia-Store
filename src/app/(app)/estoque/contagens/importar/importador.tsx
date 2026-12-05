@@ -81,7 +81,7 @@ export function ImportadorContagem({ locais }: { locais: Local[] }) {
     return (
       <Card className="shadow-card">
         <CardContent className="space-y-4">
-          <p role="status" className="flex items-center gap-2 rounded-md bg-success-bg px-3 py-2 text-sm text-success">
+          <p role="status" className="flex items-center gap-2 rounded-xl border border-success/20 bg-success-bg px-4 py-3 text-sm text-success">
             <CheckCircle2 className="size-4" aria-hidden />
             Contagem gravada: {final.validas} {final.validas === 1 ? "produto" : "produtos"}, {final.unidades} unidades.
           </p>
@@ -167,17 +167,17 @@ export function ImportadorContagem({ locais }: { locais: Local[] }) {
           </CardHeader>
           <CardContent className="space-y-4">
             <dl className="grid gap-3 sm:grid-cols-3">
-              <div className="rounded-md border px-3 py-2">
-                <dt className="text-xs text-muted-foreground">Produtos válidos</dt>
-                <dd className="font-heading text-xl font-semibold">{previa.validas}</dd>
+              <div className="rounded-lg border bg-subtle/40 px-3.5 py-2.5">
+                <dt className="text-xs font-medium text-muted-foreground">Produtos válidos</dt>
+                <dd className="font-heading text-xl font-medium tracking-tight tabular-nums">{previa.validas}</dd>
               </div>
-              <div className="rounded-md border px-3 py-2">
-                <dt className="text-xs text-muted-foreground">Unidades</dt>
-                <dd className="font-heading text-xl font-semibold">{previa.unidades}</dd>
+              <div className="rounded-lg border bg-subtle/40 px-3.5 py-2.5">
+                <dt className="text-xs font-medium text-muted-foreground">Unidades</dt>
+                <dd className="font-heading text-xl font-medium tracking-tight tabular-nums">{previa.unidades}</dd>
               </div>
-              <div className="rounded-md border px-3 py-2">
-                <dt className="text-xs text-muted-foreground">Linhas com erro</dt>
-                <dd className="font-heading text-xl font-semibold">{previa.erros.length}</dd>
+              <div className="rounded-lg border bg-subtle/40 px-3.5 py-2.5">
+                <dt className="text-xs font-medium text-muted-foreground">Linhas com erro</dt>
+                <dd className="font-heading text-xl font-medium tracking-tight tabular-nums">{previa.erros.length}</dd>
               </div>
             </dl>
             {previa.erros.length > 0 && <TabelaErros erros={previa.erros} />}

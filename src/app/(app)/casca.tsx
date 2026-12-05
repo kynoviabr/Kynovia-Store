@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useSyncExternalStore, type ReactNode } from "react";
+import { Suspense, useState, useSyncExternalStore, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { Menu, PanelLeftClose, PanelLeftOpen, Store } from "lucide-react";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
@@ -44,7 +44,6 @@ export function Casca({
 }) {
   const recolhida = useSyncExternalStore(assinar, lerRecolhida, () => false);
   const [gaveta, setGaveta] = useState(false);
-  const caminho = usePathname();
 
   function alternar() {
     try {
@@ -115,7 +114,9 @@ export function Casca({
               >
                 <Menu className="size-5" strokeWidth={1.75} aria-hidden />
               </button>
-              <p className="truncate font-heading text-[15px] font-semibold tracking-tight">{tituloDaRota(caminho)}</p>
+              <Suspense fallback={null}>
+                <TituloTela />
+              </Suspense>
               <div className="ml-auto flex items-center gap-2">{conta}</div>
             </header>
             <main className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8 print:bg-transparent print:p-0">{children}</main>
@@ -135,4 +136,9 @@ function Marca({ recolhida }: { recolhida: boolean }) {
       {!recolhida && <span className="font-heading text-[15px] font-semibold tracking-tight">Kynovia Store</span>}
     </div>
   );
+}
+
+// O endereço só existe na hora do acesso: fica dentro de Suspense para o build estático.
+function TituloTela() {
+  return <p className="truncate font-heading text-[15px] font-semibold tracking-tight">{tituloDaRota(usePathname())}</p>;
 }

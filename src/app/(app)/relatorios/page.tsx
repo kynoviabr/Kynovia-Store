@@ -35,7 +35,8 @@ import { carregarLojaRecibo } from "../pdv/dados";
 import { carregarMarcas } from "../produtos/dados";
 import { FiltrosRelatorio, PERIODOS, type ChaveExtra, type ValoresFiltro } from "./componentes";
 import { ListaRecompra } from "./recompra";
-import { CabecalhoRelatorio, ESTOQUE, SeletorRelatorios, VENDAS, type Aba } from "./seletor";
+import { ESTOQUE, VENDAS, type Aba } from "./catalogo";
+import { CabecalhoRelatorio, SeletorRelatorios } from "./seletor";
 
 type Busca = Awaited<PageProps<"/relatorios">["searchParams"]>;
 
@@ -136,16 +137,9 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Busca> }) {
 
   return (
     <>
-      <div className="print:hidden xl:hidden">
-        <SeletorRelatorios aba={aba} compacto />
-      </div>
-      <div className="grid gap-6 xl:grid-cols-[232px_minmax(0,1fr)] print:block">
-        <aside className="hidden xl:block print:hidden">
-          <div className="sticky top-20">
-            <SeletorRelatorios aba={aba} />
-          </div>
-        </aside>
-        <div className="min-w-0 space-y-5 print:space-y-4">
+      <div className="space-y-5 print:space-y-4">
+        <SeletorRelatorios aba={aba} />
+        <div className="space-y-5 print:space-y-4">
           <CabecalhoRelatorio aba={aba} />
       {aba === "valor" ? (
         <ValorEstoque ctx={ctx} />
@@ -243,7 +237,9 @@ async function carregarVendas(ctx: Contexto, de: string, ate: string) {
 
 function filtrosSelecionados(ctx: Contexto, extras: ReturnType<typeof extrasDe>, produtoNome?: string | null) {
   return (
+    // key: ao trocar de relatório o filtro recomeça, sem levar o período do relatório anterior.
     <FiltrosRelatorio
+      key={ctx.aba}
       valores={valoresFiltro(ctx, Object.fromEntries(extras.map((e) => [e.chave, e.valor])))}
       marcas={ctx.marcas}
       hoje={ctx.hoje}

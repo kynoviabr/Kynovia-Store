@@ -51,7 +51,7 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/estoque/pe
     <>
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl">Perdas</h1>
+          <h1 className="font-heading text-2xl font-semibold tracking-tight">Perdas</h1>
           <p className="text-sm text-muted-foreground">
             {gestao ? "Aprove ou recuse. A perda aprovada baixa o estoque e entra no DRE pelo custo." : "As perdas que você registrou."}
           </p>
@@ -69,13 +69,16 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/estoque/pe
           Perda registrada. Ela aguarda aprovação do dono ou do gerente.
         </p>
       )}
-      <nav aria-label="Situação das perdas" className="flex gap-2">
+      <nav aria-label="Situação das perdas" className="inline-flex w-max items-center gap-0.5 rounded-lg bg-subtle p-0.5">
         {(Object.keys(ABAS) as Aba[]).map((a) => (
-          <Button key={a} asChild size="sm" variant={a === aba ? "secondary" : "ghost"}>
-            <Link href={`/estoque/perdas?aba=${a}`} aria-current={a === aba ? "page" : undefined}>
-              {ABAS[a]}
-            </Link>
-          </Button>
+          <Link
+            key={a}
+            href={`/estoque/perdas?aba=${a}`}
+            aria-current={a === aba ? "page" : undefined}
+            className={`rounded-md px-3 py-1.5 text-sm transition-colors ${a === aba ? "bg-card font-medium text-foreground shadow-card" : "text-muted-foreground hover:text-foreground"}`}
+          >
+            {ABAS[a]}
+          </Link>
         ))}
       </nav>
       {error ? (

@@ -50,7 +50,7 @@ async function Conteudo() {
     <>
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl">Contagens</h1>
+          <h1 className="font-heading text-2xl font-semibold tracking-tight">Contagens</h1>
           <p className="text-sm text-muted-foreground">
             {gestao ? "Contagem inicial para começar e conferências para acertar o estoque." : "Escolha uma contagem aberta para ajudar a bipar."}
           </p>

@@ -1,10 +1,10 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { AlertTriangle, ClipboardList, PackagePlus, PackageX } from "lucide-react";
+import type { ReactNode } from "react";
+import { AlertTriangle, ArrowRight, Boxes, ClipboardList, Info, MapPin, PackagePlus, PackageX, TrendingDown, Wallet, type LucideIcon } from "lucide-react";
 import { EstadoCarregando, EstadoErro, EstadoVazio } from "@/components/estados";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { TIPOS } from "@/lib/catalogo";
 import { SITUACOES_ESTOQUE } from "@/lib/estoque";
@@ -27,11 +27,18 @@ export default function PaginaEstoque({ searchParams }: PageProps<"/estoque">) {
   );
 }
 
-function Numero({ rotulo, valor, alerta }: { rotulo: string; valor: string; alerta?: boolean }) {
+// Indicador no padrão do Início: rótulo com ícone, número grande e leve, atalho opcional.
+function Numero({ rotulo, valor, icone: Icone, alerta, acao }: { rotulo: string; valor: string; icone: LucideIcon; alerta?: boolean; acao?: ReactNode }) {
   return (
-    <div className="rounded-md border bg-card px-3 py-2">
-      <dt className="text-xs text-muted-foreground">{rotulo}</dt>
-      <dd className={alerta ? "font-heading text-xl font-semibold text-warning" : "font-heading text-xl font-semibold"}>{valor}</dd>
+    <div className="cartao-elevavel flex flex-col gap-1 rounded-xl border bg-card px-4 py-3.5 shadow-card">
+      <dt className="flex items-center justify-between gap-2 text-xs font-medium text-muted-foreground">
+        {rotulo}
+        <span className={`flex size-7 items-center justify-center rounded-lg ${alerta ? "bg-warning-bg text-warning" : "bg-subtle text-muted-foreground"}`}>
+          <Icone className="size-[15px]" strokeWidth={1.75} aria-hidden />
+        </span>
+      </dt>
+      <dd className={`font-heading text-[22px] leading-tight font-medium tracking-tight tabular-nums sm:text-[26px] ${alerta ? "text-warning" : ""}`}>{valor}</dd>
+      {acao && <dd className="mt-auto pt-0.5 text-xs">{acao}</dd>}
     </div>
   );
 }
@@ -81,7 +88,7 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Busca> }) {
     <>
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl">Estoque</h1>
+          <h1 className="font-heading text-2xl font-semibold tracking-tight">Saldos</h1>
           <p className="text-sm text-muted-foreground">
             {gestao ? "Saldo de cada produto em cada local." : "Saldo da loja. Registre aqui um produto perdido ou quebrado."}
           </p>
@@ -113,23 +120,55 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Busca> }) {
       </header>
 
       {gestao && r && (
-        <dl className="grid gap-3 sm:grid-cols-4">
-          <Numero rotulo="Unidades em estoque" valor={String(r.unidades)} />
-          <Numero rotulo="Valor ao custo" valor={formatarMoeda(Number(r.valor))} />
-          <Numero rotulo="Abaixo do mínimo" valor={String(r.abaixo_minimo)} alerta={Number(r.abaixo_minimo) > 0} />
-          <Numero rotulo="Saldos negativos" valor={String(r.negativos)} alerta={Number(r.negativos) > 0} />
+        <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <Numero rotulo="Unidades em estoque" valor={Number(r.unidades).toLocaleString("pt-BR")} icone={Boxes} />
+          <Numero
+            rotulo="Valor ao custo"
+            valor={formatarMoeda(Number(r.valor))}
+            icone={Wallet}
+            acao={
+              <Link href="/relatorios?aba=valor" className="inline-flex items-center gap-1 text-primary hover:underline">
+                Ver por marca e local <ArrowRight className="size-3" aria-hidden />
+              </Link>
+            }
+          />
+          <Numero
+            rotulo="Abaixo do mínimo"
+            valor={String(r.abaixo_minimo)}
+            icone={TrendingDown}
+            alerta={Number(r.abaixo_minimo) > 0}
+            acao={
+              <Link href="/relatorios?aba=recompra" className="inline-flex items-center gap-1 text-primary hover:underline">
+                Ver recompra <ArrowRight className="size-3" aria-hidden />
+              </Link>
+            }
+          />
+          <Numero
+            rotulo="Saldos negativos"
+            valor={String(r.negativos)}
+            icone={AlertTriangle}
+            alerta={Number(r.negativos) > 0}
+            acao={
+              Number(r.negativos) > 0 ? (
+                <Link href="/estoque?situacao=negativo" className="inline-flex items-center gap-1 text-primary hover:underline">
+                  Mostrar só esses <ArrowRight className="size-3" aria-hidden />
+                </Link>
+              ) : undefined
+            }
+          />
         </dl>
       )}
       {gestao && r && Number(r.sem_custo) > 0 && (
-        <p className="flex items-start gap-2 rounded-md bg-warning-bg px-3 py-2 text-sm">
+        <p className="flex items-start gap-2.5 rounded-xl border border-warning/25 bg-warning-bg px-4 py-3 text-sm">
           <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden />
           {r.sem_custo} {Number(r.sem_custo) === 1 ? "produto com saldo está" : "produtos com saldo estão"} sem custo e fora do valor do
           estoque. Informe o custo numa entrada ou no cadastro.
         </p>
       )}
       {gestao && r && !r.contado && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-md bg-info-bg px-3 py-2 text-sm">
-          <p>O estoque ainda não foi contado. Comece pela contagem inicial: pela planilha ou bipando os produtos.</p>
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-info/20 bg-info-bg px-4 py-3 text-sm">
+          <p className="flex items-start gap-2.5">
+            <Info className="mt-0.5 size-4 shrink-0 text-info" aria-hidden />O estoque ainda não foi contado. Comece pela contagem inicial: pela planilha ou bipando os produtos.</p>
           <Button asChild size="sm" variant="outline">
             <Link href="/estoque/contagens">Contar o estoque inicial</Link>
           </Button>
@@ -157,8 +196,8 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Busca> }) {
           />
         )
       ) : (
-        <Card className="shadow-card">
-          <CardContent>
+        <div className="overflow-hidden rounded-xl border bg-card shadow-card">
+          <div className="px-2 py-1">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -199,7 +238,7 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Busca> }) {
                       {colunas.map((l) => {
                         const s = saldos[l.id] ?? 0;
                         return (
-                          <TableCell key={l.id} className={s < 0 ? "text-right font-medium text-destructive tabular-nums" : "text-right tabular-nums"}>
+                          <TableCell key={l.id} className={`text-right tabular-nums ${s < 0 ? "font-medium text-destructive" : s === 0 ? "text-muted-foreground" : ""}`}>
                             {s}
                           </TableCell>
                         );
@@ -218,12 +257,12 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Busca> }) {
                       </TableCell>
                       {gestao && (
                         <TableCell className="text-right tabular-nums">
-                          {v.custo === null ? <span className="text-muted-foreground">sem custo</span> : formatarMoeda(Number(v.custo))}
+                          {v.custo === null ? <span className="rounded-full bg-subtle px-2 py-0.5 text-xs text-muted-foreground">sem custo</span> : formatarMoeda(Number(v.custo))}
                         </TableCell>
                       )}
                       {gestao && (
                         <TableCell className="text-right tabular-nums">
-                          {v.custo === null || qtd <= 0 ? "—" : formatarMoeda(qtd * Number(v.custo))}
+                          {v.custo === null || qtd <= 0 ? <span className="text-muted-foreground">—</span> : formatarMoeda(qtd * Number(v.custo))}
                         </TableCell>
                       )}
                     </TableRow>
@@ -231,10 +270,19 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Busca> }) {
                 })}
               </TableBody>
             </Table>
-            <div className="mt-4 flex items-center justify-between text-sm text-muted-foreground">
-              <span>
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t bg-subtle/40 px-4 py-3 text-sm text-muted-foreground">
+            <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <span className="tabular-nums">
                 {total} {total === 1 ? "produto" : "produtos"}
               </span>
+              {sessao.papel === "dono" && (
+                <Link href="/configuracoes/locais" className="inline-flex items-center gap-1 hover:text-foreground">
+                  <MapPin className="size-3.5" aria-hidden />
+                  Gerenciar locais
+                </Link>
+              )}
+            </span>
               {total > POR_PAGINA && (
                 <div className="flex items-center gap-2">
                   <Button asChild variant="outline" size="sm">
@@ -248,9 +296,8 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Busca> }) {
                   </Button>
                 </div>
               )}
-            </div>
-          </CardContent>
-        </Card>
+          </div>
+        </div>
       )}
     </>
   );

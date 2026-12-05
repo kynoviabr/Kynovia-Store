@@ -40,7 +40,7 @@ async function Conteudo() {
     <>
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl">Entradas</h1>
+          <h1 className="font-heading text-2xl font-semibold tracking-tight">Entradas</h1>
           <p className="text-sm text-muted-foreground">Mercadoria recebida. Cada entrada soma no estoque e atualiza o custo médio.</p>
         </div>
         <Button asChild>

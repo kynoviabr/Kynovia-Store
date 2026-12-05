@@ -35,25 +35,11 @@ import { carregarLojaRecibo } from "../pdv/dados";
 import { carregarMarcas } from "../produtos/dados";
 import { FiltrosRelatorio, PERIODOS, type ChaveExtra, type ValoresFiltro } from "./componentes";
 import { ListaRecompra } from "./recompra";
+import { CabecalhoRelatorio, ESTOQUE, SeletorRelatorios, VENDAS, type Aba } from "./seletor";
 
 type Busca = Awaited<PageProps<"/relatorios">["searchParams"]>;
 
-const VENDAS = {
-  vendidos: "Mais vendidos",
-  menos: "Menos vendidos",
-  sem_saida: "Sem saída",
-  margem: "Maior margem",
-  markup: "Maior markup",
-  juntos: "Comprados juntos",
-} as const;
-const ESTOQUE = {
-  valor: "Valor em estoque",
-  giro_maior: "Maior giro",
-  giro_menor: "Menor giro",
-  recompra: "Recompra",
-} as const;
-type Aba = keyof typeof VENDAS | keyof typeof ESTOQUE;
-const TODAS: Record<Aba, string> = { ...VENDAS, ...ESTOQUE };
+const TODAS = Object.fromEntries(Object.entries({ ...VENDAS, ...ESTOQUE }).map(([k, v]) => [k, v.nome])) as Record<Aba, string>;
 const DE_ESTOQUE = (a: Aba) => a in ESTOQUE;
 // Endereços antigos continuam funcionando.
 const ANTIGAS: Record<string, Aba> = { ranking: "vendidos", parados: "sem_saida", reposicao: "recompra" };
@@ -150,46 +136,17 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Busca> }) {
 
   return (
     <>
-      <header className="print:hidden">
-        <h1 className="text-2xl">Relatórios</h1>
-        <p className="text-sm text-muted-foreground">O que vende, o que não sai, onde está o lucro e o que sai junto.</p>
-      </header>
-      <nav aria-label="Relatórios" className="space-y-2 print:hidden">
-        <div className="flex flex-wrap items-center gap-1 border-b">
-          <span className="mr-2 text-xs font-medium text-muted-foreground uppercase">Vendas</span>
-          {(Object.keys(VENDAS) as Aba[]).map((a) => (
-            <Link
-              key={a}
-              href={`/relatorios?aba=${a}`}
-              aria-current={a === aba ? "page" : undefined}
-              className={
-                a === aba
-                  ? "-mb-px border-b-2 border-primary px-3 py-2 text-sm font-medium"
-                  : "-mb-px border-b-2 border-transparent px-3 py-2 text-sm text-muted-foreground hover:text-foreground"
-              }
-            >
-              {TODAS[a]}
-            </Link>
-          ))}
-        </div>
-        <div className="flex flex-wrap items-center gap-1">
-          <span className="mr-2 text-xs font-medium text-muted-foreground uppercase">Estoque</span>
-          {(Object.keys(ESTOQUE) as Aba[]).map((a) => (
-            <Link
-              key={a}
-              href={`/relatorios?aba=${a}`}
-              aria-current={a === aba ? "page" : undefined}
-              className={
-                a === aba
-                  ? "-mb-px border-b-2 border-primary px-3 py-2 text-sm font-medium"
-                  : "-mb-px border-b-2 border-transparent px-3 py-2 text-sm text-muted-foreground hover:text-foreground"
-              }
-            >
-              {TODAS[a]}
-            </Link>
-          ))}
-        </div>
-      </nav>
+      <div className="print:hidden xl:hidden">
+        <SeletorRelatorios aba={aba} compacto />
+      </div>
+      <div className="grid gap-6 xl:grid-cols-[232px_minmax(0,1fr)] print:block">
+        <aside className="hidden xl:block print:hidden">
+          <div className="sticky top-20">
+            <SeletorRelatorios aba={aba} />
+          </div>
+        </aside>
+        <div className="min-w-0 space-y-5 print:space-y-4">
+          <CabecalhoRelatorio aba={aba} />
       {aba === "valor" ? (
         <ValorEstoque ctx={ctx} />
       ) : aba === "giro_maior" || aba === "giro_menor" ? (
@@ -205,6 +162,8 @@ async function Conteudo({ searchParams }: { searchParams: Promise<Busca> }) {
       ) : (
         <Vendidos ctx={ctx} />
       )}
+        </div>
+      </div>
     </>
   );
 }
@@ -266,8 +225,8 @@ function AvisoDatas({ p }: { p: Contexto["p"] }) {
 
 function Barra({ esquerda, exportar }: { esquerda: ReactNode; exportar: ReactNode }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2">
-      <p className="text-sm text-muted-foreground">{esquerda}</p>
+    <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+      <p className="text-sm text-muted-foreground tabular-nums">{esquerda}</p>
       {exportar}
     </div>
   );
@@ -448,7 +407,7 @@ async function Vendidos({ ctx }: { ctx: Contexto }) {
             esquerda={`${periodoTxt}: ${produtos.length} ${produtos.length === 1 ? "produto" : "produtos"}.`}
             exportar={<Exportar arquivo={nomeArquivo(titulo, p.de, p.ate)} cabecalho={linhasTopo} planilhas={planilhas} />}
           />
-          <div className="rounded-lg border bg-card p-2 print:border-0 print:p-0">
+          <div className="overflow-hidden rounded-xl border bg-card px-2 py-1 shadow-card print:overflow-visible print:border-0 print:p-0 print:shadow-none">
             <TabelaRelatorio
               colunas={colunas}
               linhas={linhas}
@@ -545,7 +504,7 @@ async function SemSaida({ ctx }: { ctx: Contexto }) {
             esquerda={`Sem venda há ${dias} dias ou mais. Só entra o que já tinha estoque antes disso.`}
             exportar={<Exportar arquivo={nomeArquivo(titulo, ctx.hoje)} cabecalho={linhasTopo} planilhas={[{ nome: titulo, colunas, linhas: tabela }]} />}
           />
-          <div className="rounded-lg border bg-card p-2 print:border-0 print:p-0">
+          <div className="overflow-hidden rounded-xl border bg-card px-2 py-1 shadow-card print:overflow-visible print:border-0 print:p-0 print:shadow-none">
             <TabelaRelatorio colunas={colunas} linhas={tabela} ordemInicial={{ chave: "valor", sentido: "desc" }} rodape={{ saldo: unidades, valor: valorTotal }} />
           </div>
         </>
@@ -669,7 +628,7 @@ async function Margem({ ctx }: { ctx: Contexto }) {
             esquerda={`${periodoTxt}: ${produtos.length} ${produtos.length === 1 ? "produto" : "produtos"} com custo.`}
             exportar={<Exportar arquivo={nomeArquivo(titulo, p.de, p.ate)} cabecalho={linhasTopo} planilhas={[{ nome: titulo, colunas, linhas }]} />}
           />
-          <div className="rounded-lg border bg-card p-2 print:border-0 print:p-0">
+          <div className="overflow-hidden rounded-xl border bg-card px-2 py-1 shadow-card print:overflow-visible print:border-0 print:p-0 print:shadow-none">
             <TabelaRelatorio
               key={`${metrica}-${sentido}`}
               colunas={colunas}
@@ -775,7 +734,7 @@ async function Juntos({ ctx }: { ctx: Contexto }) {
                 esquerda="Clique no produto para ver tudo o que sai junto com ele. Bom para montar kit, combo e sugestão no balcão."
                 exportar={<Exportar arquivo={nomeArquivo(titulo, p.de, p.ate)} cabecalho={linhasTopo} planilhas={[{ nome: "Comprados juntos", colunas, linhas }]} />}
               />
-              <div className="rounded-lg border bg-card p-2 print:border-0 print:p-0">
+              <div className="overflow-hidden rounded-xl border bg-card px-2 py-1 shadow-card print:overflow-visible print:border-0 print:p-0 print:shadow-none">
                 <TabelaRelatorio colunas={colunas} linhas={linhas} ordemInicial={{ chave: "juntas", sentido: "desc" }} />
               </div>
             </>
@@ -887,7 +846,7 @@ async function ValorEstoque({ ctx }: { ctx: Contexto }) {
             esquerda={`Foto de hoje: ${new Set(linhas.map((l) => l.variacao_id)).size} tamanhos com saldo.`}
             exportar={<Exportar arquivo={nomeArquivo(titulo, ctx.hoje)} cabecalho={linhasTopo} planilhas={[{ nome: titulo, colunas, linhas: tabela }]} />}
           />
-          <div className="rounded-lg border bg-card p-2 print:border-0 print:p-0">
+          <div className="overflow-hidden rounded-xl border bg-card px-2 py-1 shadow-card print:overflow-visible print:border-0 print:p-0 print:shadow-none">
             <TabelaRelatorio
               colunas={colunas}
               linhas={tabela}
@@ -1012,7 +971,7 @@ async function Giro({ ctx }: { ctx: Contexto }) {
             esquerda={`${periodoTxt}: ${lista.length} ${lista.length === 1 ? "produto" : "produtos"}.`}
             exportar={<Exportar arquivo={nomeArquivo(titulo, p.de, p.ate)} cabecalho={linhasTopo} planilhas={[{ nome: titulo, colunas, linhas: tabela }]} />}
           />
-          <div className="rounded-lg border bg-card p-2 print:border-0 print:p-0">
+          <div className="overflow-hidden rounded-xl border bg-card px-2 py-1 shadow-card print:overflow-visible print:border-0 print:p-0 print:shadow-none">
             <TabelaRelatorio key={ctx.aba} colunas={colunas} linhas={tabela} ordemInicial={{ chave: "giro", sentido: menor ? "asc" : "desc" }} />
           </div>
         </>

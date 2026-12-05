@@ -89,7 +89,7 @@ export function FiltrosRelatorio({
       <Label htmlFor={`filtro-${chave}`}>{rotulo}</Label>
       <input type="hidden" name={chave} value={v[chave] === TODOS ? "" : v[chave]} />
       <Select value={v[chave]} onValueChange={(x) => setV((s) => ({ ...s, [chave]: x }))}>
-        <SelectTrigger id={`filtro-${chave}`} className={`h-9 ${largura}`}>
+        <SelectTrigger id={`filtro-${chave}`} className={`h-9 ${largura} max-sm:w-full`}>
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -105,7 +105,7 @@ export function FiltrosRelatorio({
   );
 
   return (
-    <FormularioFiltro action="/relatorios" className="flex flex-wrap items-end gap-3 print:hidden" role="search">
+    <FormularioFiltro action="/relatorios" className="grid grid-cols-2 items-end gap-3 rounded-xl sm:flex sm:flex-wrap border bg-card px-4 py-3 shadow-card print:hidden" role="search">
       <input type="hidden" name="aba" value={valores.aba} />
       {valores.produto && <input type="hidden" name="produto" value={valores.produto} />}
       {usaPeriodo && lista("periodo", "Período", PERIODOS, undefined, "w-44")}
@@ -113,11 +113,11 @@ export function FiltrosRelatorio({
         <>
           <div className="space-y-1.5">
             <Label htmlFor="de">De</Label>
-            <Input id="de" name="de" type="date" defaultValue={valores.de} max={hoje} className="h-9" required />
+            <Input id="de" name="de" type="date" defaultValue={valores.de} max={hoje} className="h-9 max-sm:w-full" required />
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="ate">Até</Label>
-            <Input id="ate" name="ate" type="date" defaultValue={valores.ate} max={hoje} className="h-9" required />
+            <Input id="ate" name="ate" type="date" defaultValue={valores.ate} max={hoje} className="h-9 max-sm:w-full" required />
           </div>
         </>
       )}

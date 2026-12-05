@@ -28,18 +28,18 @@ export function GraficoBarras({
   const comComparacao = barras.some((b) => b.comparacao !== undefined && b.comparacao !== null);
 
   return (
-    <figure className="space-y-3 rounded-lg border bg-card p-4 break-inside-avoid">
+    <figure className="space-y-4 rounded-xl border bg-card px-5 py-4 shadow-card break-inside-avoid print:shadow-none">
       <figcaption className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-sm font-medium">{titulo}</span>
+        <span className="font-heading text-sm font-semibold tracking-tight">{titulo}</span>
         {legenda && comComparacao && (
           <span className="flex items-center gap-3 text-xs text-muted-foreground" aria-hidden>
             <span className="flex items-center gap-1.5">
-              <span className="inline-block h-2 w-3 rounded-[2px] bg-primary" />
+              <span className="inline-block size-2.5 rounded-full bg-primary" />
               {legenda.principal}
             </span>
             {legenda.comparacao && (
               <span className="flex items-center gap-1.5">
-                <span className="inline-block h-1 w-3 rounded-[2px] bg-muted-foreground/40" />
+                <span className="inline-block size-2.5 rounded-full bg-muted-foreground/35" />
                 {legenda.comparacao}
               </span>
             )}
@@ -49,25 +49,25 @@ export function GraficoBarras({
       {!barras.length ? (
         <p className="py-6 text-center text-sm text-muted-foreground">{vazio}</p>
       ) : (
-        <ol className="space-y-2" aria-hidden>
+        <ol className="-mx-2 space-y-0.5" aria-hidden>
           {barras.map((b, i) => (
             <li
               key={`${b.rotulo}-${i}`}
-              className="grid grid-cols-[minmax(0,11rem)_1fr] items-center gap-3 sm:grid-cols-[minmax(0,16rem)_1fr]"
+              className="grid grid-cols-[minmax(0,9rem)_1fr] items-center gap-3 rounded-lg px-2 py-1.5 transition-colors duration-150 hover:bg-subtle sm:grid-cols-[minmax(0,16rem)_1fr]"
               title={[b.rotulo, b.detalhe, b.texto, b.textoComparacao].filter(Boolean).join(" · ")}
             >
-              <span className="min-w-0 truncate text-xs" title={b.rotulo}>
+              <span className="min-w-0 truncate text-[13px] text-foreground/85" title={b.rotulo}>
                 {b.rotulo}
               </span>
               <span className="flex min-w-0 flex-col gap-0.5">
                 <span className="flex items-center gap-2">
-                  <span className="h-2.5 rounded-r-[4px] bg-primary print:[print-color-adjust:exact]" style={{ width: largura(b.valor) }} />
-                  <span className="shrink-0 text-xs tabular-nums">{b.texto}</span>
+                  <span className="h-3 rounded-full bg-primary print:[print-color-adjust:exact]" style={{ width: largura(b.valor) }} />
+                  <span className="shrink-0 text-xs font-medium tabular-nums">{b.texto}</span>
                 </span>
                 {comComparacao && (
                   <span className="flex items-center gap-2">
                     <span
-                      className="h-1 rounded-r-[4px] bg-muted-foreground/40 print:[print-color-adjust:exact]"
+                      className="h-1.5 rounded-full bg-muted-foreground/35 print:[print-color-adjust:exact]"
                       style={{ width: largura(b.comparacao ?? 0) }}
                     />
                     {b.textoComparacao && <span className="shrink-0 text-[11px] text-muted-foreground tabular-nums">{b.textoComparacao}</span>}
@@ -107,10 +107,14 @@ export function Numeros({ itens }: { itens: { rotulo: string; valor: string; not
   return (
     <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 print:grid-cols-4">
       {itens.map((n) => (
-        <div key={n.rotulo} className="rounded-md border bg-card px-3 py-2 break-inside-avoid">
-          <p className="text-xs text-muted-foreground">{n.rotulo}</p>
-          <p className={n.alerta ? "font-heading text-xl text-warning tabular-nums" : "font-heading text-xl tabular-nums"}>{n.valor}</p>
-          {n.nota && <p className="text-xs text-muted-foreground">{n.nota}</p>}
+        <div key={n.rotulo} className="cartao-elevavel flex flex-col gap-1 rounded-xl border bg-card px-4 py-3.5 shadow-card break-inside-avoid print:shadow-none">
+          <p className="text-xs font-medium text-muted-foreground">{n.rotulo}</p>
+          <p
+            className={`font-heading text-[22px] leading-tight font-medium tracking-tight tabular-nums sm:text-[24px] ${n.alerta ? "text-warning" : ""}`}
+          >
+            {n.valor}
+          </p>
+          {n.nota && <p className="-mt-0.5 text-xs text-muted-foreground tabular-nums">{n.nota}</p>}
         </div>
       ))}
     </div>

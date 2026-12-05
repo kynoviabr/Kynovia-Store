@@ -88,6 +88,40 @@ Só mudanças de casca e componentes compartilhados, sem mexer em regra de negó
 16. Modo escuro, se os lojistas pedirem.
 17. CX do cliente da loja: pós-venda e lembrete de fiado pela Aura, e fidelidade.
 
+## 5A. Direção visual: vidro, camadas flutuantes e alta definição
+
+Pedido do dono em 04/12/2026: um visual realmente moderno, com vidro (glass), elementos flutuantes e alta definição. A proposta é **vidro com propósito**. O vidro e a profundidade marcam o que flutua sobre o trabalho (navegação, menus, avisos, janelas). O conteúdo operacional fica em superfície sólida e nítida, para ler rápido no balcão e manter contraste.
+
+### Onde entra vidro
+| Camada | Como fica |
+|---|---|
+| Barra lateral | Painel flutuante, solto da borda (margem de 12 px e raio de 16 px), em navy translúcido com desfoque. Item ativo em pílula roxa com brilho suave. Recolhe para uma coluna só de ícones. |
+| Barra superior | Fixa no topo, em vidro claro com desfoque. O conteúdo passa por baixo ao rolar. Tem o nome da tela, a busca (⌘K), os avisos e o avatar. |
+| Janelas, menus, dicas e avisos rápidos | Vidro claro, borda de luz de 1 px no topo e sombra em camadas (contato + difusa). Entram com animação curta de escala e opacidade. |
+| Gaveta do celular e busca ⌘K | Vidro sobre o fundo escurecido e desfocado. |
+| Barra de total do PDV no celular | Flutuante no rodapé, em vidro, com o botão Receber sempre visível. |
+| Entrar, criar conta, convite e assistente inicial | Vitrine da marca: fundo com luz suave da paleta Kynovia e cartão de vidro centralizado. |
+
+### Onde não entra vidro
+Tabelas, formulários, carrinho do PDV, recibos e relatórios. Ficam em cartões sólidos e brancos, com borda fina e sombra leve. Vidro atrás de números e texto pequeno prejudica a leitura e pesa no computador simples do balcão.
+
+### Alta definição
+- **Bordas finas:** linhas de 1 px com cor translúcida, nítidas em tela retina, e borda de luz interna nos elementos flutuantes.
+- **Sombras em camadas:** uma de contato curta e uma difusa longa, nunca uma sombra única pesada.
+- **Raios:** card 14 px, painel flutuante 16 px, janela 20 px, botão 8 px e pílulas para filtros e estados.
+- **Números:** algarismos tabulares em valores e tabelas, e o valor principal maior e mais leve (peso 500), como nos painéis financeiros modernos.
+- **Ícones:** Lucide com traço de 1,75 e tamanho único por contexto.
+- **Movimento:** 150 a 250 ms com saída suave. Hover levanta o cartão 1 px. Os números do Início contam até o valor ao abrir. Quem pede menos movimento no sistema não vê animação.
+- **Esqueletos de carregamento** com brilho suave, no lugar de blocos cinza parados.
+
+### Desempenho e acessibilidade
+- O desfoque só vale onde o navegador suporta. Sem suporte, a camada fica sólida com 96% de opacidade.
+- Texto sobre vidro sempre com contraste mínimo de 4,5:1, verificado com os tokens.
+- No máximo duas camadas de vidro visíveis ao mesmo tempo (por exemplo, barra superior e menu aberto).
+
+### Regra do CLAUDE.md que muda
+Hoje o CLAUDE.md diz: "Não usar gradiente, sombra forte ou efeito decorativo nas telas operacionais." A nova regra passa a ser: "Vidro, desfoque e sombra em camadas só nas camadas flutuantes (navegação, menus, janelas, avisos) e nas telas de entrada. Conteúdo operacional (tabelas, formulários, PDV, relatórios) em superfície sólida. Gradiente só como luz de fundo nas telas de entrada."
+
 ## 6. Decisões (fechadas em 04/12/2026)
 1. **Escopo até 12/12.** Só a Fase 1. A Fase 2 entra logo depois do piloto, para não arriscar o lançamento.
 2. **Navegação.** Barra lateral agrupada e recolhível, com barra superior. Menu só no topo não comporta 12 itens.
@@ -95,3 +129,9 @@ Só mudanças de casca e componentes compartilhados, sem mexer em regra de negó
 4. **Identidade visual.** Manter a paleta e as fontes Kynovia e modernizar pela estrutura (casca, espaçamento, componentes), não trocando a marca.
 5. **Peças novas de interface.** Adicionar do shadcn/ui: sonner (toast), dropdown-menu, tooltip, sheet, tabs, command e avatar. Não criar versões próprias.
 6. **Celular.** Garantir no celular, na Fase 1, Início, PDV, Vitrine, Vendas, Clientes e Fiado. As telas de cadastro pesado (importar planilha, contagem) ficam para tablet e desktop, com um aviso no celular.
+
+## 7. Decisões da direção visual (fechadas em 04/12/2026)
+7. **Vidro com propósito.** Vidro e profundidade só nas camadas flutuantes e nas telas de entrada, com o conteúdo operacional sólido. A alternativa, vidro em tudo, compromete a leitura no balcão.
+8. **Entra na Fase 1.** Fazer a direção visual junto com a nova casca, porque são as mesmas peças (barra lateral, barra superior, janelas, avisos). O prazo de 12/12 se mantém.
+9. **Atualizar o CLAUDE.md** com a nova regra de efeitos visuais descrita na seção 5A.
+10. **Luz de fundo da marca** nas telas de entrada e no assistente: sim, com as cores da paleta Kynovia em baixa intensidade.

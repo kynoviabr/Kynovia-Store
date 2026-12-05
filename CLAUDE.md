@@ -38,5 +38,5 @@ Produto SaaS de gestão para lojas de varejo, começando por perfumarias. Mantid
 
 ## Não fazer
 - Não criar um segundo componente equivalente a um existente sem justificar a lacuna.
-- Não usar gradiente, sombra forte ou efeito decorativo nas telas operacionais.
+- Vidro, desfoque e sombra em camadas só nas camadas flutuantes (navegação, menus, janelas, avisos) e nas telas de entrada. Conteúdo operacional (tabelas, formulários, PDV, relatórios) em superfície sólida. Gradiente só como luz de fundo nas telas de entrada. Ver `docs/ux/modernizacao-ux-cx.md`.
 - Não guardar dados de cliente em localStorage.

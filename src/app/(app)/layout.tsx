@@ -4,6 +4,7 @@ import { NOMES_PAPEL } from "@/lib/formatos";
 import { exigirLoja } from "@/lib/sessao";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import { carregarAtencao, itensAtencao } from "@/lib/atencao";
+import { AvisoVendas } from "./aviso-vendas/aviso-vendas";
 import { BuscaGlobal } from "./busca/busca-global";
 import { Casca } from "./casca";
 import { CentralAtencao } from "./central-atencao";
@@ -34,10 +35,15 @@ export default function LayoutApp({ children }: LayoutProps<"/">) {
 async function Conta() {
   const sessao = await exigirLoja();
   const supabase = await criarClienteServidor();
-  const [{ data: loja }, atencao] = await Promise.all([supabase.from("lojas").select("nome").maybeSingle(), carregarAtencao()]);
+  const [{ data: loja }, atencao, vendas] = await Promise.all([
+    supabase.from("lojas").select("nome").maybeSingle(),
+    carregarAtencao(),
+    supabase.rpc("vendas_novas"),
+  ]);
   return (
     <>
       <BuscaGlobal gestao={sessao.papel !== "caixa"} />
+      <AvisoVendas inicial={vendas.error ? null : Number((vendas.data as { novas?: number } | null)?.novas ?? 0)} gestao={sessao.papel !== "caixa"} />
       <CentralAtencao itens={atencao ? itensAtencao(atencao) : null} />
       <MenuConta email={sessao.email ?? ""} papel={NOMES_PAPEL[sessao.papel]} loja={loja?.nome ?? "Minha loja"} gestao={sessao.papel !== "caixa"} />
     </>

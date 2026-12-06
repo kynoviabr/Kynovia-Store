@@ -268,10 +268,60 @@ select is((public.painel() -> 'hoje' ->> 'total')::numeric, 0::numeric, 'painel 
 select is((select count(*)::int from public.vendas_por_produto(testes.hoje() - 100, testes.hoje())), 0, 'ranking do outro tenant vazio');
 select is((select count(*)::int from public.sugestao_reposicao(30)), 0, 'reposição do outro tenant vazia');
 
+-- ---------------------------------------------------------------------------
+-- Aviso de vendas (cifrão na barra superior)
+-- ---------------------------------------------------------------------------
+select testes.sair();
+insert into testes.ctx select 'vendas_hoje', count(*)::text from public.vendas
+  where loja_id = testes.v('l1') and estado = 'concluida'
+    and criada_em >= (testes.hoje()::timestamp at time zone 'America/Sao_Paulo');
+-- Uma venda de hoje passa a ser do gerente, para o caixa ter venda de colega.
+insert into testes.ctx select 'vger', id::text from public.vendas
+  where loja_id = testes.v('l1') and estado = 'concluida'
+    and criada_em >= (testes.hoje()::timestamp at time zone 'America/Sao_Paulo')
+  order by numero limit 1;
+update public.vendas set registrada_por = testes.v('gerente1'), vendedor_usuario_id = testes.v('gerente1') where id = testes.v('vger');
+
+select testes.entrar(testes.v('dono1'), testes.v('t1'));
+select ok(testes.t('vendas_hoje')::int > 0, 'cenário tem vendas concluídas hoje');
+select is((public.vendas_novas() ->> 'novas')::int, testes.t('vendas_hoje')::int,
+  'primeiro acesso do dono: conta só as vendas concluídas de hoje');
+select ok(jsonb_array_length(public.vendas_recentes() -> 'vendas') between 1 and 5, 'lista traz até 5 vendas');
+select ok((public.vendas_recentes() -> 'vendas' -> 0) ? 'valor', 'dono vê o valor da venda');
+select ok((public.vendas_recentes() -> 'hoje') ? 'total', 'dono vê o total de hoje');
+select is((public.vendas_recentes() -> 'vendas' -> 0 ->> 'nova')::boolean, true, 'venda ainda não vista vem marcada como nova');
+select lives_ok($$ select public.marcar_vendas_vistas() $$, 'dono marca as vendas como vistas');
+select is((public.vendas_novas() ->> 'novas')::int, 0, 'depois de abrir o cifrão, o número zera');
+select is((select count(*)::int from public.vendas_vistas), 1, 'dono lê a própria última olhada');
+
+select testes.sair();
+update public.vendas set criada_em = now() + interval '1 minute' where id = testes.v('vger');
+update public.vendas set criada_em = now() + interval '1 minute' where id = testes.v('vx');
+select testes.entrar(testes.v('dono1'), testes.v('t1'));
+select is((public.vendas_novas() ->> 'novas')::int, 1, 'venda que chega depois da olhada conta; a cancelada não');
+
+select testes.entrar(testes.v('caixa1'), testes.v('t1'));
+select is((public.vendas_novas() ->> 'novas')::int, 1, 'caixa conta só a venda do colega, não as próprias');
+select is((public.vendas_recentes() -> 'vendas' -> 0 ->> 'id')::uuid, testes.v('vger'), 'lista do caixa traz a venda do colega');
+select is(jsonb_array_length(public.vendas_recentes() -> 'vendas'), 1, 'lista do caixa não traz as vendas dele');
+select ok(not ((public.vendas_recentes() -> 'vendas' -> 0) ? 'valor'), 'caixa não vê o valor da venda');
+select ok(not ((public.vendas_recentes() -> 'hoje') ? 'total'), 'caixa não vê o total de hoje');
+select is((select count(*)::int from public.vendas_vistas), 0, 'caixa não lê a última olhada do dono');
+select throws_ok($$ insert into public.vendas_vistas (tenant_id, loja_id, usuario_id) values (testes.v('t1'), testes.v('l1'), testes.v('caixa1')) $$,
+  '42501', NULL, 'ninguém grava a última olhada direto na tabela');
+
+select testes.entrar(testes.v('dono2'), testes.v('t2'));
+select is((public.vendas_novas() ->> 'novas')::int, 0, 'outro tenant não conta as vendas da loja 1');
+select is(jsonb_array_length(public.vendas_recentes() -> 'vendas'), 0, 'outro tenant não vê as vendas da loja 1');
+
 select testes.sair();
 set local role anon;
 select throws_ok($$ select public.painel() $$, '42501', NULL, 'anon não vê o painel');
 select throws_ok($$ select public.central_atencao() $$, '42501', NULL, 'anon não vê a central de atenção');
+select throws_ok($$ select public.vendas_novas() $$, '42501', NULL, 'anon não vê as vendas novas');
+select throws_ok($$ select public.vendas_recentes() $$, '42501', NULL, 'anon não vê as vendas recentes');
+select throws_ok($$ select public.marcar_vendas_vistas() $$, '42501', NULL, 'anon não marca vendas vistas');
+select throws_ok($$ select * from public.vendas_vistas $$, '42501', NULL, 'anon não lê a última olhada');
 select throws_ok($$ select * from public.sugestao_reposicao(30) $$, '42501', NULL, 'anon não vê a reposição');
 reset role;
 

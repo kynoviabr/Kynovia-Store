@@ -1307,6 +1307,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"vendas_vistas": {
+                  Row: {
+                    "loja_id": string,"tenant_id": string,"usuario_id": string,"visto_em": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "loja_id": string,"tenant_id": string,"usuario_id": string,"visto_em"?: string
+                  }
+                  Update: {
+                    "loja_id"?: string,"tenant_id"?: string,"usuario_id"?: string,"visto_em"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "vendas_vistas_loja_id_fkey"
+      columns: ["loja_id"]
+isOneToOne: false
+      referencedRelation: "lojas"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"vendedores": {
                   Row: {
                     "ativo": boolean,"criado_em": string,"id": string,"loja_id": string,"nome": string,"percentual": number | null,"tenant_id": string,"usuario_id": string | null
@@ -1529,6 +1549,9 @@ isOneToOne: false
 "lista_fiados":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
+"marcar_vendas_vistas":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
 "meus_convites":
 { Args: Record<PropertyKey, never>; Returns: {
               "estado": string,"expira_em": string,"id": string,"loja_nome": string,"papel": string
@@ -1679,10 +1702,16 @@ isOneToOne: false
               "comissao": number,"criada_em": string,"estado": string,"numero": number,"percentual": number,"total": number,"venda_id": string
             }[]
                            },
+"vendas_novas":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "vendas_por_produto":
 { Args: { "p_fim": string,"p_inicio": string,"p_marca"?: string,"p_tipo"?: string }; Returns: {
               "custo": number,"devolvidas": number,"marca": string,"produto": string,"quantidade": number,"quantidade_sem_custo": number,"tipo": string,"valor": number,"valor_com_custo": number,"variacao": string,"variacao_id": string
             }[]
+                           },
+"vendas_recentes":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "vitrine":
 { Args: { "p": Json,"p_pagina"?: number }; Returns: Json

@@ -21,6 +21,11 @@ export function formatarDataHora(valor: string | Date | null | undefined) {
   }).format(new Date(valor));
 }
 
+export function formatarHora(valor: string | Date | null | undefined) {
+  if (!valor) return "";
+  return new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: fuso }).format(new Date(valor));
+}
+
 export function formatarMoeda(valor: number) {
   return new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(valor);
 }

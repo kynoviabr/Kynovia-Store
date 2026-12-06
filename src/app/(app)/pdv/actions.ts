@@ -1,11 +1,13 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { after } from "next/server";
 import type { EstadoFormulario } from "@/components/formulario";
 import { mensagemDoErro } from "@/lib/erros";
 import { lerValor, type ClienteBusca, type DetalheTroca, type ItemBusca, type ResultadoDevolucao } from "@/lib/pdv";
 import type { LinkRecibo } from "@/lib/recibos";
 import { obterLinkComQr } from "@/lib/recibos-servidor";
+import { avisarGestores } from "@/lib/gestor-push";
 import { exigirLoja } from "@/lib/sessao";
 import { criarClienteServidor } from "@/lib/supabase/server";
 
@@ -86,6 +88,11 @@ export async function finalizarVenda(
     };
   }
   const r = data as unknown as ResultadoVenda;
+  // Avisos do app do gestor (M13): depois da resposta, sem atrasar a venda.
+  after(async () => {
+    await avisarGestores("venda", r.id);
+    await avisarGestores("desconto", r.id);
+  });
   // Grava o consentimento antes de a conclusão pedir o recibo automático. Falha aqui não desfaz a venda.
   if (dados.cliente_id && aceita_whatsapp !== undefined) {
     await supabase.rpc("definir_whatsapp_cliente", { p_cliente: dados.cliente_id, p_aceita: aceita_whatsapp });
@@ -138,12 +145,15 @@ export async function fecharCaixa(
   _: EstadoFormulario & { resultado?: { esperado: number; contado: number; diferenca: number } },
   dados: FormData,
 ): Promise<EstadoFormulario & { resultado?: { esperado: number; contado: number; diferenca: number } }> {
-  await exigirLoja();
+  const sessao = await exigirLoja();
   const contado = lerValor(texto(dados, "contado"));
   if (contado === null || contado < 0) return { campos: { contado: "Informe o dinheiro contado." }, valores: { contado: texto(dados, "contado") } };
   const supabase = await criarClienteServidor();
+  // O id do caixa aberto, para o aviso de fechamento do app do gestor.
+  const { data: aberto } = await supabase.from("caixas").select("id").eq("loja_id", sessao.lojaId).eq("estado", "aberto").maybeSingle();
   const { data, error } = await supabase.rpc("fechar_caixa", { p_contado: contado });
   if (error) return { erro: mensagemDoErro(error) };
+  if (aberto?.id) after(() => avisarGestores("fechamento", aberto.id));
   const r = data as { esperado: number; contado: number; diferenca: number };
   return { sucesso: "Caixa fechado.", resultado: { esperado: Number(r.esperado), contado: Number(r.contado), diferenca: Number(r.diferenca) } };
 }
@@ -160,6 +170,8 @@ export async function cancelarVenda(_: EstadoFormulario, dados: FormData): Promi
   const supabase = await criarClienteServidor();
   const { error } = await supabase.rpc("cancelar_venda", { p_id: texto(dados, "id"), p_motivo: motivo });
   if (error) return { erro: mensagemDoErro(error), valores: { motivo } };
+  const id = texto(dados, "id");
+  after(() => avisarGestores("cancelamento", id));
   refresh();
   return { sucesso: "Venda cancelada. O estoque foi devolvido." };
 }

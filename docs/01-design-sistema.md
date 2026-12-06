@@ -99,7 +99,7 @@ Fora do MVP: operação offline. O PDV exige conexão, e o celular serve de rese
 | M10 NFC-e | V1, jan | Emissão fiscal, quando houver CNPJ |
 | M11 E-commerce e Mercado Livre | V1, jan/fev | Loja virtual com o mesmo estoque |
 | M12 Domínio próprio de e-mail | V1 | Registros DNS feitos pela loja |
-| M13 Alerta de venda | V1 | Aviso automático no celular |
+| M13 App do gestor | Fase 1, 15/12 | Kynovia Loja Gestor: app instalável só de leitura para dono e gerente, com avisos de venda no celular. Especificação em `docs/modulos/m13-app-gestor.md` |
 | M14 Multilojas | V2 | Filiais e transferência entre lojas |
 | M15 Fracionamento e testers | V2 | Decant, controle de testers, perda |
 | M16 CRM, fidelidade e crediário | V2 | Perfil olfativo, recompra, pontos, crediário com juros |

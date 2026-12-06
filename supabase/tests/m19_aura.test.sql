@@ -37,6 +37,8 @@ begin
 end $$;
 
 create table testes.ctx (chave text primary key, valor text);
+-- O banco local pode ter eventos de testes manuais: conta só os deste teste.
+insert into testes.ctx select 'eventos_antes', count(*)::text from public.aura_eventos;
 grant usage on schema testes to authenticated, anon;
 grant select, insert, update on testes.ctx to authenticated, anon;
 create function testes.v(p text) returns uuid language sql stable as $$ select valor::uuid from testes.ctx where chave = p $$;
@@ -264,7 +266,7 @@ select ok((select situacao = 'falhou' and erro is not null from public.envios_wh
 select is((select aceita_whatsapp from public.clientes where id = testes.v('maria')), true, 'mensagem comum não mexe no consentimento');
 select ok((select not aceita_whatsapp and whatsapp_recusado_em is not null from public.clientes where id = testes.v('joao')),
   '"sair" desmarca o consentimento com data');
-select is((select count(*)::int from public.aura_eventos), 9, 'os avisos processados ficam guardados');
+select is((select count(*)::int from public.aura_eventos) - testes.t('eventos_antes')::int, 9, 'os avisos processados ficam guardados');
 
 select testes.entrar(testes.v('caixa1'), testes.v('t1'));
 insert into testes.ctx values ('vb', gen_random_uuid()::text);

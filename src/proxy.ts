@@ -2,7 +2,21 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 // Rotas abertas sem login. /r é o recibo digital (M5); /api/resend e /api/aura recebem webhooks assinados.
-const ROTAS_PUBLICAS = ["/entrar", "/criar-conta", "/recuperar-senha", "/auth", "/r", "/api/resend", "/api/aura"];
+// Do app do gestor (M13), só o manifesto, os ícones e o service worker, que o celular busca sem sessão;
+// /api/gestor é o agendamento do resumo do dia, protegido por segredo.
+const ROTAS_PUBLICAS = [
+  "/entrar",
+  "/criar-conta",
+  "/recuperar-senha",
+  "/auth",
+  "/r",
+  "/api/resend",
+  "/api/aura",
+  "/api/gestor",
+  "/gestor/manifest.webmanifest",
+  "/gestor/icone",
+  "/gestor-sw.js",
+];
 
 // Renova a sessão do Supabase a cada requisição e manda para o login quem não
 // está autenticado. É só uma checagem otimista: a regra de verdade está na RLS.

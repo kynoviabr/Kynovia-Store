@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "schedules": {
+    "gestor-resumo-do-dia": {
+      "schedule": "0 20 * * *",
+      "timezone": "America/Sao_Paulo",
+      "path": "/api/gestor/resumo-do-dia",
+      "requestMethod": "GET"
+    }
+  }
+}

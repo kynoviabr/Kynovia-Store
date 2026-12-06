@@ -739,6 +739,66 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"gestor_avisos": {
+                  Row: {
+                    "criado_em": string,"id": number,"loja_id": string,"ref": string | null,"tenant_id": string,"texto": string,"tipo": string,"usuario_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "criado_em"?: string,"id"?: never,"loja_id": string,"ref"?: string | null,"tenant_id": string,"texto": string,"tipo": string,"usuario_id": string
+                  }
+                  Update: {
+                    "criado_em"?: string,"id"?: never,"loja_id"?: string,"ref"?: string | null,"tenant_id"?: string,"texto"?: string,"tipo"?: string,"usuario_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "gestor_avisos_loja_id_fkey"
+      columns: ["loja_id"]
+isOneToOne: false
+      referencedRelation: "lojas"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"gestor_inscricoes": {
+                  Row: {
+                    "aparelho": string | null,"auth": string,"criada_em": string,"endpoint": string,"id": number,"loja_id": string,"p256dh": string,"tenant_id": string,"ultimo_envio_em": string | null,"usuario_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "aparelho"?: string | null,"auth": string,"criada_em"?: string,"endpoint": string,"id"?: never,"loja_id": string,"p256dh": string,"tenant_id": string,"ultimo_envio_em"?: string | null,"usuario_id": string
+                  }
+                  Update: {
+                    "aparelho"?: string | null,"auth"?: string,"criada_em"?: string,"endpoint"?: string,"id"?: never,"loja_id"?: string,"p256dh"?: string,"tenant_id"?: string,"ultimo_envio_em"?: string | null,"usuario_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "gestor_inscricoes_loja_id_fkey"
+      columns: ["loja_id"]
+isOneToOne: false
+      referencedRelation: "lojas"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"gestor_preferencias": {
+                  Row: {
+                    "atualizado_em": string,"cancelamento": boolean,"desconto": boolean,"esconder_valores": boolean,"fechamento": boolean,"loja_id": string,"resumo_dia": boolean,"tenant_id": string,"usuario_id": string,"venda": boolean
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "atualizado_em"?: string,"cancelamento"?: boolean,"desconto"?: boolean,"esconder_valores"?: boolean,"fechamento"?: boolean,"loja_id": string,"resumo_dia"?: boolean,"tenant_id": string,"usuario_id": string,"venda"?: boolean
+                  }
+                  Update: {
+                    "atualizado_em"?: string,"cancelamento"?: boolean,"desconto"?: boolean,"esconder_valores"?: boolean,"fechamento"?: boolean,"loja_id"?: string,"resumo_dia"?: boolean,"tenant_id"?: string,"usuario_id"?: string,"venda"?: boolean
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "gestor_preferencias_loja_id_fkey"
+      columns: ["loja_id"]
+isOneToOne: false
+      referencedRelation: "lojas"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"historico_precos": {
                   Row: {
                     "campo": string,"id": number,"loja_id": string,"quando": string,"quem": string | null,"tenant_id": string,"valor_anterior": number | null,"valor_novo": number | null,"variacao_id": string
@@ -1439,6 +1499,9 @@ isOneToOne: true
 "ajustar_estoque":
 { Args: { "p_local": string,"p_motivo": string,"p_quantidade": number,"p_variacao": string }; Returns: number
                            },
+"apagar_inscricao_gestor":
+{ Args: { "p_endpoint": string }; Returns: undefined
+                           },
 "ativar_forma_pagamento":
 { Args: { "p_ativa": boolean,"p_forma": string }; Returns: undefined
                            },
@@ -1532,6 +1595,9 @@ isOneToOne: true
 "convidar":
 { Args: { "p_email": string,"p_papel": string }; Returns: Json
                            },
+"dados_aviso_gestor":
+{ Args: { "p_ref": string,"p_tipo": string }; Returns: Json
+                           },
 "decidir_perda":
 { Args: { "p_aprovar": boolean,"p_id": string,"p_motivo_recusa"?: string }; Returns: undefined
                            },
@@ -1583,6 +1649,18 @@ isOneToOne: true
 "gerar_recorrentes":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
+"gestor_hoje":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"gestor_resumo":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"gestor_venda":
+{ Args: { "p_id": string }; Returns: Json
+                           },
+"gestor_vendas":
+{ Args: { "p_dia"?: string }; Returns: Json
+                           },
 "historico_fiados_cliente":
 { Args: { "p_cliente": string }; Returns: Json
                            },
@@ -1592,11 +1670,20 @@ isOneToOne: true
 "importar_contagem_inicial":
 { Args: { "p_arquivo"?: string,"p_confirmar": boolean,"p_linhas": Json,"p_local": string }; Returns: Json
                            },
+"inscrever_gestor":
+{ Args: { "p": Json }; Returns: undefined
+                           },
+"inscricoes_teste_gestor":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "link_recibo":
 { Args: { "p_devolucao"?: string,"p_tipo": string,"p_venda": string }; Returns: string
                            },
 "lista_fiados":
 { Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"lojas_resumo_gestor":
+{ Args: Record<PropertyKey, never>; Returns: string[]
                            },
 "marcar_vendas_vistas":
 { Args: Record<PropertyKey, never>; Returns: undefined
@@ -1630,6 +1717,9 @@ isOneToOne: true
 "perdoar_fiado":
 { Args: { "p_fiado": string,"p_motivo": string }; Returns: Json
                            },
+"preferencias_gestor":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "preparar_email":
 { Args: { "p": Json }; Returns: Json
                            },
@@ -1652,6 +1742,9 @@ isOneToOne: true
                            },
 "reenviar_convite":
 { Args: { "p_convite_id": string }; Returns: Json
+                           },
+"registrar_avisos_gestor":
+{ Args: { "p": Json }; Returns: undefined
                            },
 "registrar_cobranca_fiado":
 { Args: { "p_cliente": string }; Returns: undefined
@@ -1686,6 +1779,9 @@ isOneToOne: true
 "relatorio_vendas":
 { Args: { "p"?: Json,"p_fim": string,"p_inicio": string }; Returns: Json
                            },
+"remover_inscricao_gestor":
+{ Args: { "p_endpoint": string }; Returns: undefined
+                           },
 "remover_usuario":
 { Args: { "p_vinculo_id": string }; Returns: undefined
                            },
@@ -1719,6 +1815,9 @@ isOneToOne: true
                            },
 "salvar_local":
 { Args: { "p": Json }; Returns: string
+                           },
+"salvar_preferencias_gestor":
+{ Args: { "p": Json }; Returns: undefined
                            },
 "salvar_produto":
 { Args: { "p": Json }; Returns: string

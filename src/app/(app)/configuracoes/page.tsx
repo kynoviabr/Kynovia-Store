@@ -6,6 +6,7 @@ import {
   CreditCard,
   KeyRound,
   Mail,
+  MessageCircle,
   Percent,
   Store,
   Tags,
@@ -30,6 +31,7 @@ const SECOES: Secao[] = [
     itens: [
       { href: "/configuracoes/loja", titulo: "Dados da loja", descricao: "Nome, documento, telefone, endereço e logo.", icone: Store, papeis: DONO },
       { href: "/configuracoes/email", titulo: "E-mail", descricao: "Nome do remetente e e-mail de resposta dos recibos.", icone: Mail, papeis: DONO },
+      { href: "/configuracoes/whatsapp", titulo: "WhatsApp", descricao: "Número da loja e recibo automático pelo WhatsApp.", icone: MessageCircle, papeis: GESTAO },
     ],
   },
   {

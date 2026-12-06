@@ -457,13 +457,14 @@ export function Pdv({
           aoEscolherCliente={() => setClienteAberto(true)}
           papel={papel}
           precisaPinInicial={papel === "caixa" && (contas.pct > limiteDesconto || Boolean(cliente?.fiado_vencido))}
-          aoConfirmar={async (pagamentos, pin, aceitaEmail) => {
+          aoConfirmar={async (pagamentos, pin, aceitaEmail, aceitaWhatsapp) => {
             const r = await finalizarVenda({
               id: idVenda,
               cliente_id: cliente?.id ?? null,
               vendedor_id: vendedor || null,
               cpf_nota: cpfNota,
               aceita_email: aceitaEmail,
+              aceita_whatsapp: cliente?.telefone ? aceitaWhatsapp : undefined,
               desconto_venda: contas.descVenda ? String(contas.descVenda) : "",
               pin,
               carrinho_id: carrinhoId,
@@ -536,6 +537,7 @@ function Receber({
     pagamentos: { forma_id: string; valor: string; parcelas: number; vencimento: string }[],
     pin: string,
     aceitaEmail: boolean,
+    aceitaWhatsapp: boolean,
   ) => Promise<{ erro?: string; precisaPin?: boolean }>;
 }) {
   // Crédito da loja (M9) só aparece com cliente que tem saldo; ele entra primeiro.
@@ -564,11 +566,13 @@ function Receber({
   const [pin, setPin] = useState("");
   const [pedirPin, setPedirPin] = useState(precisaPinInicial);
   const [aceitaEmail, setAceitaEmail] = useState(Boolean(cliente?.aceita_email));
-  // Cliente escolhido com a janela aberta: o consentimento de e-mail passa a ser o dele.
+  const [aceitaWhatsapp, setAceitaWhatsapp] = useState(Boolean(cliente?.aceita_whatsapp));
+  // Cliente escolhido com a janela aberta: os consentimentos passam a ser os dele.
   const [clienteVisto, setClienteVisto] = useState(cliente?.id ?? null);
   if ((cliente?.id ?? null) !== clienteVisto) {
     setClienteVisto(cliente?.id ?? null);
     setAceitaEmail(Boolean(cliente?.aceita_email));
+    setAceitaWhatsapp(Boolean(cliente?.aceita_whatsapp));
   }
   const [erro, setErro] = useState<string | null>(null);
   const [enviando, iniciar] = useTransition();
@@ -602,7 +606,7 @@ function Receber({
         vencimento: f.tipo === "fiado" ? valores[f.id].vencimento : "",
       }));
     iniciar(async () => {
-      const r = await aoConfirmar(pagamentos, pin, aceitaEmail);
+      const r = await aoConfirmar(pagamentos, pin, aceitaEmail, aceitaWhatsapp);
       if (r.erro) {
         setErro(r.erro);
         if (r.precisaPin && papel === "caixa") setPedirPin(true);
@@ -725,6 +729,14 @@ function Receber({
               </Label>
             </div>
           )}
+          {cliente?.telefone && (
+            <div className="flex items-center gap-2">
+              <Checkbox id="aceita-whatsapp" checked={aceitaWhatsapp} onCheckedChange={(v) => setAceitaWhatsapp(v === true)} />
+              <Label htmlFor="aceita-whatsapp" className="font-normal">
+                Cliente aceita receber recibo e avisos da loja pelo WhatsApp
+              </Label>
+            </div>
+          )}
           {pedirPin && (
             <Campo id="pin" rotulo="PIN de dono ou gerente" ajuda="Para liberar desconto acima do limite ou fiado de cliente com conta vencida.">
               <Input
@@ -760,14 +772,14 @@ export function EscolherCliente({
   aoEscolher: (c: ClienteBusca) => void;
 }) {
   const [novo, setNovo] = useState(false);
-  const [dados, setDados] = useState({ nome: "", telefone: "", email: "", cpf: "", aceita_email: false });
+  const [dados, setDados] = useState({ nome: "", telefone: "", email: "", cpf: "", aceita_email: false, aceita_whatsapp: false });
   const [erro, setErro] = useState<{ mensagem: string; campo?: string } | null>(null);
   const [salvando, iniciar] = useTransition();
 
   function fechar() {
     setNovo(false);
     setErro(null);
-    setDados({ nome: "", telefone: "", email: "", cpf: "", aceita_email: false });
+    setDados({ nome: "", telefone: "", email: "", cpf: "", aceita_email: false, aceita_whatsapp: false });
     aoFechar();
   }
 
@@ -782,6 +794,7 @@ export function EscolherCliente({
         email: dados.email.trim() || null,
         cpf: dados.cpf.replace(/\D/g, "") || null,
         aceita_email: dados.aceita_email && Boolean(dados.email.trim()),
+        aceita_whatsapp: dados.aceita_whatsapp && Boolean(dados.telefone.replace(/\D/g, "")),
         fiado_aberto: 0,
         fiado_vencido: false,
         credito: 0,
@@ -862,6 +875,18 @@ export function EscolherCliente({
                 <Checkbox id="cliente-aceita" checked={dados.aceita_email} onCheckedChange={(v) => setDados((d) => ({ ...d, aceita_email: v === true }))} />
                 <Label htmlFor="cliente-aceita" className="font-normal">
                   Aceita receber recibo por e-mail
+                </Label>
+              </div>
+            )}
+            {dados.telefone.replace(/\D/g, "") && (
+              <div className="flex items-center gap-2">
+                <Checkbox
+                  id="cliente-aceita-whatsapp"
+                  checked={dados.aceita_whatsapp}
+                  onCheckedChange={(v) => setDados((d) => ({ ...d, aceita_whatsapp: v === true }))}
+                />
+                <Label htmlFor="cliente-aceita-whatsapp" className="font-normal">
+                  Aceita receber recibo e avisos da loja pelo WhatsApp
                 </Label>
               </div>
             )}

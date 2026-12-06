@@ -1,9 +1,19 @@
 import "server-only";
 import QRCode from "qrcode";
+import { auraConfigurada, enviarModelo, MODELO_RECIBO, TEXTO_MODELO_RECIBO } from "@/lib/aura";
 import { montarEmailRecibo } from "@/lib/email/recibo";
 import { emailConfigurado, enviarPelaResend } from "@/lib/email/resend";
 import { mensagemDoErro } from "@/lib/erros";
-import { linkDoRecibo, mascararEmail, type AlvoRecibo, type LinkRecibo, type ReciboPublico, type ResultadoEmail } from "@/lib/recibos";
+import {
+  linkDoRecibo,
+  mascararEmail,
+  mascararTelefone,
+  type AlvoRecibo,
+  type LinkRecibo,
+  type ReciboPublico,
+  type ResultadoEmail,
+  type ResultadoWhatsapp,
+} from "@/lib/recibos";
 import type { criarClienteServidor } from "@/lib/supabase/server";
 
 // Recibos (M5) no servidor: link, QR Code e envio por e-mail. Tudo pela sessão do usuário,
@@ -87,4 +97,40 @@ export async function enviarReciboPorEmail(
   return resultado.id
     ? { situacao: "enviado", destino: mascararEmail(prep.destinatario) }
     : { situacao: "falhou", destino: mascararEmail(prep.destinatario), motivo: resultado.erro };
+}
+
+// Recibo automático pelo WhatsApp (M19), pela Aura. Só com o número da loja conectado, o automático ligado
+// e o cliente com telefone e consentimento; uma vez por venda. Nunca lança erro; devolve o estado para a tela.
+export async function enviarReciboPorWhatsapp(supabase: Cliente, lojaId: string, venda: string): Promise<ResultadoWhatsapp> {
+  if (!auraConfigurada()) return { situacao: "nao_configurado" };
+  const { data, error } = await supabase.rpc("preparar_whatsapp", { p_venda: venda });
+  if (error) return { situacao: "falhou", motivo: mensagemDoErro(error).replace(/\.$/, "") };
+  const prep = data as {
+    enviar: boolean;
+    situacao?: ResultadoWhatsapp["situacao"];
+    id?: number;
+    telefone?: string;
+    cliente?: { id: string; nome: string };
+    loja?: string;
+  };
+  const destino = prep.telefone ? mascararTelefone(prep.telefone) : undefined;
+  if (!prep.enviar || !prep.id || !prep.telefone || !prep.cliente || !prep.loja) return { situacao: prep.situacao ?? "falhou", destino };
+
+  let resultado: { id?: string; erro?: string };
+  const { codigo, erro } = await obterLink(supabase, { tipo: "venda", venda });
+  if (!codigo) {
+    resultado = { erro: erro ?? "recibo não encontrado" };
+  } else {
+    const r = await enviarModelo(lojaId, {
+      telefone: prep.telefone,
+      modelo: MODELO_RECIBO,
+      texto: TEXTO_MODELO_RECIBO,
+      parametros: [prep.cliente.nome.trim().split(/\s+/)[0], prep.loja, linkDoRecibo(codigo)],
+      contato: { nome: prep.cliente.nome, clienteId: prep.cliente.id },
+    });
+    resultado = r.dados?.message?.id ? { id: r.dados.message.id } : { erro: r.erro?.mensagem ?? "a Aura não confirmou o envio" };
+  }
+
+  await supabase.rpc("concluir_whatsapp", { p_id: prep.id, p_mensagem_id: resultado.id ?? "", p_erro: resultado.erro ?? "" });
+  return resultado.id ? { situacao: "enviado", destino } : { situacao: "falhou", destino, motivo: resultado.erro };
 }

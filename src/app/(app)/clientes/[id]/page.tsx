@@ -31,7 +31,7 @@ async function Conteudo({ params }: { params: PageProps<"/clientes/[id]">["param
   const supabase = await criarClienteServidor();
   const sessao = await exigirLoja();
   const [{ data: c, error }, { data: fiados }, formas, { resumo }, { data: creditos }, { data: historico }, nomes] = await Promise.all([
-    supabase.from("clientes").select("id, nome, telefone, email, cpf, aceita_email, criado_em").eq("id", id).maybeSingle(),
+    supabase.from("clientes").select("id, nome, telefone, email, cpf, aceita_email, aceita_whatsapp, whatsapp_recusado_em, criado_em").eq("id", id).maybeSingle(),
     supabase
       .from("fiados")
       .select("id, valor, recebido, vencimento, estado, criado_em, venda_id, perdoado_em, motivo_perdao, valor_perdoado")
@@ -73,10 +73,19 @@ async function Conteudo({ params }: { params: PageProps<"/clientes/[id]">["param
                 .filter(Boolean)
                 .join(" · ")}
             </p>
+            {c.telefone && (
+              <p className="text-sm text-muted-foreground">
+                {c.aceita_whatsapp
+                  ? "Aceita receber recibo e avisos pelo WhatsApp."
+                  : c.whatsapp_recusado_em
+                    ? `Pediu para não receber mensagens pelo WhatsApp em ${formatarData(c.whatsapp_recusado_em)}.`
+                    : "Não aceitou receber mensagens pelo WhatsApp."}
+              </p>
+            )}
           </div>
           <FormularioCliente
             key={JSON.stringify(c)}
-            cliente={{ id: c.id, nome: c.nome, telefone: c.telefone ?? "", email: c.email ?? "", cpf: c.cpf ?? "", aceita_email: c.aceita_email }}
+            cliente={{ id: c.id, nome: c.nome, telefone: c.telefone ?? "", email: c.email ?? "", cpf: c.cpf ?? "", aceita_email: c.aceita_email, aceita_whatsapp: c.aceita_whatsapp }}
           />
         </div>
       </header>

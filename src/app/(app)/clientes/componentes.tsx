@@ -17,7 +17,7 @@ import { ajustarCredito, receberFiado, salvarCliente, type DadosCliente } from "
 
 export function FormularioCliente({ cliente }: { cliente?: DadosCliente & { id: string } }) {
   const [aberto, setAberto] = useState(false);
-  const [dados, setDados] = useState<DadosCliente>(cliente ?? { nome: "", telefone: "", email: "", cpf: "", aceita_email: false });
+  const [dados, setDados] = useState<DadosCliente>(cliente ?? { nome: "", telefone: "", email: "", cpf: "", aceita_email: false, aceita_whatsapp: false });
   const [erro, setErro] = useState<{ mensagem: string; campo?: string } | null>(null);
   const [salvando, iniciar] = useTransition();
   const router = useRouter();
@@ -88,6 +88,17 @@ export function FormularioCliente({ cliente }: { cliente?: DadosCliente & { id: 
             />
             <Label htmlFor="cliente-aceita" className="font-normal">
               Aceita receber recibo por e-mail
+            </Label>
+          </div>
+          <div className="flex items-center gap-2">
+            <Checkbox
+              id="cliente-aceita-whatsapp"
+              checked={Boolean(dados.aceita_whatsapp) && Boolean(dados.telefone.replace(/\D/g, ""))}
+              disabled={!dados.telefone.replace(/\D/g, "")}
+              onCheckedChange={(v) => setDados((d) => ({ ...d, aceita_whatsapp: v === true }))}
+            />
+            <Label htmlFor="cliente-aceita-whatsapp" className="font-normal">
+              Aceita receber recibo e avisos da loja pelo WhatsApp
             </Label>
           </div>
           <MensagemFormulario estado={erro && !erro.campo ? { erro: erro.mensagem } : undefined} />

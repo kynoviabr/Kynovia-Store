@@ -31,7 +31,7 @@ export async function buscarClientes(termo: string): Promise<ClienteBusca[]> {
   return (data ?? []).map((c) => ({ ...c, fiado_aberto: Number(c.fiado_aberto), credito: Number(c.credito) }));
 }
 
-export type DadosCliente = { id?: string; nome: string; telefone: string; email: string; cpf: string; aceita_email: boolean };
+export type DadosCliente = { id?: string; nome: string; telefone: string; email: string; cpf: string; aceita_email: boolean; aceita_whatsapp?: boolean };
 
 export async function salvarCliente(dados: DadosCliente): Promise<{ id?: string; erro?: string; campo?: string }> {
   await exigirLoja();
@@ -57,6 +57,8 @@ export type DadosVenda = {
   vendedor_id: string | null;
   cpf_nota: string;
   aceita_email: boolean;
+  // Consentimento de WhatsApp (M19): fica no cliente, não na venda.
+  aceita_whatsapp?: boolean;
   desconto_venda: string;
   pin: string;
   // Vitrine: carrinho que deu origem à venda; o banco o apaga ao finalizar.
@@ -74,7 +76,8 @@ export async function finalizarVenda(
 ): Promise<{ venda?: ResultadoVenda; links?: LinksVenda; erro?: string; precisaPin?: boolean; indice?: number }> {
   await exigirLoja();
   const supabase = await criarClienteServidor();
-  const { data, error } = await supabase.rpc("finalizar_venda", { p: dados });
+  const { aceita_whatsapp, ...venda } = dados;
+  const { data, error } = await supabase.rpc("finalizar_venda", { p: venda });
   if (error) {
     return {
       erro: mensagemDoErro(error),
@@ -83,6 +86,10 @@ export async function finalizarVenda(
     };
   }
   const r = data as unknown as ResultadoVenda;
+  // Grava o consentimento antes de a conclusão pedir o recibo automático. Falha aqui não desfaz a venda.
+  if (dados.cliente_id && aceita_whatsapp !== undefined) {
+    await supabase.rpc("definir_whatsapp_cliente", { p_cliente: dados.cliente_id, p_aceita: aceita_whatsapp });
+  }
   // O link não pode travar a venda: se falhar, a conclusão aparece sem ele.
   const presente = dados.itens.some((i) => i.presente);
   const [linkVenda, linkTroca] = await Promise.all([

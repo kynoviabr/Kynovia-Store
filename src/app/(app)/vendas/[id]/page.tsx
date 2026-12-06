@@ -16,7 +16,7 @@ import { TrocarVendedor } from "../../comissoes/componentes";
 import { CancelarVenda, Reimprimir } from "./acoes";
 import { AcoesRecibo } from "@/components/acoes-recibo";
 import { obterLinkComQr } from "@/lib/recibos-servidor";
-import type { LinkRecibo } from "@/lib/recibos";
+import { mascararTelefone, type LinkRecibo } from "@/lib/recibos";
 
 export default function PaginaVenda({ params }: PageProps<"/vendas/[id]">) {
   return (
@@ -37,6 +37,7 @@ const ESTADOS_ENVIO: Record<string, string> = {
   devolvido: "Voltou",
   spam: "Marcado como spam",
 };
+const SITUACOES_WHATSAPP: Record<string, string> = { pedido: "Enviando", enviado: "Enviado", entregue: "Entregue", lido: "Lido", falhou: "Não enviado" };
 const NOMES_TIPO_ENVIO: Record<string, string> = { recibo: "Venda", venda: "Venda", troca: "Troca", devolucao: "Devolução" };
 
 const hoje = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
@@ -75,7 +76,7 @@ async function Conteudo({ params }: { params: PageProps<"/vendas/[id]">["params"
     gestao
       ? supabase.from("envios_email").select("id, tipo, destinatario, estado, erro, automatico, pedido_por, criado_em").eq("venda_id", v.id).order("criado_em", { ascending: false })
       : { data: [] },
-    gestao ? supabase.from("envios_whatsapp").select("id, tipo, quem, quando").eq("venda_id", v.id).order("quando", { ascending: false }) : { data: [] },
+    gestao ? supabase.from("envios_whatsapp").select("id, tipo, quem, quando, origem, situacao, erro, clientes(telefone)").eq("venda_id", v.id).order("quando", { ascending: false }) : { data: [] },
   ]);
   const linkDevolucao: Record<string, LinkRecibo | null> = Object.fromEntries(v.devolucoes.map((d, n) => [d.id, linksDevolucao[n]]));
   const clienteRecibo = v.clientes ? { nome: v.clientes.nome, telefone: v.clientes.telefone, email: v.clientes.email } : null;
@@ -93,11 +94,12 @@ async function Conteudo({ params }: { params: PageProps<"/vendas/[id]">["params"
     ...(whats ?? []).map((w) => ({
       chave: `w${w.id}`,
       quando: w.quando,
-      canal: "WhatsApp",
+      // Manual (M5): o sistema só sabe que a conversa foi aberta. Automático pela Aura (M19): a situação vem da Aura.
+      canal: w.origem === "aura" ? "WhatsApp automático" : "WhatsApp",
       tipo: w.tipo,
-      para: "—",
-      estado: "Conversa aberta",
-      erro: null as string | null,
+      para: w.origem === "aura" && w.clientes?.telefone ? mascararTelefone(w.clientes.telefone) : "—",
+      estado: w.origem === "aura" ? (SITUACOES_WHATSAPP[w.situacao ?? ""] ?? "—") : "Conversa aberta",
+      erro: w.erro as string | null,
       quem: w.quem ? (nomes[w.quem] ?? "") : "",
     })),
   ].sort((a, b) => b.quando.localeCompare(a.quando));

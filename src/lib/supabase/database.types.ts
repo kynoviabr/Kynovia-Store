@@ -5,7 +5,21 @@ export type Database = {
   
   "public": {
           Tables: {
-            "caixa_movimentos": {
+            "aura_eventos": {
+                  Row: {
+                    "id": string,"recebido_em": string,"tipo": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "id": string,"recebido_em"?: string,"tipo": string
+                  }
+                  Update: {
+                    "id"?: string,"recebido_em"?: string,"tipo"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"caixa_movimentos": {
                   Row: {
                     "caixa_id": string,"id": number,"loja_id": string,"motivo": string,"quando": string,"quem": string | null,"tenant_id": string,"tipo": string,"valor": number
                   }
@@ -131,14 +145,14 @@ isOneToOne: false
                   ]
                 },"clientes": {
                   Row: {
-                    "aceita_email": boolean,"busca": string,"cpf": string | null,"criado_em": string,"criado_por": string | null,"email": string | null,"email_recusado_em": string | null,"id": string,"loja_id": string,"nome": string,"telefone": string | null,"tenant_id": string
+                    "aceita_email": boolean,"aceita_whatsapp": boolean,"aceita_whatsapp_em": string | null,"busca": string,"cpf": string | null,"criado_em": string,"criado_por": string | null,"email": string | null,"email_recusado_em": string | null,"id": string,"loja_id": string,"nome": string,"telefone": string | null,"tenant_id": string,"whatsapp_recusado_em": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "aceita_email"?: boolean,"busca"?: string,"cpf"?: string | null,"criado_em"?: string,"criado_por"?: string | null,"email"?: string | null,"email_recusado_em"?: string | null,"id"?: string,"loja_id": string,"nome": string,"telefone"?: string | null,"tenant_id": string
+                    "aceita_email"?: boolean,"aceita_whatsapp"?: boolean,"aceita_whatsapp_em"?: string | null,"busca"?: string,"cpf"?: string | null,"criado_em"?: string,"criado_por"?: string | null,"email"?: string | null,"email_recusado_em"?: string | null,"id"?: string,"loja_id": string,"nome": string,"telefone"?: string | null,"tenant_id": string,"whatsapp_recusado_em"?: string | null
                   }
                   Update: {
-                    "aceita_email"?: boolean,"busca"?: string,"cpf"?: string | null,"criado_em"?: string,"criado_por"?: string | null,"email"?: string | null,"email_recusado_em"?: string | null,"id"?: string,"loja_id"?: string,"nome"?: string,"telefone"?: string | null,"tenant_id"?: string
+                    "aceita_email"?: boolean,"aceita_whatsapp"?: boolean,"aceita_whatsapp_em"?: string | null,"busca"?: string,"cpf"?: string | null,"criado_em"?: string,"criado_por"?: string | null,"email"?: string | null,"email_recusado_em"?: string | null,"id"?: string,"loja_id"?: string,"nome"?: string,"telefone"?: string | null,"tenant_id"?: string,"whatsapp_recusado_em"?: string | null
                   }
                   Relationships: [
                     {
@@ -547,17 +561,23 @@ isOneToOne: false
                   ]
                 },"envios_whatsapp": {
                   Row: {
-                    "devolucao_id": string | null,"id": number,"loja_id": string,"quando": string,"quem": string | null,"tenant_id": string,"tipo": string,"venda_id": string
+                    "atualizado_em": string | null,"aura_mensagem_id": string | null,"cliente_id": string | null,"devolucao_id": string | null,"erro": string | null,"id": number,"loja_id": string,"origem": string,"quando": string,"quem": string | null,"situacao": string | null,"tenant_id": string,"tipo": string,"venda_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "devolucao_id"?: string | null,"id"?: never,"loja_id": string,"quando"?: string,"quem"?: string | null,"tenant_id": string,"tipo": string,"venda_id": string
+                    "atualizado_em"?: string | null,"aura_mensagem_id"?: string | null,"cliente_id"?: string | null,"devolucao_id"?: string | null,"erro"?: string | null,"id"?: never,"loja_id": string,"origem"?: string,"quando"?: string,"quem"?: string | null,"situacao"?: string | null,"tenant_id": string,"tipo": string,"venda_id": string
                   }
                   Update: {
-                    "devolucao_id"?: string | null,"id"?: never,"loja_id"?: string,"quando"?: string,"quem"?: string | null,"tenant_id"?: string,"tipo"?: string,"venda_id"?: string
+                    "atualizado_em"?: string | null,"aura_mensagem_id"?: string | null,"cliente_id"?: string | null,"devolucao_id"?: string | null,"erro"?: string | null,"id"?: never,"loja_id"?: string,"origem"?: string,"quando"?: string,"quem"?: string | null,"situacao"?: string | null,"tenant_id"?: string,"tipo"?: string,"venda_id"?: string
                   }
                   Relationships: [
                     {
+      foreignKeyName: "envios_whatsapp_cliente_id_fkey"
+      columns: ["cliente_id"]
+isOneToOne: false
+      referencedRelation: "clientes"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "envios_whatsapp_devolucao_id_fkey"
       columns: ["devolucao_id"]
 isOneToOne: false
@@ -1347,6 +1367,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"whatsapp_lojas": {
+                  Row: {
+                    "atualizado_em": string,"conectado_em": string | null,"conectado_por": string | null,"loja_id": string,"numero": string | null,"recibo_automatico": boolean,"situacao": string,"tenant_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "atualizado_em"?: string,"conectado_em"?: string | null,"conectado_por"?: string | null,"loja_id": string,"numero"?: string | null,"recibo_automatico"?: boolean,"situacao"?: string,"tenant_id": string
+                  }
+                  Update: {
+                    "atualizado_em"?: string,"conectado_em"?: string | null,"conectado_por"?: string | null,"loja_id"?: string,"numero"?: string | null,"recibo_automatico"?: boolean,"situacao"?: string,"tenant_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "whatsapp_lojas_loja_id_fkey"
+      columns: ["loja_id"]
+isOneToOne: true
+      referencedRelation: "lojas"
+      referencedColumns: ["id"]
+    }
+                  ]
                 }
           }
           Views: {
@@ -1412,7 +1452,7 @@ isOneToOne: false
                            },
 "buscar_clientes":
 { Args: { "p_limite"?: number,"p_termo": string }; Returns: {
-              "aceita_email": boolean,"cpf": string,"credito": number,"email": string,"fiado_aberto": number,"fiado_vencido": boolean,"id": string,"nome": string,"telefone": string
+              "aceita_email": boolean,"aceita_whatsapp": boolean,"cpf": string,"credito": number,"email": string,"fiado_aberto": number,"fiado_vencido": boolean,"id": string,"nome": string,"telefone": string
             }[]
                            },
 "buscar_estoque":
@@ -1483,6 +1523,9 @@ isOneToOne: false
 "concluir_email":
 { Args: { "p_erro"?: string,"p_id": string,"p_resend_id": string }; Returns: undefined
                            },
+"concluir_whatsapp":
+{ Args: { "p_erro"?: string,"p_id": number,"p_mensagem_id": string }; Returns: undefined
+                           },
 "configurar_pdv":
 { Args: { "p": Json }; Returns: undefined
                            },
@@ -1500,6 +1543,12 @@ isOneToOne: false
                            },
 "definir_pin":
 { Args: { "p_pin": string }; Returns: undefined
+                           },
+"definir_recibo_automatico":
+{ Args: { "p_ligado": boolean }; Returns: undefined
+                           },
+"definir_whatsapp_cliente":
+{ Args: { "p_aceita": boolean,"p_cliente": string }; Returns: undefined
                            },
 "descadastrar_email":
 { Args: { "p_codigo": string }; Returns: boolean
@@ -1584,6 +1633,9 @@ isOneToOne: false
 "preparar_email":
 { Args: { "p": Json }; Returns: Json
                            },
+"preparar_whatsapp":
+{ Args: { "p_venda": string }; Returns: Json
+                           },
 "produtos_parados":
 { Args: { "p_dias": number }; Returns: {
               "custo": number,"marca": string,"produto": string,"saldo": number,"ultima_entrada": string,"ultima_venda": string,"valor": number,"variacao": string,"variacao_id": string
@@ -1650,6 +1702,9 @@ isOneToOne: false
               "abaixo_minimo": number,"contado": boolean,"negativos": number,"perdas_pendentes": number,"sem_custo": number,"unidades": number,"valor": number
             }[]
                            },
+"salvar_canal_whatsapp":
+{ Args: { "p_numero"?: string,"p_situacao": string }; Returns: undefined
+                           },
 "salvar_categoria":
 { Args: { "p": Json }; Returns: string
                            },
@@ -1715,6 +1770,9 @@ isOneToOne: false
                            },
 "vitrine":
 { Args: { "p": Json,"p_pagina"?: number }; Returns: Json
+                           },
+"webhook_aura":
+{ Args: { "p": Json }; Returns: Json
                            },
 "webhook_email":
 { Args: { "p_evento": string,"p_resend_id": string }; Returns: boolean

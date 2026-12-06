@@ -1,7 +1,7 @@
 "use server";
 
-import type { AlvoRecibo, LinkRecibo, ResultadoEmail } from "@/lib/recibos";
-import { alvoValido, enviarReciboPorEmail, obterLinkComQr } from "@/lib/recibos-servidor";
+import type { AlvoRecibo, LinkRecibo, ResultadoEmail, ResultadoWhatsapp } from "@/lib/recibos";
+import { alvoValido, enviarReciboPorEmail, enviarReciboPorWhatsapp, obterLinkComQr } from "@/lib/recibos-servidor";
 import { exigirLoja } from "@/lib/sessao";
 import { criarClienteServidor } from "@/lib/supabase/server";
 
@@ -22,6 +22,15 @@ export async function enviarReciboAutomatico(venda: string): Promise<ResultadoEm
   if (!alvoValido(alvo)) return { situacao: "falhou", motivo: "recibo inválido" };
   const supabase = await criarClienteServidor();
   return enviarReciboPorEmail(supabase, alvo, { automatico: true });
+}
+
+// Recibo automático pelo WhatsApp (M19). Chamado pela conclusão da venda e pelo "Tentar de novo".
+// O banco garante que sai uma vez só e confere loja, consentimento e o número conectado.
+export async function enviarReciboWhatsapp(venda: string): Promise<ResultadoWhatsapp> {
+  const sessao = await exigirLoja();
+  if (!alvoValido({ tipo: "venda", venda })) return { situacao: "falhou", motivo: "recibo inválido" };
+  const supabase = await criarClienteServidor();
+  return enviarReciboPorWhatsapp(supabase, sessao.lojaId, venda);
 }
 
 export async function registrarWhatsapp(alvo: AlvoRecibo): Promise<void> {

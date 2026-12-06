@@ -21,6 +21,7 @@ export type ClienteBusca = {
   email: string | null;
   cpf: string | null;
   aceita_email: boolean;
+  aceita_whatsapp: boolean;
   fiado_aberto: number;
   fiado_vencido: boolean;
   credito: number;

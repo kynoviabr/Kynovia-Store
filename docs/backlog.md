@@ -70,7 +70,7 @@ Entrega junto com o M12 do mapa de módulos. Depende do domínio adquirido pelos
 Depende do M14 e da estrutura de `loja_id` já prevista no design do sistema.
 
 ### B-05 WhatsApp automatizado pela Aura
-Integração do recibo com a Aura, que usa a Zernio. Depende do estado da integração da Aura com outros produtos.
+Virou o M19 (`docs/modulos/m19-aura-whatsapp.md`). A fase A é construída em homologação e liga na loja piloto depois do lançamento. Depende dos modelos de mensagem por produto e da produção da Aura.
 
 ## Fora do roadmap por enquanto
 

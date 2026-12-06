@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useTransition, type FormEvent } from "react";
 import { AlertCircle, Check, CheckCircle2, Copy, Info, Loader2, Mail, MessageCircle } from "lucide-react";
-import { enviarReciboAutomatico, enviarReciboEmail, registrarWhatsapp } from "@/app/(app)/recibos/actions";
+import { enviarReciboAutomatico, enviarReciboEmail, enviarReciboWhatsapp, registrarWhatsapp } from "@/app/(app)/recibos/actions";
 import { Campo } from "@/components/formulario";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -12,13 +12,16 @@ import {
   linkWhatsapp,
   mensagemWhatsapp,
   textoEmail,
+  textoWhatsapp,
   TITULO_RECIBO,
   type AlvoRecibo,
   type ResultadoEmail,
+  type ResultadoWhatsapp,
 } from "@/lib/recibos";
 
 // Envio do recibo (M5): WhatsApp (abre a conversa pronta), e-mail e copiar o link.
-// Na conclusão da venda, `automatico` manda o e-mail sozinho quando o cliente autorizou.
+// Na conclusão da venda, `automatico` manda o e-mail sozinho quando o cliente autorizou e,
+// com o WhatsApp da loja conectado pela Aura (M19), também o recibo pelo WhatsApp.
 
 type ClienteRecibo = { nome: string; telefone: string | null; email: string | null } | null | undefined;
 
@@ -41,16 +44,29 @@ export function AcoesRecibo({
   const [destinoManual, setDestinoManual] = useState<string | undefined>();
   const [dialogo, setDialogo] = useState<"whatsapp" | "email" | null>(null);
   const [copiado, setCopiado] = useState(false);
+  const [whatsapp, setWhatsapp] = useState<ResultadoWhatsapp | "enviando" | null>(null);
   const pedido = useRef(false);
 
-  // E-mail automático: uma chamada só, mesmo com a tela montando duas vezes. O banco também garante.
+  // Automáticos: uma chamada só, mesmo com a tela montando duas vezes. O banco também garante.
   useEffect(() => {
     if (!automatico || pedido.current) return;
     pedido.current = true;
     enviarReciboAutomatico(alvo.venda)
       .then(setEmail)
       .catch(() => setEmail({ situacao: "falhou", motivo: "sem conexão" }));
-  }, [automatico, alvo.venda]);
+    if (alvo.tipo === "venda") {
+      enviarReciboWhatsapp(alvo.venda)
+        .then(setWhatsapp)
+        .catch(() => setWhatsapp({ situacao: "falhou", motivo: "sem conexão" }));
+    }
+  }, [automatico, alvo.venda, alvo.tipo]);
+
+  function tentarWhatsapp() {
+    setWhatsapp("enviando");
+    enviarReciboWhatsapp(alvo.venda)
+      .then(setWhatsapp)
+      .catch(() => setWhatsapp({ situacao: "falhou", motivo: "sem conexão" }));
+  }
 
   const celular = lerCelular(cliente?.telefone ?? "");
 
@@ -103,6 +119,8 @@ export function AcoesRecibo({
         />
       )}
 
+      {whatsapp && <EstadoWhatsapp whatsapp={whatsapp} aoTentar={whatsapp !== "enviando" && whatsapp.situacao === "falhou" ? tentarWhatsapp : undefined} />}
+
       <DialogoWhatsapp
         aberto={dialogo === "whatsapp"}
         aoFechar={() => setDialogo(null)}
@@ -126,6 +144,36 @@ export function AcoesRecibo({
           return null;
         }}
       />
+    </div>
+  );
+}
+
+// Some quando a loja não usa o automático (sem número conectado ou automático desligado).
+function EstadoWhatsapp({ whatsapp, aoTentar }: { whatsapp: ResultadoWhatsapp | "enviando"; aoTentar?: () => void }) {
+  if (whatsapp === "enviando") {
+    return (
+      <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground">
+        <Loader2 className="size-4 animate-spin" aria-hidden />
+        Enviando o recibo pelo WhatsApp…
+      </p>
+    );
+  }
+  const texto = textoWhatsapp(whatsapp);
+  if (!texto) return null;
+  const ok = whatsapp.situacao === "enviado" || whatsapp.situacao === "ja_enviado";
+  const erro = whatsapp.situacao === "falhou";
+  const Icone = ok ? CheckCircle2 : erro ? AlertCircle : Info;
+  return (
+    <div role="status" className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+      <span className={ok ? "flex items-center gap-1.5 text-success" : erro ? "flex items-center gap-1.5 text-destructive" : "flex items-center gap-1.5 text-muted-foreground"}>
+        <Icone className="size-4 shrink-0" aria-hidden />
+        {texto}
+      </span>
+      {aoTentar && (
+        <Button type="button" variant="link" size="sm" className="h-auto p-0" onClick={aoTentar}>
+          Tentar de novo
+        </Button>
+      )}
     </div>
   );
 }

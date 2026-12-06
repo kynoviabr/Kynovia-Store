@@ -105,6 +105,7 @@ Fora do MVP: operação offline. O PDV exige conexão, e o celular serve de rese
 | M16 CRM, fidelidade e crediário | V2 | Perfil olfativo, recompra, pontos, crediário com juros |
 | M17 Financeiro avançado | V3 | Custo de dinheiro, planos de despesa, competência |
 | M18 Assinatura e cobrança | V3 | Planos da Kynovia, cobrança, estado suspenso |
+| M19 Conexão com a Aura IA | Fase A após o piloto | WhatsApp automático pela Aura: número da loja, consentimento e recibo automático. Especificação em `docs/modulos/m19-aura-whatsapp.md` |
 
 ## 10. Decisões
 - [x] E-mail: Resend, com remetente da Kynovia no lançamento.

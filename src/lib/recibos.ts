@@ -18,6 +18,39 @@ export type SituacaoEmail =
   | "falhou";
 export type ResultadoEmail = { situacao: SituacaoEmail; destino?: string; motivo?: string; campo?: boolean };
 
+// Resultado do recibo automático pelo WhatsApp (M19), pela Aura.
+export type SituacaoWhatsapp =
+  | "enviado"
+  | "ja_enviado"
+  | "sem_telefone"
+  | "sem_consentimento"
+  | "nao_conectado"
+  | "desligado"
+  | "nao_configurado"
+  | "falhou";
+export type ResultadoWhatsapp = { situacao: SituacaoWhatsapp; destino?: string; motivo?: string };
+
+// Esconde o meio do celular: (11) 9****-1234.
+export function mascararTelefone(telefone: string) {
+  return telefone.replace(/^(\d{2})(\d)\d+(\d{4})$/, "($1) $2****-$3");
+}
+
+// Texto curto do recibo automático. Sem texto: a loja não usa o automático e a tela não mostra nada.
+export function textoWhatsapp(r: ResultadoWhatsapp): string | null {
+  switch (r.situacao) {
+    case "enviado":
+      return `Recibo enviado pelo WhatsApp para ${r.destino ?? "o cliente"}.`;
+    case "ja_enviado":
+      return `Recibo já enviado pelo WhatsApp para ${r.destino ?? "o cliente"}.`;
+    case "sem_consentimento":
+      return "O cliente não aceitou WhatsApp. Envie pelo botão se ele pedir.";
+    case "falhou":
+      return `WhatsApp não enviado: ${r.motivo ?? "falha no envio"}.`.replace(/\.\.$/, ".");
+    default:
+      return null;
+  }
+}
+
 // Link do recibo digital e o QR Code (SVG) para o recibo impresso.
 export type LinkRecibo = { link: string; qr: string };
 

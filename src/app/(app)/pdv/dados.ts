@@ -76,7 +76,7 @@ export async function carregarClienteVenda(id: string): Promise<ClienteBusca | n
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
   const supabase = await criarClienteServidor();
   const [{ data: c }, { data: creditos }, { data: fiados }] = await Promise.all([
-    supabase.from("clientes").select("id, nome, telefone, email, cpf, aceita_email").eq("id", id).maybeSingle(),
+    supabase.from("clientes").select("id, nome, telefone, email, cpf, aceita_email, aceita_whatsapp").eq("id", id).maybeSingle(),
     supabase.from("creditos_clientes").select("valor").eq("cliente_id", id),
     supabase.from("fiados").select("valor, recebido, vencimento").eq("cliente_id", id).eq("estado", "aberto"),
   ]);

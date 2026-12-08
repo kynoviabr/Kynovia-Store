@@ -37,8 +37,8 @@ async function Conteudo() {
       </Card>
       <Card className="shadow-card">
         <CardHeader>
-          <CardTitle>Cores do app do gestor</CardTitle>
-          <CardDescription>O app no celular do dono e do gerente usa o logo e as cores da loja.</CardDescription>
+          <CardTitle>Cores da loja</CardTitle>
+          <CardDescription>O sistema e o app do gestor usam o logo e as cores da loja. Sem cores salvas, fica o visual da Kynovia.</CardDescription>
         </CardHeader>
         <CardContent>
           <CoresApp nome={loja.nome} logoPath={loja.logo_path} cor={loja.cor_marca} destaque={loja.cor_destaque} />

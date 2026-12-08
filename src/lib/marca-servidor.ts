@@ -5,8 +5,8 @@ import { exigirLoja } from "@/lib/sessao";
 import { criarClienteAdmin } from "@/lib/supabase/admin";
 import { criarClienteServidor } from "@/lib/supabase/server";
 
-// Marca da loja da sessão, uma consulta por acesso (layout, metadados e viewport usam a mesma).
-export const carregarMarcaGestor = cache(async () => {
+// Marca da loja da sessão, uma consulta por acesso (sistema completo e app do gestor).
+export const carregarMarcaLoja = cache(async () => {
   const sessao = await exigirLoja();
   const supabase = await criarClienteServidor();
   const { data } = await supabase.from("lojas").select("nome, logo_path, cor_marca, cor_destaque").maybeSingle();

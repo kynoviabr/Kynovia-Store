@@ -29,7 +29,7 @@ const SECOES: Secao[] = [
   {
     titulo: "Loja",
     itens: [
-      { href: "/configuracoes/loja", titulo: "Dados da loja", descricao: "Nome, documento, endereço, logo e cores do app.", icone: Store, papeis: DONO },
+      { href: "/configuracoes/loja", titulo: "Dados da loja", descricao: "Nome, documento, endereço, logo e cores da loja.", icone: Store, papeis: DONO },
       { href: "/configuracoes/email", titulo: "E-mail", descricao: "Nome do remetente e e-mail de resposta dos recibos.", icone: Mail, papeis: DONO },
       { href: "/configuracoes/whatsapp", titulo: "WhatsApp", descricao: "Número da loja e recibo automático pelo WhatsApp.", icone: MessageCircle, papeis: GESTAO },
     ],

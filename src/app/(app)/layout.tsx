@@ -4,11 +4,14 @@ import { NOMES_PAPEL } from "@/lib/formatos";
 import { exigirLoja } from "@/lib/sessao";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import { carregarAtencao, itensAtencao } from "@/lib/atencao";
+import { cssMarcaSistema } from "@/lib/marca";
+import { carregarMarcaLoja } from "@/lib/marca-servidor";
 import { AvisoVendas } from "./aviso-vendas/aviso-vendas";
 import { BuscaGlobal } from "./busca/busca-global";
 import { Casca } from "./casca";
 import { CentralAtencao } from "./central-atencao";
 import { MenuConta } from "./menu-conta";
+import { MarcaMenu } from "./marca-menu";
 import { Navegacao } from "./navegacao";
 
 // Casca da área logada (docs/ux/modernizacao-ux-cx.md): barra lateral flutuante, barra superior e gaveta no celular.
@@ -16,6 +19,11 @@ import { Navegacao } from "./navegacao";
 export default function LayoutApp({ children }: LayoutProps<"/">) {
   return (
     <Casca
+      marca={
+        <Suspense fallback={<Skeleton className="h-8 w-full bg-white/8" />}>
+          <MarcaDaLoja />
+        </Suspense>
+      }
       menu={
         <Suspense fallback={<Skeleton className="h-64 w-full bg-white/8" />}>
           <NavegacaoComDados />
@@ -27,6 +35,9 @@ export default function LayoutApp({ children }: LayoutProps<"/">) {
         </Suspense>
       }
     >
+      <Suspense fallback={null}>
+        <EstiloMarca />
+      </Suspense>
       {children}
     </Casca>
   );
@@ -54,4 +65,17 @@ async function Conta() {
 async function NavegacaoComDados() {
   const [sessao, a] = await Promise.all([exigirLoja(), carregarAtencao()]);
   return <Navegacao pendentes={a?.perdas_pendentes ?? 0} vencidos={a?.fiados_vencidos.quantidade ?? 0} papel={sessao.papel} />;
+}
+
+// Marca da loja (Configurações › Dados da loja): logo e nome no menu.
+async function MarcaDaLoja() {
+  const { marca } = await carregarMarcaLoja();
+  return <MarcaMenu nome={marca.nome} logoUrl={marca.logoUrl} />;
+}
+
+// Cores da loja no sistema todo. Sem cores salvas, fica o visual da Kynovia.
+async function EstiloMarca() {
+  const { marca } = await carregarMarcaLoja();
+  if (!marca.propria) return null;
+  return <style>{cssMarcaSistema(marca)}</style>;
 }

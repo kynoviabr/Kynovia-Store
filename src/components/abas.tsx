@@ -17,7 +17,7 @@ export function Abas({ itens, rotulo }: { itens: Aba[]; rotulo: string }) {
             className={[
               "flex h-8 items-center gap-1.5 rounded-full px-3.5 text-sm whitespace-nowrap transition-colors duration-150",
               ativa
-                ? "bg-primary font-medium text-primary-foreground shadow-[0_6px_16px_-8px_hsl(243_100%_68%/0.8),inset_0_1px_0_hsl(0_0%_100%/0.2)]"
+                ? "bg-primary font-medium text-primary-foreground shadow-[0_6px_16px_-8px_var(--primary-glow),inset_0_1px_0_hsl(0_0%_100%/0.2)]"
                 : "text-foreground/75 hover:bg-subtle hover:text-foreground",
             ].join(" ")}
           >

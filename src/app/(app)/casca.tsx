@@ -33,11 +33,14 @@ function assinar(aviso: () => void) {
 
 export function Casca({
   menu,
+  marca,
   rodapeMenu,
   conta,
   children,
 }: {
   menu: ReactNode;
+  // Logo e nome da loja no topo do menu; sem ele, a marca da Kynovia.
+  marca?: ReactNode;
   rodapeMenu?: ReactNode;
   conta: ReactNode;
   children: ReactNode;
@@ -65,7 +68,7 @@ export function Casca({
             aria-label="Menu"
           >
             <div className={`flex items-center ${recolhida ? "flex-col gap-3" : "justify-between"}`}>
-              <Marca recolhida={recolhida} />
+              {marca ?? <Marca recolhida={recolhida} />}
               <button
                 type="button"
                 onClick={alternar}
@@ -88,8 +91,8 @@ export function Casca({
             >
               <SheetTitle className="sr-only">Menu</SheetTitle>
               <SheetDescription className="sr-only">Telas da loja</SheetDescription>
-              <Marca recolhida={false} />
               <ContextoCasca.Provider value={{ recolhida: false }}>
+                {marca ?? <Marca recolhida={false} />}
                 {/* Fecha a gaveta ao escolher uma tela. */}
                 <div
                   className="mt-5 flex min-h-0 flex-1 flex-col overflow-y-auto"
@@ -130,8 +133,8 @@ export function Casca({
 function Marca({ recolhida }: { recolhida: boolean }) {
   return (
     <div className={`flex items-center gap-2.5 ${recolhida ? "justify-center" : "px-2"}`}>
-      <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-sidebar-primary shadow-[0_6px_16px_-6px_hsl(243_100%_68%/0.8),inset_0_1px_0_hsl(0_0%_100%/0.25)]">
-        <Store className="size-4 text-white" strokeWidth={2} aria-hidden />
+      <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-sidebar-primary shadow-[0_6px_16px_-6px_var(--sidebar-glow),inset_0_1px_0_hsl(0_0%_100%/0.25)]">
+        <Store className="size-4 text-sidebar-primary-foreground" strokeWidth={2} aria-hidden />
       </span>
       {!recolhida && <span className="font-heading text-[15px] font-semibold tracking-tight">Kynovia Store</span>}
     </div>

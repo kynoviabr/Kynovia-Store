@@ -57,3 +57,32 @@ export function estiloMarca(m: Marca): CSSProperties {
     "--marca-texto": textoSobre(m.cor),
   } as CSSProperties;
 }
+
+// Tema do sistema completo com a marca da loja, como regras CSS para :root.
+// Vale também nas janelas e menus que abrem fora da casca. As cores já vêm validadas (#rrggbb).
+export function cssMarcaSistema(m: Marca) {
+  if (!HEX.test(m.cor) || !HEX.test(m.destaque)) return "";
+  // A barra lateral leva texto branco: com cor clara, usa uma versão escurecida da cor.
+  const base = textoSobre(m.cor) === COR_FUNDO_APP_GESTOR ? m.cor : `color-mix(in srgb, ${m.cor} 35%, black)`;
+  const vars: Record<string, string> = {
+    "--primary": m.cor,
+    "--primary-dark": `color-mix(in srgb, ${m.cor} 85%, black)`,
+    "--primary-foreground": textoSobre(m.cor),
+    "--primary-light": `color-mix(in srgb, ${m.cor} 10%, white)`,
+    "--primary-glow": `color-mix(in srgb, ${m.cor} 70%, transparent)`,
+    "--ring": m.cor,
+    "--sidebar-background": base,
+    "--glass-navy": `color-mix(in srgb, ${base} 94%, transparent)`,
+    "--sidebar-primary": m.destaque,
+    "--sidebar-primary-foreground": textoSobre(m.destaque),
+    "--sidebar-glow": `color-mix(in srgb, ${m.destaque} 55%, transparent)`,
+    "--sidebar-accent": `color-mix(in srgb, ${base} 82%, white)`,
+    "--sidebar-border": `color-mix(in srgb, ${base} 70%, white)`,
+    "--sidebar-ring": m.destaque,
+    "--marca-destaque": m.destaque,
+    "--marca-texto": textoSobre(m.cor),
+  };
+  return `:root{${Object.entries(vars)
+    .map(([k, v]) => `${k}:${v}`)
+    .join(";")}}`;
+}

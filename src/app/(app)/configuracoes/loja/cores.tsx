@@ -36,7 +36,7 @@ export function CoresApp({ nome, logoPath, cor, destaque }: { nome: string; logo
     iniciar(async () => {
       const r = await salvarCoresLoja(cor, destaque).catch(() => ({ erro: "Sem conexão. Tente de novo." }));
       if (r.erro) toast.error(r.erro);
-      else toast.success(cor ? "Cores salvas. O app do gestor já usa as novas cores." : "O app voltou às cores da Kynovia.");
+      else toast.success(cor ? "Cores salvas. O sistema e o app do gestor já usam as novas cores." : "A loja voltou às cores da Kynovia.");
     });
   }
 
@@ -70,8 +70,8 @@ export function CoresApp({ nome, logoPath, cor, destaque }: { nome: string; logo
   return (
     <div className="space-y-5">
       <div className="grid gap-4 sm:grid-cols-2">
-        {campo("cor", "Cor principal", "Barra do app, botões e aba ativa.")}
-        {campo("destaque", "Cor de destaque", "Detalhes sobre a cor principal.")}
+        {campo("cor", "Cor principal", "Botões, links e a barra lateral.")}
+        {campo("destaque", "Cor de destaque", "Item ativo do menu e detalhes.")}
       </div>
 
       <div className="space-y-1.5">

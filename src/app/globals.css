@@ -146,6 +146,9 @@
   --input: hsl(214 32% 91%);
   --border-hover: hsl(214 14% 79%); /* #c1c9d2 */
   --ring: hsl(243 100% 68%);
+  /* Brilho dos itens ativos; a marca da loja troca (src/lib/marca.ts). */
+  --primary-glow: hsl(243 100% 68% / 0.8);
+  --sidebar-glow: hsl(243 100% 68% / 0.7);
 
   --radius: 10px;
 
@@ -232,7 +235,7 @@
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     .vidro-flutuante { background: hsl(0 0% 100% / 0.96); }
     .vidro-topo { background: hsl(210 38% 97% / 0.96); }
-    .vidro-navy { background: hsl(210 72% 13% / 0.98); }
+    .vidro-navy { background: var(--sidebar-background); }
   }
   /* Luz de fundo da marca, só nas telas de entrada. */
   .luz-marca {

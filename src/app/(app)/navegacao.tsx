@@ -129,7 +129,7 @@ function ItemMenu({ item, ativo, recolhida, contagem, descricao }: { item: Item;
         "group relative flex h-[34px] items-center gap-2.5 rounded-full text-sm transition-colors duration-150",
         recolhida ? "justify-center px-0" : "px-3",
         ativo
-          ? "bg-sidebar-primary font-medium text-sidebar-primary-foreground shadow-[0_6px_18px_-6px_hsl(243_100%_68%/0.7),inset_0_1px_0_hsl(0_0%_100%/0.2)]"
+          ? "bg-sidebar-primary font-medium text-sidebar-primary-foreground shadow-[0_6px_18px_-6px_var(--sidebar-glow),inset_0_1px_0_hsl(0_0%_100%/0.2)]"
           : "text-sidebar-foreground/75 hover:bg-white/8 hover:text-sidebar-foreground",
       ].join(" ")}
     >

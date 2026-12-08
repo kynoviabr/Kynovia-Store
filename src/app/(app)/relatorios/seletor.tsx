@@ -27,7 +27,7 @@ export function SeletorRelatorios({ aba }: { aba: Aba }) {
               className={[
                 "group flex h-9 max-w-full items-center gap-1.5 rounded-full border px-3.5 text-sm transition-colors duration-150 outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
                 ativo
-                  ? "border-transparent bg-primary text-primary-foreground shadow-[0_6px_16px_-8px_hsl(243_100%_68%/0.8),inset_0_1px_0_hsl(0_0%_100%/0.2)]"
+                  ? "border-transparent bg-primary text-primary-foreground shadow-[0_6px_16px_-8px_var(--primary-glow),inset_0_1px_0_hsl(0_0%_100%/0.2)]"
                   : "bg-card text-foreground/80 shadow-card hover:bg-subtle hover:text-foreground data-[state=open]:bg-subtle data-[state=open]:text-foreground",
               ].join(" ")}
             >

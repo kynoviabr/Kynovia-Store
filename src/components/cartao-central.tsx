@@ -23,7 +23,7 @@ export function CartaoCentral({
     <main className="luz-marca flex min-h-full flex-1 flex-col items-center justify-center px-4 py-10">
       <div className={`w-full ${largura} space-y-6`}>
         <div className="flex items-center justify-center gap-2.5 text-navy">
-          <span className="flex size-9 items-center justify-center rounded-xl bg-primary shadow-[0_8px_20px_-8px_hsl(243_100%_68%/0.8),inset_0_1px_0_hsl(0_0%_100%/0.25)]">
+          <span className="flex size-9 items-center justify-center rounded-xl bg-primary shadow-[0_8px_20px_-8px_var(--primary-glow),inset_0_1px_0_hsl(0_0%_100%/0.25)]">
             <Store className="size-[18px] text-white" aria-hidden />
           </span>
           <span className="font-heading text-lg font-semibold tracking-tight">Kynovia Store</span>

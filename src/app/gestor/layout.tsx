@@ -6,7 +6,7 @@ import { EstadoCarregando, SemPermissao } from "@/components/estados";
 import { Button } from "@/components/ui/button";
 import { NOME_APP_GESTOR, NOME_CURTO_APP_GESTOR } from "@/lib/gestor";
 import { estiloMarca, type Marca } from "@/lib/marca";
-import { carregarMarcaGestor } from "@/lib/marca-servidor";
+import { carregarMarcaLoja } from "@/lib/marca-servidor";
 import { AbasGestor, BarraAbas } from "./abas";
 import { RegistrarServiceWorker } from "./service-worker";
 
@@ -14,7 +14,7 @@ import { RegistrarServiceWorker } from "./service-worker";
 // Cores e logo são os da loja (Configurações › Dados da loja); sem marca, o visual da Kynovia.
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { sessao } = await carregarMarcaGestor();
+  const { sessao } = await carregarMarcaLoja();
   const loja = encodeURIComponent(sessao.lojaId);
   return {
     title: { default: NOME_APP_GESTOR, template: `%s · ${NOME_CURTO_APP_GESTOR}` },
@@ -44,7 +44,7 @@ export default function LayoutGestor({ children }: LayoutProps<"/gestor">) {
 
 // O caixa vê a tela sem permissão. O banco também recusa: as funções do app exigem dono ou gerente.
 async function ComMarca({ children }: { children: ReactNode }) {
-  const { sessao, marca } = await carregarMarcaGestor();
+  const { sessao, marca } = await carregarMarcaLoja();
   return (
     <Casca marca={marca}>
       {sessao.papel === "caixa" ? (

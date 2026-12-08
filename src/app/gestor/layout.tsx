@@ -14,8 +14,8 @@ import { RegistrarServiceWorker } from "./service-worker";
 // Cores e logo são os da loja (Configurações › Dados da loja); sem marca, o visual da Kynovia.
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { sessao } = await carregarMarcaLoja();
-  const loja = encodeURIComponent(sessao.lojaId);
+  const { sessao, versao } = await carregarMarcaLoja();
+  const loja = `${encodeURIComponent(sessao.lojaId)}&v=${versao}`;
   return {
     title: { default: NOME_APP_GESTOR, template: `%s · ${NOME_CURTO_APP_GESTOR}` },
     description: "Vendas, caixa e avisos da loja no celular.",

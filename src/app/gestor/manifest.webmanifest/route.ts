@@ -3,9 +3,13 @@ import { marcaPorLoja } from "@/lib/marca-servidor";
 
 // Manifesto do app instalável (M13), com a cor e o ícone da loja. Público: o navegador busca sem a sessão.
 export async function GET(request: Request) {
-  const loja = new URL(request.url).searchParams.get("loja");
+  const busca = new URL(request.url).searchParams;
+  const loja = busca.get("loja");
   const marca = await marcaPorLoja(loja);
-  const sufixo = marca.propria || marca.logoUrl ? `?loja=${encodeURIComponent(loja ?? "")}` : "";
+  // A versão (data da última alteração da loja) troca o endereço do ícone quando o logo ou as cores mudam.
+  const versao = busca.get("v") ?? "";
+  const comVersao = /^[0-9a-z]{1,12}$/.test(versao) ? `&v=${versao}` : "";
+  const sufixo = marca.propria || marca.logoUrl ? `?loja=${encodeURIComponent(loja ?? "")}${comVersao}` : "";
   const manifesto = {
     id: "/gestor",
     name: NOME_APP_GESTOR,

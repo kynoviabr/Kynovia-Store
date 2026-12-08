@@ -33,6 +33,9 @@
   --color-border-hover: var(--border-hover);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  /* Marca da loja no app do gestor (src/lib/marca.ts): sem marca, segue o padrão. */
+  --color-marca-destaque: var(--marca-destaque, var(--primary-light));
+  --color-marca-texto: var(--marca-texto, var(--primary-foreground));
 
   /* Superfícies e texto */
   --color-navy: var(--bg-navy);

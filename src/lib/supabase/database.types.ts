@@ -899,14 +899,14 @@ isOneToOne: false
                   ]
                 },"lojas": {
                   Row: {
-                    "ativada_em": string | null,"atualizada_em": string,"bairro": string | null,"cep": string | null,"cidade": string | null,"comissao_padrao": number,"complemento": string | null,"criada_em": string,"documento": string | null,"email_resposta": string | null,"emissao_fiscal_ativa": boolean,"estado": string,"etapa_concluida": number,"id": string,"limite_desconto": number,"logo_path": string | null,"logradouro": string | null,"nome": string,"numero": string | null,"prazo_troca": number,"remetente_nome": string | null,"telefone": string | null,"tenant_id": string,"tipo_documento": string | null,"uf": string | null
+                    "ativada_em": string | null,"atualizada_em": string,"bairro": string | null,"cep": string | null,"cidade": string | null,"comissao_padrao": number,"complemento": string | null,"cor_destaque": string | null,"cor_marca": string | null,"criada_em": string,"documento": string | null,"email_resposta": string | null,"emissao_fiscal_ativa": boolean,"estado": string,"etapa_concluida": number,"id": string,"limite_desconto": number,"logo_path": string | null,"logradouro": string | null,"nome": string,"numero": string | null,"prazo_troca": number,"remetente_nome": string | null,"telefone": string | null,"tenant_id": string,"tipo_documento": string | null,"uf": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "ativada_em"?: string | null,"atualizada_em"?: string,"bairro"?: string | null,"cep"?: string | null,"cidade"?: string | null,"comissao_padrao"?: number,"complemento"?: string | null,"criada_em"?: string,"documento"?: string | null,"email_resposta"?: string | null,"emissao_fiscal_ativa"?: boolean,"estado"?: string,"etapa_concluida"?: number,"id"?: string,"limite_desconto"?: number,"logo_path"?: string | null,"logradouro"?: string | null,"nome": string,"numero"?: string | null,"prazo_troca"?: number,"remetente_nome"?: string | null,"telefone"?: string | null,"tenant_id": string,"tipo_documento"?: string | null,"uf"?: string | null
+                    "ativada_em"?: string | null,"atualizada_em"?: string,"bairro"?: string | null,"cep"?: string | null,"cidade"?: string | null,"comissao_padrao"?: number,"complemento"?: string | null,"cor_destaque"?: string | null,"cor_marca"?: string | null,"criada_em"?: string,"documento"?: string | null,"email_resposta"?: string | null,"emissao_fiscal_ativa"?: boolean,"estado"?: string,"etapa_concluida"?: number,"id"?: string,"limite_desconto"?: number,"logo_path"?: string | null,"logradouro"?: string | null,"nome": string,"numero"?: string | null,"prazo_troca"?: number,"remetente_nome"?: string | null,"telefone"?: string | null,"tenant_id": string,"tipo_documento"?: string | null,"uf"?: string | null
                   }
                   Update: {
-                    "ativada_em"?: string | null,"atualizada_em"?: string,"bairro"?: string | null,"cep"?: string | null,"cidade"?: string | null,"comissao_padrao"?: number,"complemento"?: string | null,"criada_em"?: string,"documento"?: string | null,"email_resposta"?: string | null,"emissao_fiscal_ativa"?: boolean,"estado"?: string,"etapa_concluida"?: number,"id"?: string,"limite_desconto"?: number,"logo_path"?: string | null,"logradouro"?: string | null,"nome"?: string,"numero"?: string | null,"prazo_troca"?: number,"remetente_nome"?: string | null,"telefone"?: string | null,"tenant_id"?: string,"tipo_documento"?: string | null,"uf"?: string | null
+                    "ativada_em"?: string | null,"atualizada_em"?: string,"bairro"?: string | null,"cep"?: string | null,"cidade"?: string | null,"comissao_padrao"?: number,"complemento"?: string | null,"cor_destaque"?: string | null,"cor_marca"?: string | null,"criada_em"?: string,"documento"?: string | null,"email_resposta"?: string | null,"emissao_fiscal_ativa"?: boolean,"estado"?: string,"etapa_concluida"?: number,"id"?: string,"limite_desconto"?: number,"logo_path"?: string | null,"logradouro"?: string | null,"nome"?: string,"numero"?: string | null,"prazo_troca"?: number,"remetente_nome"?: string | null,"telefone"?: string | null,"tenant_id"?: string,"tipo_documento"?: string | null,"uf"?: string | null
                   }
                   Relationships: [
                     
@@ -1685,6 +1685,9 @@ isOneToOne: true
 "lojas_resumo_gestor":
 { Args: Record<PropertyKey, never>; Returns: string[]
                            },
+"marca_loja":
+{ Args: { "p_loja": string }; Returns: Json
+                           },
 "marcar_vendas_vistas":
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
@@ -1815,6 +1818,9 @@ isOneToOne: true
                            },
 "salvar_local":
 { Args: { "p": Json }; Returns: string
+                           },
+"salvar_marca_loja":
+{ Args: { "p_cor": string,"p_destaque": string }; Returns: undefined
                            },
 "salvar_preferencias_gestor":
 { Args: { "p": Json }; Returns: undefined

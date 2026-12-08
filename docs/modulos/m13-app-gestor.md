@@ -22,6 +22,9 @@ Fora do escopo:
 ## Nome
 "Kynovia Loja Gestor". O nome fica num só lugar no código (manifesto do app e uma constante dos textos), então dá para trocar depois. Quem já instalou continua vendo o nome antigo no ícone até reinstalar no iPhone, ou até o Android atualizar o app, o que pode levar alguns dias. Por isso, é melhor trocar antes de os donos instalarem.
 
+## Marca da loja
+O app usa o logo e as cores de cada loja: barra do app, botões, ícone na tela do celular, cor da barra do celular e ícone dos avisos. O dono escolhe a cor principal e a de destaque em Configurações › Dados da loja, com prévia; o logo é o mesmo dos dados da loja. Sem cores salvas, o app usa o visual da Kynovia. O manifesto e o ícone recebem o id da loja no endereço e leem só nome, logo e cores (`marca_loja`, só do servidor).
+
 ## Quem usa
 | Papel | Entra no app | Recebe notificações |
 |---|---|---|

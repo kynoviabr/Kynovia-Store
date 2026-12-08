@@ -16,7 +16,7 @@ self.addEventListener("push", (evento) => {
     self.registration.showNotification(titulo, {
       body: dados.texto || "",
       tag: dados.tag,
-      icon: "/gestor/icone/192",
+      icon: dados.icone && dados.icone.startsWith("/gestor/icone/") ? dados.icone : "/gestor/icone/192",
       badge: "/gestor/icone/192",
       lang: "pt-BR",
       data: { url: dados.url || "/gestor" },

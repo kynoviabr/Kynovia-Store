@@ -242,5 +242,24 @@ select throws_ok($$ select public.inscrever_gestor('{}') $$, '42501', null, 'an�
 select throws_ok($$ select count(*) from public.gestor_inscricoes $$, '42501', null, 'anônimo não lê inscrições');
 select testes.sair();
 
+-- ---------------------------------------------------------------------------
+-- Marca da loja (cores do app)
+-- ---------------------------------------------------------------------------
+select testes.entrar(testes.v('gerente1'), testes.v('t1'));
+select throws_ok($$ select public.salvar_marca_loja('#0b3d24', '#d4af37') $$, '42501', null, 'o gerente não muda as cores');
+select testes.entrar(testes.v('dono1'), testes.v('t1'));
+select throws_ok($$ select public.salvar_marca_loja('verde', '#d4af37') $$, 'P0001', 'Use uma cor no formato #RRGGBB.', 'cor inválida é recusada');
+select public.salvar_marca_loja('#0B3D24', '#d4af37');
+select is((select cor_marca || ' ' || cor_destaque from public.lojas), '#0b3d24 #d4af37', 'o dono salva as cores, em minúsculas');
+select throws_ok($$ select public.marca_loja(testes.v('l1')) $$, '42501', null, 'a marca para o manifesto é só do servidor');
+select testes.sair();
+set local role service_role;
+select is(public.marca_loja(testes.v('l1')) ->> 'cor_marca', '#0b3d24', 'o servidor lê a marca da loja');
+reset role;
+select testes.entrar(testes.v('dono2'), testes.v('t2'));
+select is((select cor_marca from public.lojas), null, 'a outra loja continua sem cor');
+select public.salvar_marca_loja('', '');
+select testes.sair();
+
 select * from finish();
 rollback;

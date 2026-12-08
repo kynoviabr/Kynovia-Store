@@ -1,7 +1,11 @@
-import { COR_APP_GESTOR, COR_FUNDO_APP_GESTOR, NOME_APP_GESTOR, NOME_CURTO_APP_GESTOR } from "@/lib/gestor";
+import { COR_FUNDO_APP_GESTOR, NOME_APP_GESTOR, NOME_CURTO_APP_GESTOR } from "@/lib/gestor";
+import { marcaPorLoja } from "@/lib/marca-servidor";
 
-// Manifesto do app instalável (M13). Público: o navegador busca sem a sessão.
-export function GET() {
+// Manifesto do app instalável (M13), com a cor e o ícone da loja. Público: o navegador busca sem a sessão.
+export async function GET(request: Request) {
+  const loja = new URL(request.url).searchParams.get("loja");
+  const marca = await marcaPorLoja(loja);
+  const sufixo = marca.propria || marca.logoUrl ? `?loja=${encodeURIComponent(loja ?? "")}` : "";
   const manifesto = {
     id: "/gestor",
     name: NOME_APP_GESTOR,
@@ -13,14 +17,14 @@ export function GET() {
     display: "standalone",
     orientation: "portrait",
     background_color: COR_FUNDO_APP_GESTOR,
-    theme_color: COR_APP_GESTOR,
+    theme_color: marca.cor,
     icons: [
-      { src: "/gestor/icone/192", sizes: "192x192", type: "image/png", purpose: "any" },
-      { src: "/gestor/icone/512", sizes: "512x512", type: "image/png", purpose: "any" },
-      { src: "/gestor/icone/512", sizes: "512x512", type: "image/png", purpose: "maskable" },
+      { src: `/gestor/icone/192${sufixo}`, sizes: "192x192", type: "image/png", purpose: "any" },
+      { src: `/gestor/icone/512${sufixo}`, sizes: "512x512", type: "image/png", purpose: "any" },
+      { src: `/gestor/icone/512${sufixo}`, sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
   };
   return Response.json(manifesto, {
-    headers: { "Content-Type": "application/manifest+json", "Cache-Control": "public, max-age=3600" },
+    headers: { "Content-Type": "application/manifest+json", "Cache-Control": "public, max-age=600" },
   });
 }

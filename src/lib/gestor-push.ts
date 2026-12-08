@@ -73,6 +73,9 @@ export function textoAviso(d: Omit<DadosAviso, "destinatarios">, esconder: boole
   return variasLojas ? `${d.loja} · ${texto}` : texto;
 }
 
+// Ícone do aviso com o logo da loja (rota pública do app).
+const iconeDaLoja = (loja: string) => `/gestor/icone/192?loja=${encodeURIComponent(loja)}`;
+
 let configurado = false;
 function configurar() {
   if (configurado) return true;
@@ -85,7 +88,7 @@ function configurar() {
 type Resultado = { ok: boolean; vencida: boolean };
 
 // Envia uma notificação para um aparelho. Nunca lança erro.
-async function enviar(inscricao: Inscricao, corpo: { titulo: string; texto: string; url: string; tag: string }): Promise<Resultado> {
+async function enviar(inscricao: Inscricao, corpo: { titulo: string; texto: string; url: string; tag: string; icone: string }): Promise<Resultado> {
   try {
     await sendNotification(
       { endpoint: inscricao.endpoint, keys: { p256dh: inscricao.p256dh, auth: inscricao.auth } },
@@ -118,7 +121,7 @@ export async function avisarGestores(tipo: DadosAviso["tipo"], ref: string) {
     await Promise.all(
       dados.destinatarios.map(async (d) => {
         const texto = textoAviso(dados, d.esconder_valores, d.varias_lojas);
-        const r = await enviar(d, { titulo: NOME_APP_GESTOR, texto, url, tag: `${tipo}-${ref}` });
+        const r = await enviar(d, { titulo: NOME_APP_GESTOR, texto, url, tag: `${tipo}-${ref}`, icone: iconeDaLoja(dados.loja_id) });
         if (r.vencida) vencidas.push(d.endpoint);
         // O histórico guarda o texto completo: ele só aparece dentro do app, com login.
         const completo = textoAviso(dados, false, d.varias_lojas);
@@ -146,7 +149,7 @@ export async function enviarAvisoTeste(inscricoes: Inscricao[], loja: { id: stri
   const ok: string[] = [];
   await Promise.all(
     inscricoes.map(async (i) => {
-      const r = await enviar(i, { titulo: NOME_APP_GESTOR, texto, url: "/gestor/avisos", tag: `teste-${Date.now()}` });
+      const r = await enviar(i, { titulo: NOME_APP_GESTOR, texto, url: "/gestor/avisos", tag: `teste-${Date.now()}`, icone: iconeDaLoja(loja.id) });
       if (r.ok) ok.push(i.endpoint);
       if (r.vencida) vencidas.push(i.endpoint);
     }),
